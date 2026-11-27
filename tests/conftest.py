@@ -7,8 +7,8 @@ import pytest
 
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.http_retry import RetryPolicy
+from src.shared.models.calendar import CalendarEvent, CalendarLabel
 from src.shared.models.commute import TrainConnection, TrainStop
-from src.shared.models.schedule import Lesson
 from src.shared.models.weather import HourlyWeather, WeatherForecast
 
 FIXTURES_DIRECTORY = Path(__file__).parent / "fixtures"
@@ -74,9 +74,17 @@ def make_forecast(location: str, hours: list[HourlyWeather]) -> WeatherForecast:
     )
 
 
-def make_lesson(hour: int, minute: int = 0, course: str = "IT Integration") -> Lesson:
+def make_school_event(
+    hour: int, minute: int = 0, title: str = "IT Integration", location: str = "A.101"
+) -> CalendarEvent:
     start = local_time(hour, minute)
-    return Lesson(start=start, end=start + timedelta(hours=2), course=course, room="A.101")
+    return CalendarEvent(
+        start=start,
+        end=start + timedelta(hours=2),
+        title=title,
+        location=location,
+        calendar=CalendarLabel.SCHOOL,
+    )
 
 
 def make_train(
