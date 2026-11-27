@@ -1,7 +1,13 @@
+from datetime import time
+
 import httpx
 import pytest
 
-from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
+from src.fetcher.clients.weather_client import (
+    WeatherClient,
+    WeatherClientSettings,
+    parse_clock_time,
+)
 from src.shared.errors import ExternalServiceError, PayloadValidationError
 from tests.conftest import TEST_DAY, create_http_client, local_time, read_fixture
 
@@ -80,3 +86,37 @@ def test_api_key_is_not_in_error_message(no_wait_retry_policy):
     with pytest.raises(ExternalServiceError) as error:
         client.fetch_forecast("Brugge", TEST_DAY)
     assert "test-key" not in str(error.value)
+
+
+def test_fetch_forecast_reads_sunrise_and_sunset_in_24_hour_time(no_wait_retry_policy):
+    client = create_weather_client(
+        lambda _request: httpx.Response(200, content=read_fixture("weatherapi_forecast.json")),
+        no_wait_retry_policy,
+    )
+
+    forecast = client.fetch_forecast("Brugge", TEST_DAY)
+
+    assert (forecast.sunrise, forecast.sunset) == (time(8, 24), time(16, 41))
+
+
+@pytest.mark.parametrize(
+    ("clock_time", "expected"),
+    [
+        ("07:42 AM", time(7, 42)),
+        ("04:41 PM", time(16, 41)),
+        ("12:05 AM", time(0, 5)),
+        ("12:30 PM", time(12, 30)),
+    ],
+)
+def test_parse_clock_time_converts_to_24_hours(clock_time, expected):
+    assert parse_clock_time(clock_time) == expected
+
+
+def test_fetch_forecast_rejects_unreadable_sunrise(no_wait_retry_policy):
+    payload = read_fixture("weatherapi_forecast.json").replace(b"08:24 AM", b"No sunrise")
+    client = create_weather_client(
+        lambda _request: httpx.Response(200, content=payload), no_wait_retry_policy
+    )
+
+    with pytest.raises(PayloadValidationError, match="unreadable time"):
+        client.fetch_forecast("Brugge", TEST_DAY)
