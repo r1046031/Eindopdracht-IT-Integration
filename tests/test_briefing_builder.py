@@ -169,6 +169,8 @@ def test_full_briefing_contains_every_section():
     briefing = build(calendars=calendars, trains=trains)
 
     assert [forecast.location for forecast in briefing.forecasts] == ["Brugge", "Kortrijk"]
+    assert len(briefing.hourly_temperatures) == 15
+    assert briefing.hourly_temperatures[0].temperatures_c == {"Brugge": 12.0, "Kortrijk": 12.0}
     assert briefing.clothing is not None
     assert briefing.daylight.location == "Brugge"
     assert [event.title for event in briefing.calendar.events] == [
@@ -244,6 +246,7 @@ def test_failing_home_weather_falls_back_to_school_forecast():
     briefing = build(weather=FakeWeather(failing_locations={"Brugge"}))
 
     assert [forecast.location for forecast in briefing.forecasts] == ["Kortrijk"]
+    assert briefing.hourly_temperatures[0].temperatures_c == {"Kortrijk": 12.0}
     assert briefing.clothing is not None
     assert briefing.daylight.location == "Kortrijk"
     assert briefing.warnings == ["Weather for Brugge is unavailable right now."]
@@ -253,6 +256,7 @@ def test_all_weather_failing_removes_clothing_and_daylight():
     briefing = build(weather=FakeWeather(failing_locations={"Brugge", "Kortrijk"}))
 
     assert briefing.forecasts == []
+    assert briefing.hourly_temperatures == []
     assert briefing.clothing is None
     assert briefing.daylight is None
 
