@@ -64,7 +64,7 @@ def format_time_of_day(moment: time) -> str:
 
 def format_delay(delay: timedelta) -> str:
     minutes = int(delay.total_seconds() // SECONDS_PER_MINUTE)
-    return f"+{minutes} min" if minutes > 0 else "on time"
+    return f"+{minutes} min" if minutes > 0 else "On time"
 
 
 def format_day_length(day_length: timedelta) -> str:
