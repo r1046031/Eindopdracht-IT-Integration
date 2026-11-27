@@ -5,7 +5,8 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
-from src.shared.constants import CYCLING_BUFFER, LOCAL_TIMEZONE, SCHOOL_STATION
+from src.shared.constants.commute import CYCLING_BUFFER, SCHOOL_STATION
+from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.models.briefing import DailyBriefing
 
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
