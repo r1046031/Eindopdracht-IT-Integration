@@ -9,4 +9,5 @@ class Lesson(BaseModel):
     start: datetime
     end: datetime
     course: str
+    teacher: str = ""
     room: str = ""
