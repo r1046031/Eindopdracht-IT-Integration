@@ -15,6 +15,16 @@
   <p style="margin:4px 0 0; color:#52606d;">{{ briefing.day.strftime("%A %d %B %Y") }}</p>
 </td></tr>
 
+{% if briefing.card_availability and briefing.card_availability.is_in_stock %}
+<!-- Card alert -->
+<tr><td style="padding:8px 28px;">
+  <div style="background:#e8f5e9; border-left:4px solid #2e7d32; padding:8px 12px; font-size:15px;">
+    🔔 <a href="{{ briefing.card_availability.link }}" style="color:#1b5e20;"><strong>{{ briefing.card_availability.name }}</strong></a>
+    is available on Cardmarket from <strong>{{ briefing.card_availability.lowest_price_eur | euro }}</strong>
+  </div>
+</td></tr>
+{% endif %}
+
 {% if briefing.warnings %}
 <tr><td style="padding:8px 28px;">
   <div style="background:#fff4e5; border-left:4px solid #f0a020; padding:8px 12px; font-size:14px;">
@@ -53,6 +63,13 @@
   {% endif %}
   </p>
   {% endif %}
+  {% if briefing.daylight %}
+  <p style="margin:8px 0 0; font-size:15px;">
+    🌅 Sunrise {{ briefing.daylight.sunrise | time_of_day }} · 🌇 Sunset {{ briefing.daylight.sunset | time_of_day }}
+    · {{ briefing.daylight.day_length | day_length }} of daylight
+    <span style="color:#52606d;">({{ briefing.daylight.location }})</span>
+  </p>
+  {% endif %}
 </td></tr>
 
 {% if briefing.clothing %}
@@ -67,24 +84,25 @@
 </td></tr>
 {% endif %}
 
-<!-- Schedule -->
+<!-- Calendar -->
 <tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Schedule</h2>
-  {% if briefing.lessons is none %}
-  <p style="margin:0; font-size:15px;">The schedule could not be loaded.</p>
-  {% elif briefing.lessons %}
+  <h2 style="margin:0 0 8px; font-size:18px;">Today</h2>
+  {% if briefing.calendar.events %}
   <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:15px; border-collapse:collapse;">
-    {% for lesson in briefing.lessons %}
+    {% for event in briefing.calendar.events %}
     <tr style="border-bottom:1px solid #e4e7eb;">
-      <td style="white-space:nowrap; color:#52606d;">{{ lesson.start | clock }}–{{ lesson.end | clock }}</td>
-      {% set lesson_details = [lesson.teacher, lesson.room] | select | join(" · ") %}
-      <td><strong>{{ lesson.course }}</strong>{% if lesson_details %}<br><span style="font-size:13px; color:#52606d;">{{ lesson_details }}</span>{% endif %}</td>
+      <td style="white-space:nowrap; color:#52606d;">{% if event.is_all_day %}All day{% else %}{{ event.start | clock }}–{{ event.end | clock }}{% endif %}</td>
+      <td><strong>{{ event.title }}</strong>{% if event.location %}<br><span style="font-size:13px; color:#52606d;">{{ event.location }}</span>{% endif %}</td>
+      <td style="white-space:nowrap; font-size:12px; color:#9aa5b1; text-align:right;">{{ event.calendar.value }}</td>
     </tr>
     {% endfor %}
   </table>
-  {% else %}
-  <p style="margin:0; font-size:15px;">No classes today 🎉</p>
+  {% elif not briefing.calendar.unavailable_calendars %}
+  <p style="margin:0; font-size:15px;">Nothing planned today 🎉</p>
   {% endif %}
+  {% for calendar in briefing.calendar.unavailable_calendars %}
+  <p style="margin:8px 0 0; font-size:14px; color:#b42318;">{{ calendar.value }} calendar unavailable</p>
+  {% endfor %}
 </td></tr>
 
 {% if briefing.commute %}
@@ -115,10 +133,56 @@
   <p style="margin:0; font-size:15px; color:#b42318;">No train arrives in time. Check the NMBS app.</p>
   {% endif %}
 </td></tr>
+{% elif not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars %}
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">Commute</h2>
+  <p style="margin:0; font-size:15px;">No commute needed today.</p>
+</td></tr>
+{% endif %}
+
+<!-- News -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">News</h2>
+  {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news)] %}
+  <h3 style="margin:8px 0 4px; font-size:16px;">{{ heading }}</h3>
+  {% if items is none %}
+  <p style="margin:0; font-size:14px; color:#b42318;">unavailable</p>
+  {% elif items %}
+  <ul style="margin:0; padding-left:20px; font-size:15px;">
+    {% for item in items %}
+    <li style="margin:0 0 4px;"><a href="{{ item.link }}" style="color:#1f2933;">{{ item.title }}</a>
+      <span style="font-size:13px; color:#52606d;">· {% if item.points is not none %}{{ item.points }} points{% else %}{{ item.source }}{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p style="margin:0; font-size:14px; color:#52606d;">No news from the last 24 hours.</p>
+  {% endif %}
+  {% endfor %}
+</td></tr>
+
+{% if briefing.set_notices is none or briefing.set_notices %}
+<!-- Pokémon sets -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">Pokémon sets</h2>
+  {% if briefing.set_notices is none %}
+  <p style="margin:0; font-size:14px; color:#b42318;">Pokémon sets unavailable</p>
+  {% else %}
+  <ul style="margin:0; padding-left:20px; font-size:15px;">
+    {% for notice in briefing.set_notices %}
+    {% set release = notice.tcg_set.release_date %}
+    <li style="margin:0 0 4px;">
+      {% if notice.is_new %}New set announced: <strong>{{ notice.tcg_set.name }}</strong> ({% if release %}release {{ release.strftime("%d %B %Y") }}{% else %}no release date yet{% endif %}){% if notice.days_until_release is not none %} · releases <strong>{{ notice.days_until_release | countdown }}</strong>{% endif %}
+      {% else %}<strong>{{ notice.tcg_set.name }}</strong> releases <strong>{{ notice.days_until_release | countdown }}</strong> ({{ release.strftime("%d %B %Y") }}){% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</td></tr>
 {% endif %}
 
 <tr><td style="padding:24px 28px; font-size:12px; color:#9aa5b1;">
-  Data: WeatherAPI, your school timetable, iRail (NMBS).
+  Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Hacker News, TCGdex, Cardmarket.
+  {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
 </td></tr>
 
 </table>
