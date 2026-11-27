@@ -40,6 +40,15 @@ class WeatherForecast(BaseModel):
     alerts: list[WeatherAlert]
 
 
+class HourlyTemperature(BaseModel):
+    """One row of the hourly table: the temperature per location at one hour."""
+
+    model_config = ConfigDict(frozen=True)
+
+    time: time
+    temperatures_c: dict[str, float]
+
+
 class Daylight(BaseModel):
     model_config = ConfigDict(frozen=True)
 
