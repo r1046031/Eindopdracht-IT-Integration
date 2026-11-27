@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily briefing {{ briefing.day.strftime("%A %d %B %Y") }}</title>
+</head>
+<body style="margin:0; padding:0; background:#f2f4f7; font-family:Segoe UI, Arial, sans-serif; color:#1f2933;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:8px;">
+
+<tr><td style="padding:24px 28px 8px;">
+  <h1 style="margin:0; font-size:22px;">Good morning!</h1>
+  <p style="margin:4px 0 0; color:#52606d;">{{ briefing.day.strftime("%A %d %B %Y") }}</p>
+</td></tr>
+
+{% if briefing.warnings %}
+<tr><td style="padding:8px 28px;">
+  <div style="background:#fff4e5; border-left:4px solid #f0a020; padding:8px 12px; font-size:14px;">
+  {% for warning in briefing.warnings %}
+    {{ warning }}<br>
+  {% endfor %}
+  </div>
+</td></tr>
+{% endif %}
+
+<!-- Weather -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">Weather</h2>
+  {% for forecast in briefing.forecasts %}
+  <p style="margin:0 0 8px; font-size:15px;">
+    <strong>{{ forecast.location }}</strong>: {{ forecast.condition }},
+    {{ forecast.min_temperature_c | round | int }}–{{ forecast.max_temperature_c | round | int }} °C,
+    {{ forecast.chance_of_rain_percent }}% chance of rain
+    {% if forecast.total_precipitation_mm > 0 %}({{ forecast.total_precipitation_mm }} mm){% endif %}
+  </p>
+  {% for alert in forecast.alerts %}
+  <p style="margin:0 0 8px; font-size:14px; color:#b42318;">⚠ {{ alert.headline }}</p>
+  {% endfor %}
+  {% else %}
+  <p style="margin:0; font-size:15px;">No weather data available.</p>
+  {% endfor %}
+  {% if briefing.forecasts %}
+  <p style="margin:0; font-size:15px;">
+  {% if briefing.rain_periods %}
+    🌧 Rain likely:
+    {% for period in briefing.rain_periods %}
+      {{ period.location }} {{ period.start | clock }}–{{ period.end | clock }} (up to {{ period.max_chance_percent }}%){% if not loop.last %}, {% endif %}
+    {% endfor %}
+  {% else %}
+    ☀ No rain expected during the day.
+  {% endif %}
+  </p>
+  {% endif %}
+</td></tr>
+
+{% if briefing.clothing %}
+<!-- Clothing -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">What to wear</h2>
+  <p style="margin:0 0 4px; font-size:15px;">{{ briefing.clothing.outside.items | join(" · ") }}</p>
+  <p style="margin:0 0 12px; font-size:13px; color:#52606d;">{{ briefing.clothing.outside.reason }}</p>
+  <h3 style="margin:0 0 4px; font-size:16px;">When running</h3>
+  <p style="margin:0 0 4px; font-size:15px;">{{ briefing.clothing.running.items | join(" · ") }}</p>
+  <p style="margin:0; font-size:13px; color:#52606d;">{{ briefing.clothing.running.reason }}</p>
+</td></tr>
+{% endif %}
+
+<!-- Schedule -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">Schedule</h2>
+  {% if briefing.lessons is none %}
+  <p style="margin:0; font-size:15px;">The schedule could not be loaded.</p>
+  {% elif briefing.lessons %}
+  <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:15px; border-collapse:collapse;">
+    {% for lesson in briefing.lessons %}
+    <tr style="border-bottom:1px solid #e4e7eb;">
+      <td style="white-space:nowrap; color:#52606d;">{{ lesson.start | clock }}–{{ lesson.end | clock }}</td>
+      <td><strong>{{ lesson.course }}</strong>{% if lesson.room %}<br><span style="font-size:13px; color:#52606d;">{{ lesson.room }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p style="margin:0; font-size:15px;">No classes today 🎉</p>
+  {% endif %}
+</td></tr>
+
+{% if briefing.commute %}
+<!-- Commute -->
+<tr><td style="padding:16px 28px 0;">
+  <h2 style="margin:0 0 8px; font-size:18px;">Commute</h2>
+  <p style="margin:0 0 8px; font-size:15px;">
+    First class at <strong>{{ briefing.commute.first_lesson_start | clock }}</strong>,
+    so be in {{ school_station }} by <strong>{{ briefing.commute.target_arrival | clock }}</strong>
+    ({{ cycling_buffer_minutes }} min to cycle).
+  </p>
+  {% if briefing.commute.trains %}
+  <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:15px; border-collapse:collapse;">
+    {% for train in briefing.commute.trains %}
+    <tr style="border-bottom:1px solid #e4e7eb;">
+      <td style="white-space:nowrap;">{% if loop.first %}<strong>Take</strong>{% else %}Backup{% endif %}</td>
+      <td>
+        {{ train.departure.scheduled_time | clock }} → {{ train.arrival.scheduled_time | clock }}
+        · {{ train.train_name }}
+        {% if train.departure.platform %}· platform {{ train.departure.platform }}{% endif %}
+        {% if train.transfers %}· {{ train.transfers }} transfer(s){% endif %}
+      </td>
+      <td style="white-space:nowrap;">{{ train.departure.delay | delay }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p style="margin:0; font-size:15px; color:#b42318;">No train arrives in time. Check the NMBS app.</p>
+  {% endif %}
+</td></tr>
+{% endif %}
+
+<tr><td style="padding:24px 28px; font-size:12px; color:#9aa5b1;">
+  Data: WeatherAPI, your school timetable, iRail (NMBS).
+</td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>
