@@ -1,26 +1,52 @@
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta, timezone
+
+import pytest
 
 from src.sender.formatters.html_email_formatter import (
     HtmlEmailFormatter,
     format_clock_time,
+    format_day_length,
     format_delay,
+    format_euro,
+    format_release_countdown,
+    format_time_of_day,
 )
 from src.shared.advice.commute_planner import plan_commute
 from src.shared.models.advice import ClothingAdvice, OutfitAdvice, RainPeriod
 from src.shared.models.briefing import DailyBriefing
-from src.shared.models.schedule import Lesson
+from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
+from src.shared.models.card import CardAvailability
+from src.shared.models.news import NewsItem
+from src.shared.models.tcg import SetReleaseNotice, TcgSet
+from src.shared.models.weather import Daylight
 from tests.conftest import (
     TEST_DAY,
     local_time,
     make_day_of_hours,
     make_forecast,
-    make_lesson,
+    make_school_event,
     make_train,
 )
 
+PUBLISHED = datetime(2026, 11, 30, 5, 0, tzinfo=timezone.utc)
+
+
+def make_calendar_day(*events: CalendarEvent, unavailable=()) -> CalendarDay:
+    return CalendarDay(events=list(events), unavailable_calendars=list(unavailable))
+
+
+def make_card(is_in_stock: bool) -> CardAvailability:
+    return CardAvailability(
+        product_id=871525,
+        name="Lotad (WCD05 DX 63)",
+        link="https://www.cardmarket.example/Lotad",
+        is_in_stock=is_in_stock,
+        lowest_price_eur=17.5 if is_in_stock else None,
+    )
+
 
 def make_briefing(**overrides) -> DailyBriefing:
-    first_lesson = make_lesson(8, 45)
+    first_lesson = make_school_event(8, 45)
     values = {
         "day": TEST_DAY,
         "forecasts": [make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))],
@@ -31,15 +57,40 @@ def make_briefing(**overrides) -> DailyBriefing:
             outside=OutfitAdvice(items=["Interseason jacket", "Rain jacket"], reason="cold"),
             running=OutfitAdvice(items=["Long pants", "Sweater or long-sleeved shirt"], reason="cool"),
         ),
-        "lessons": [first_lesson],
+        "daylight": Daylight(
+            location="Brugge",
+            sunrise=time(8, 24),
+            sunset=time(16, 41),
+            day_length=timedelta(hours=8, minutes=17),
+        ),
+        "calendar": make_calendar_day(first_lesson),
+        "is_commute_needed": True,
         "commute": plan_commute(first_lesson, [make_train(8, 0, delay_minutes=3), make_train(7, 30)]),
+        "belgian_news": [
+            NewsItem(title="Staking bij De Lijn", source="HLN", link="https://hln.example", published=PUBLISHED)
+        ],
+        "tech_news": [
+            NewsItem(
+                title="A new Python release",
+                source="Hacker News",
+                link="https://python.example",
+                published=PUBLISHED,
+                points=412,
+            )
+        ],
+        "set_notices": [],
+        "card_availability": make_card(is_in_stock=False),
         "warnings": [],
     }
     return DailyBriefing(**{**values, **overrides})
 
 
+def render(**overrides) -> str:
+    return HtmlEmailFormatter().format(make_briefing(**overrides))
+
+
 def test_full_briefing_shows_every_section():
-    html = HtmlEmailFormatter().format(make_briefing())
+    html = render()
 
     assert "Monday 30 November 2026" in html
     assert "<strong>Brugge</strong>" in html
@@ -52,58 +103,174 @@ def test_full_briefing_shows_every_section():
     assert "+3 min" in html
 
 
-def test_day_without_classes_says_so_and_hides_commute():
-    html = HtmlEmailFormatter().format(make_briefing(lessons=[], commute=None))
+def test_daylight_is_shown_under_weather():
+    html = render()
 
-    assert "No classes today" in html
-    assert "Commute" not in html
+    assert "Sunrise 08:24 · 🌇 Sunset 16:41" in html
+    assert "8 h 17 min of daylight" in html
+    assert html.index("Sunrise") < html.index("What to wear")
+
+
+def test_calendar_shows_time_location_and_label():
+    private_event = CalendarEvent(
+        start=local_time(19), end=local_time(21), title="Dinner", calendar=CalendarLabel.PRIVATE
+    )
+    all_day = CalendarEvent(
+        start=local_time(0),
+        end=local_time(0, day=date(2026, 12, 1)),
+        title="Exam week",
+        is_all_day=True,
+        calendar=CalendarLabel.SCHOOL_EXTRA,
+    )
+
+    html = render(calendar=make_calendar_day(all_day, make_school_event(8, 45), private_event))
+
+    assert "All day" in html
+    assert "08:45–10:45" in html
+    assert "A.101" in html
+    assert "19:00–21:00" in html
+    assert "School extra" in html
+    assert "Private" in html
+
+
+def test_event_without_location_shows_no_empty_details():
+    event = make_school_event(9, location="")
+
+    html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
+
+    assert "<strong>IT Integration</strong></td>" in html
+
+
+def test_unavailable_calendar_is_named():
+    html = render(calendar=make_calendar_day(unavailable=[CalendarLabel.PRIVATE]))
+
+    assert "Private calendar unavailable" in html
+    assert "Nothing planned today" not in html
+
+
+def test_day_without_events_says_so_and_needs_no_commute():
+    html = render(calendar=make_calendar_day(), is_commute_needed=False, commute=None)
+
+    assert "Nothing planned today" in html
+    assert "No commute needed today." in html
+
+
+def test_no_commute_line_when_school_timetable_failed():
+    calendar_day = make_calendar_day(unavailable=[CalendarLabel.SCHOOL])
+
+    html = render(calendar=calendar_day, is_commute_needed=False, commute=None)
+
+    assert "No commute needed today." not in html
+    assert "School calendar unavailable" in html
 
 
 def test_failed_sources_show_warnings():
-    briefing = make_briefing(
-        lessons=None, commute=None, warnings=["Schedule is unavailable right now."]
-    )
+    html = render(commute=None, warnings=["Train connections are unavailable right now."])
 
-    html = HtmlEmailFormatter().format(briefing)
-
-    assert "Schedule is unavailable right now." in html
-    assert "The schedule could not be loaded." in html
+    assert "Train connections are unavailable right now." in html
 
 
 def test_no_train_in_time_shows_hint():
-    lesson = make_lesson(8, 45)
-    briefing = make_briefing(lessons=[lesson], commute=plan_commute(lesson, []))
+    lesson = make_school_event(8, 45)
 
-    html = HtmlEmailFormatter().format(briefing)
+    html = render(calendar=make_calendar_day(lesson), commute=plan_commute(lesson, []))
 
     assert "No train arrives in time" in html
 
 
-def test_text_from_sources_is_escaped():
-    lesson = Lesson(start=local_time(9), end=local_time(10), course="<script>x</script>")
+def test_news_lists_show_source_and_points():
+    html = render()
 
-    html = HtmlEmailFormatter().format(make_briefing(lessons=[lesson], commute=None))
+    assert "🇧🇪 Belgium" in html
+    assert "Staking bij De Lijn" in html
+    assert "· HLN" in html
+    assert "💻 Tech" in html
+    assert "412 points" in html
+    assert 'href="https://python.example"' in html
+
+
+def test_failed_news_source_only_marks_its_list_unavailable():
+    html = render(belgian_news=None)
+
+    assert "unavailable" in html
+    assert "A new Python release" in html
+
+
+def test_set_section_is_left_out_when_empty():
+    assert "Pokémon sets" not in render(set_notices=[])
+
+
+def test_set_section_shows_new_sets_and_reminders():
+    notices = [
+        SetReleaseNotice(
+            tcg_set=TcgSet(id="me07", name="Spark Storm", release_date=date(2026, 12, 1)),
+            is_new=False,
+            days_until_release=1,
+        ),
+        SetReleaseNotice(tcg_set=TcgSet(id="me08", name="Mystery Set"), is_new=True),
+    ]
+
+    html = render(set_notices=notices)
+
+    assert "<strong>Spark Storm</strong> releases <strong>tomorrow</strong>" in html
+    assert "New set announced: <strong>Mystery Set</strong> (no release date yet)" in html
+
+
+def test_failed_set_check_says_unavailable():
+    assert "Pokémon sets unavailable" in render(set_notices=None)
+
+
+def test_card_alert_is_shown_at_top_when_in_stock():
+    html = render(card_availability=make_card(is_in_stock=True))
+
+    assert "🔔" in html
+    assert "Lotad (WCD05 DX 63)" in html
+    assert "€17.50" in html
+    assert html.index("🔔") < html.index("Weather")
+
+
+def test_card_alert_is_hidden_when_not_in_stock():
+    html = render(card_availability=make_card(is_in_stock=False))
+
+    assert "🔔" not in html
+    assert "Cardmarket check unavailable" not in html
+
+
+def test_failed_card_check_is_noted_in_footer():
+    html = render(card_availability=None)
+
+    assert "🔔" not in html
+    assert "Cardmarket check unavailable" in html
+
+
+def test_text_from_sources_is_escaped():
+    event = make_school_event(9, title="<script>x</script>")
+
+    html = render(calendar=make_calendar_day(event), commute=None)
 
     assert "<script>" not in html
     assert "&lt;script&gt;" in html
 
 
-def test_format_helpers():
-    assert format_clock_time(local_time(7, 5)) == "07:05"
-    assert format_delay(timedelta(0)) == "on time"
-    assert format_delay(timedelta(minutes=4)) == "+4 min"
-
-
-def test_lesson_shows_teacher_and_room_and_train_shows_transfers():
-    lesson = Lesson(
-        start=local_time(11), end=local_time(13), course="AI", teacher="D. Hostens", room="H 62.01"
-    )
+def test_train_shows_platform_and_transfers():
+    lesson = make_school_event(11)
     trains = [make_train(9, 45, travel_minutes=48), make_train(10, 1, travel_minutes=63, transfers=1)]
 
-    html = HtmlEmailFormatter().format(
-        make_briefing(lessons=[lesson], commute=plan_commute(lesson, trains))
-    )
+    html = render(calendar=make_calendar_day(lesson), commute=plan_commute(lesson, trains))
 
-    assert "D. Hostens · H 62.01" in html
     assert "08:57 → 09:45 · IC 945 · platform 5 · direct" in html
     assert "08:58 → 10:01 · IC 1001 · platform 5 · 1 transfer(s)" in html
+
+
+def test_format_helpers():
+    assert format_clock_time(local_time(7, 5)) == "07:05"
+    assert format_time_of_day(time(16, 41)) == "16:41"
+    assert format_delay(timedelta(0)) == "on time"
+    assert format_delay(timedelta(minutes=4)) == "+4 min"
+    assert format_day_length(timedelta(hours=8, minutes=31)) == "8 h 31 min"
+    assert format_euro(17.5) == "€17.50"
+
+
+@pytest.mark.parametrize(("days", "expected"), [(0, "today"), (1, "tomorrow"), (7, "in 7 days")])
+def test_format_release_countdown(days, expected):
+    assert format_release_countdown(days) == expected
