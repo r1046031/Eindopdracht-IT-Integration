@@ -2,15 +2,13 @@
 
 Add four things to the morning briefing: the Apple Calendar replaces the school timetable feed, a sunrise/sunset block goes under the weather, a Pokémon set release section, and a card watchlist with Cardmarket prices.
 
-**Dependency:** this plan builds on `docs/plans/daily-briefing-content.md`, which is still being implemented. Start this plan only after that one is finished, because both change `ScheduleClient`, the models, the settings, and the HTML template.
-
 ## Agreed decisions
 
-| Topic | Decision |
-|---|---|
-| Calendar | Apple Calendar through an iCloud **public calendar link** (ICS). It replaces `SCHEDULE_ICS_URL`; the school timetable is already in the Apple Calendar |
-| Daylight | WeatherAPI `forecast.json` already returns `astro.sunrise` and `astro.sunset` for each day, so no extra API call is needed |
-| TCG source | [TCGdex](https://tcgdex.dev) REST API v2: free, no API key, Cardmarket prices in EUR |
+| Topic             | Decision                                                                                                                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calendar          | Apple Calendar through an iCloud **public calendar link** (ICS). It replaces `SCHEDULE_ICS_URL`; the school timetable is already in the Apple Calendar                                                                                                                                                        |
+| Daylight          | WeatherAPI `forecast.json` already returns `astro.sunrise` and `astro.sunset` for each day, so no extra API call is needed                                                                                                                                                                                    |
+| TCG source        | [TCGdex](https://tcgdex.dev) REST API v2: free, no API key, Cardmarket prices in EUR                                                                                                                                                                                                                          |
 | Card availability | TCGdex has **no stock or listing count**. Real-time Cardmarket stock needs the Cardmarket API, which private users can no longer get, so **live availability is left out**. Instead the briefing shows each card's daily Cardmarket prices, and "listed on Cardmarket" when TCGdex has Cardmarket data for it |
 
 ## Open questions (default used unless you say otherwise)
@@ -63,12 +61,12 @@ For each card in `CARD_WATCHLIST`: the card name and set, Cardmarket `low` ("fro
 
 ## Settings needed (the owner sets these; the agent never reads or writes `.env`)
 
-| Variable | Example | Secret |
-|---|---|---|
-| `SCHOOL_CALENDAR_ICS_URL` | iCloud public link of the school calendar | Yes (private link) |
+| Variable                     | Example                                           | Secret              |
+| ---------------------------- | ------------------------------------------------- | ------------------- |
+| `SCHOOL_CALENDAR_ICS_URL`    | iCloud public link of the school calendar         | Yes (private link)  |
 | `PERSONAL_CALENDAR_ICS_URLS` | comma-separated iCloud public links, may be empty | Yes (private links) |
-| `CARD_WATCHLIST` | `swsh3-136,sv03.5-199` (TCGdex card IDs) | No |
-| `TCGDEX_LANGUAGE` | `en` | No |
+| `CARD_WATCHLIST`             | `swsh3-136,sv03.5-199` (TCGdex card IDs)          | No                  |
+| `TCGDEX_LANGUAGE`            | `en`                                              | No                  |
 
 `SCHEDULE_ICS_URL` is no longer used. TCGdex and the WeatherAPI astronomy data need no new key.
 
