@@ -7,7 +7,6 @@ class OutfitAdvice(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     items: list[str]
-    reason: str
 
 
 class ClothingAdvice(BaseModel):
