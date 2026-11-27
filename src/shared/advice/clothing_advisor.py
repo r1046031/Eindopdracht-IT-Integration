@@ -2,7 +2,7 @@
 
 from statistics import mean
 
-from src.shared.constants import (
+from src.shared.constants.weather import (
     CLOUDY_THRESHOLD_PERCENT,
     DAYTIME_END,
     DAYTIME_START,
