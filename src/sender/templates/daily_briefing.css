@@ -3,7 +3,13 @@
   The template pulls this file into one style tag at render time; e-mail clients do not load external stylesheets.
   Light theme first, dark theme in the prefers-color-scheme block, narrow screens in the max-width block.
   Text is never set in capitals; titles use sentence case.
+  Backgrounds are neutral (white in light mode, charcoal in dark mode); green is only used for text.
 */
+
+:root {
+  color-scheme: light dark;
+  supported-color-schemes: light dark;
+}
 
 /* ---------- Page and container ---------- */
 
@@ -11,7 +17,7 @@ body,
 .page {
   margin: 0;
   padding: 0;
-  background-color: #e3f3e6;
+  background-color: #eef2f5;
   color: #213029;
   font-family: "Trebuchet MS", "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
@@ -31,7 +37,7 @@ body,
   width: 600px;
   max-width: 600px;
   border-radius: 24px;
-  background-color: #fffdf6;
+  background-color: #ffffff;
 }
 
 .section {
@@ -106,15 +112,15 @@ p {
   margin: 0 0 14px;
   padding: 4px 14px;
   border-radius: 999px;
-  background-color: #d9f2cf;
-  color: #2d6a2a;
+  background-color: #e4eff5;
+  color: #317394;
   font-size: 13px;
   font-weight: 700;
 }
 
 .kicker-divider {
   padding: 0 6px;
-  color: #7fb876;
+  color: #8fb4c8;
 }
 
 .headline {
@@ -237,7 +243,7 @@ p {
   margin: 0 0 16px;
   padding: 14px 18px;
   border-radius: 18px;
-  background-color: #e3f6dc;
+  background-color: #e4eff5;
   font-size: 15px;
 }
 
@@ -258,7 +264,7 @@ p {
 
 .button {
   border-radius: 999px;
-  border: 2px solid #3f8f3a;
+  border: 2px solid #317394;
 }
 
 .button a {
@@ -271,7 +277,7 @@ p {
 }
 
 .button--solid {
-  background-color: #3f8f3a;
+  background-color: #317394;
 }
 
 .button--solid a {
@@ -291,7 +297,7 @@ p {
 
 .rows td {
   padding: 10px 0;
-  border-bottom: 1px dashed #cfe3d3;
+  border-bottom: 1px dashed #d5e0e7;
   vertical-align: top;
   font-size: 15px;
 }
@@ -326,8 +332,42 @@ p {
 }
 
 .story-list a {
-  color: #213029;
+  color: #ffffff;
   text-decoration: none;
+}
+
+/* ---------- News card in Lotad's body blue ---------- */
+
+.news-card {
+  padding: 20px 22px 14px;
+  border-radius: 20px;
+  background-color: #317394;
+  color: #ffffff;
+}
+
+.news-card .kicker {
+  background-color: #285f7a;
+  color: #ffffff;
+}
+
+.news-card .kicker-divider {
+  color: #94b4de;
+}
+
+.news-card .headline {
+  color: #ffffff;
+}
+
+.news-card .subheading {
+  color: #ffd54a;
+}
+
+.news-card .muted {
+  color: #c9dde8;
+}
+
+.news-card .error {
+  color: #ffd0c7;
 }
 
 /* ---------- Calendar chips ---------- */
@@ -360,10 +400,10 @@ p {
 .ticket {
   width: 100%;
   margin: 8px 0 12px;
-  border: 2px dashed #9cc9a0;
+  border: 2px dashed #9fc3d6;
   border-radius: 18px;
   border-collapse: separate;
-  background-color: #f3fbef;
+  background-color: #f5f9fb;
 }
 
 .ticket-cell {
@@ -393,8 +433,8 @@ p {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  background-color: #e3f6dc;
-  color: #1b5e20;
+  background-color: #e4eff5;
+  color: #317394;
   font-size: 12px;
   font-weight: 700;
 }
@@ -413,7 +453,7 @@ p {
 .footer-text {
   margin: 0;
   padding-top: 14px;
-  border-top: 1px dashed #cfe3d3;
+  border-top: 1px dashed #d5e0e7;
   font-size: 12px;
   color: #6a7a70;
 }
@@ -423,17 +463,16 @@ p {
 @media (prefers-color-scheme: dark) {
   body,
   .page {
-    background-color: #0d1a12;
-    color: #eef5ef;
+    background-color: #0f1418;
+    color: #eef2f5;
   }
 
   .container {
-    background-color: #15241a;
+    background-color: #1a2127;
   }
 
-  a,
-  .story-list a {
-    color: #eef5ef;
+  a {
+    color: #9cd0f7;
   }
 
   .masthead-title,
@@ -446,7 +485,7 @@ p {
 
   .muted,
   .footer-text {
-    color: #9fb3a5;
+    color: #a3b1bb;
   }
 
   .error,
@@ -460,13 +499,17 @@ p {
   }
 
   .kicker {
-    background-color: #24402a;
-    color: #b9e8ad;
+    background-color: #24394a;
+    color: #b8daf5;
+  }
+
+  .kicker-divider {
+    color: #6f93ad;
   }
 
   .rows td,
   .footer-text {
-    border-color: #2b4232;
+    border-color: #2c3a45;
   }
 
   .forecast-temperature,
@@ -493,7 +536,7 @@ p {
   }
 
   .banner {
-    background-color: #1f3a22;
+    background-color: #1c3550;
   }
 
   .banner--warning {
@@ -501,11 +544,11 @@ p {
   }
 
   .button {
-    border-color: #7cc472;
+    border-color: #9cd0f7;
   }
 
   .button--solid {
-    background-color: #7cc472;
+    background-color: #9cd0f7;
   }
 
   .button--solid a {
@@ -517,8 +560,8 @@ p {
   }
 
   .ticket {
-    border-color: #3f6b46;
-    background-color: #1a2e20;
+    border-color: #3d6680;
+    background-color: #1f2a33;
   }
 
   .chip--school {
@@ -537,8 +580,29 @@ p {
   }
 
   .delay {
-    background-color: #1f3a22;
-    color: #8fd694;
+    background-color: #1c3550;
+    color: #b8daf5;
+  }
+
+  .news-card .kicker {
+    background-color: #285f7a;
+    color: #ffffff;
+  }
+
+  .news-card .headline {
+    color: #ffffff;
+  }
+
+  .news-card .subheading {
+    color: #ffd54a;
+  }
+
+  .news-card .muted {
+    color: #c9dde8;
+  }
+
+  .news-card a {
+    color: #ffffff;
   }
 
   .delay--late {
@@ -572,6 +636,10 @@ p {
 
   .headline {
     font-size: 22px;
+  }
+
+  .news-card {
+    padding: 16px 16px 10px;
   }
 
   .column,
