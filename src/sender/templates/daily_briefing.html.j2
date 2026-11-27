@@ -77,7 +77,8 @@
     {% for lesson in briefing.lessons %}
     <tr style="border-bottom:1px solid #e4e7eb;">
       <td style="white-space:nowrap; color:#52606d;">{{ lesson.start | clock }}–{{ lesson.end | clock }}</td>
-      <td><strong>{{ lesson.course }}</strong>{% if lesson.room %}<br><span style="font-size:13px; color:#52606d;">{{ lesson.room }}</span>{% endif %}</td>
+      {% set lesson_details = [lesson.teacher, lesson.room] | select | join(" · ") %}
+      <td><strong>{{ lesson.course }}</strong>{% if lesson_details %}<br><span style="font-size:13px; color:#52606d;">{{ lesson_details }}</span>{% endif %}</td>
     </tr>
     {% endfor %}
   </table>
@@ -100,12 +101,12 @@
     {% for train in briefing.commute.trains %}
     <tr style="border-bottom:1px solid #e4e7eb;">
       <td style="white-space:nowrap;">{% if loop.first %}<strong>Take</strong>{% else %}Backup{% endif %}</td>
-      <td>
-        {{ train.departure.scheduled_time | clock }} → {{ train.arrival.scheduled_time | clock }}
-        · {{ train.train_name }}
-        {% if train.departure.platform %}· platform {{ train.departure.platform }}{% endif %}
-        {% if train.transfers %}· {{ train.transfers }} transfer(s){% endif %}
-      </td>
+      {% set train_details = [
+        train.train_name,
+        "platform " ~ train.departure.platform if train.departure.platform else "",
+        train.transfers ~ " transfer(s)" if train.transfers else "direct",
+      ] | select | join(" · ") %}
+      <td>{{ train.departure.scheduled_time | clock }} → {{ train.arrival.scheduled_time | clock }} · {{ train_details }}</td>
       <td style="white-space:nowrap;">{{ train.departure.delay | delay }}</td>
     </tr>
     {% endfor %}
