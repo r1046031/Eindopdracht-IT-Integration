@@ -18,7 +18,7 @@ Add a "Cat of the day" section to the morning briefing with one random cat photo
 
 ## Implementation plan
 
-1. [ ] **Model**: add `src/shared/models/cat.py` with a frozen `CatPicture` (`url`, `width`, `height`).
+1. [x] **Model**: add `src/shared/models/cat.py` with a frozen `CatPicture` (`url`, `width`, `height`).
 2. [ ] **Client**: add `src/fetcher/clients/cat_client.py` with `CatClient.fetch_random_picture()` and `CatClientSettings`. It takes the first item of the response list.
 3. [ ] **Client tests**: add `tests/fixtures/` with the cat search JSON and `tests/test_cat_client.py`, covering the happy path, an empty list, an invalid payload, and a retry on 5xx.
 4. [ ] **Briefing model**: add `cat_of_the_day: CatPicture | None` to `DailyBriefing`.
