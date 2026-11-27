@@ -51,3 +51,40 @@ def test_ics_url_is_not_in_error_message(no_wait_retry_policy):
     with pytest.raises(ExternalServiceError) as error:
         client.fetch_lessons(TEST_DAY)
     assert "private-token" not in str(error.value)
+
+
+def serve_calendar_with_summary(summary: str):
+    calendar = (
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Test//EN\r\nBEGIN:VEVENT\r\n"
+        "UID:coded@test\r\nDTSTART:20261130T080000Z\r\nDTEND:20261130T100000Z\r\n"
+        f"SUMMARY:{summary}\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+    )
+    return lambda _request: httpx.Response(200, text=calendar)
+
+
+@pytest.mark.parametrize(
+    ("summary", "expected_course", "expected_teacher"),
+    [
+        (
+            r"V5R360 AI Driven Android Development\, Dirk Hostens\, 01 College\, info: 3SD",
+            "AI Driven Android Development",
+            "Dirk Hostens",
+        ),
+        (
+            r"V5R315 IT Integration (MW)\, V5R364 IT Integration BIT (MW)\, Arne Vandenbussche"
+            r"\, 01 College",
+            "IT Integration (MW)",
+            "Arne Vandenbussche",
+        ),
+        (r"Study day\, campus closed", "Study day, campus closed", ""),
+    ],
+)
+def test_fetch_lessons_splits_course_and_teacher(
+    summary, expected_course, expected_teacher, no_wait_retry_policy
+):
+    client = create_schedule_client(serve_calendar_with_summary(summary), no_wait_retry_policy)
+
+    lesson = client.fetch_lessons(TEST_DAY)[0]
+
+    assert (lesson.course, lesson.teacher) == (expected_course, expected_teacher)
+    assert lesson.start == local_time(9)
