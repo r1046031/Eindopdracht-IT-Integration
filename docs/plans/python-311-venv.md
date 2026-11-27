@@ -1,0 +1,19 @@
+# Recreate the venv on Python 3.11+
+
+The project requires Python 3.11 or newer (`pyproject.toml`, `AGENTS.md`), but `.venv` was built with Python 3.10.11. Python 3.10 is also the only version installed (`py -0`). The fix is to install a newer Python and rebuild `.venv` with it. No project files change: `.venv` is in `.gitignore`.
+
+## Implementation plan
+
+1. [ ] **Install Python 3.12** (owner) — download it from [python.org](https://www.python.org/downloads/windows/), with "Add python.exe to PATH" ticked. Pick the same version the Azure Function App will run. 3.12 is a safe choice because Azure Functions supports it. Check with `py -0`, which should now list `-3.12`.
+2. [ ] **Remove the old venv** — `Remove-Item -Recurse -Force .venv`.
+3. [ ] **Create a new venv** — `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
+4. [ ] **Install the dependencies** — `python -m pip install --upgrade pip`, then `pip install -r requirements.txt`.
+5. [ ] **Verify** — `python --version` shows 3.12.x. `pytest` passes. `python -m src.preview_briefing` writes an HTML file to `output/`.
+
+## Constraints and guidance
+
+- Follow the best practices and guidelines in `AGENTS.md`.
+- `.env` is not touched. The new venv reads the same `.env` through `python-dotenv`.
+- Step 1 is done by the owner, because it installs software on the computer. Claude can run steps 2–5 after approval.
+- No code changes are expected. A search found no 3.11-only features in `src/` (such as `tomllib`, `StrEnum` or `datetime.UTC`), so the code should behave the same on 3.12.
+- No MCP lookup is needed.
