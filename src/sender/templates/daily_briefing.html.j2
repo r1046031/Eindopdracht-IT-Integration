@@ -51,6 +51,23 @@
   {% else %}
   <p style="margin:0; font-size:15px;">No weather data available.</p>
   {% endfor %}
+  {% if briefing.hourly_temperatures %}
+  <table role="presentation" cellpadding="4" cellspacing="0" style="margin:0 0 8px; font-size:14px; border-collapse:collapse;">
+    <tr style="color:#52606d; border-bottom:1px solid #e4e7eb;">
+      <td>Hour</td>
+      {% for forecast in briefing.forecasts %}<td style="text-align:right;">{{ forecast.location }}</td>{% endfor %}
+    </tr>
+    {% for row in briefing.hourly_temperatures %}
+    <tr>
+      <td style="color:#52606d;">{{ row.time.strftime("%H:%M") }}</td>
+      {% for forecast in briefing.forecasts %}
+      {% set temperature_c = row.temperatures_c.get(forecast.location) %}
+      <td style="text-align:right;">{% if temperature_c is none %}–{% else %}{{ temperature_c | round | int }} °C{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
   {% if briefing.forecasts %}
   <p style="margin:0; font-size:15px;">
   {% if briefing.rain_periods %}
