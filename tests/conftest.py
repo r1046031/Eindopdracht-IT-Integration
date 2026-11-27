@@ -5,7 +5,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from src.shared.constants import LOCAL_TIMEZONE
+from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.http_retry import RetryPolicy
 from src.shared.models.commute import TrainConnection, TrainStop
 from src.shared.models.schedule import Lesson
