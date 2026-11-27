@@ -65,6 +65,7 @@ Integrated sources:
 - Tech news: Hacker News through the Algolia search API.
 - Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
+- Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.
 
 Destination (not integrated yet): Microsoft Teams (Adaptive Card webhook) and/or email (Outlook / Microsoft Graph / SMTP).
 

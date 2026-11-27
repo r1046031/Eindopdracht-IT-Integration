@@ -26,7 +26,7 @@ Add a "Cat of the day" section to the morning briefing with one random cat photo
 6. [x] **Wiring**: create the `CatClient` in `src/preview_briefing.py`.
 7. [x] **Template**: add a sentence-case "Cat of the day" section at the end of `daily_briefing.html.j2`. The image is responsive (`max-width:100%`, width and height attributes, alt text) and the section is hidden when the value is `None`.
 8. [x] **Formatter tests**: update `tests/test_html_email_formatter.py` to check that the section is shown when a picture is present and absent when the value is `None`.
-9. [ ] **Docs**: add TheCatAPI to the sources and current-status lists in `AGENTS.md`.
+9. [x] **Docs**: add TheCatAPI to the sources and current-status lists in `AGENTS.md`.
 10. [ ] **Verify**: run `pytest`, then `python -m src.preview_briefing` and check the cat in the `output/` HTML in both light and dark mode.
 
 ## Definition of done
