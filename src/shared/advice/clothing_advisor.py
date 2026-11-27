@@ -34,21 +34,19 @@ def advise_running_outfit(hours: list[HourlyWeather]) -> OutfitAdvice:
     feels_like_c = round(mean(hour.feels_like_c for hour in hours), 1)
     is_windy = mean(hour.wind_kph for hour in hours) >= WINDY_THRESHOLD_KPH
     is_cloudy = mean(hour.cloud_percent for hour in hours) >= CLOUDY_THRESHOLD_PERCENT
-    reason = f"Average daytime feels-like temperature: {feels_like_c} °C"
 
     if feels_like_c > SHORTS_ABOVE_C:
-        return OutfitAdvice(items=["T-shirt", "Shorts"], reason=reason)
+        return OutfitAdvice(items=["T-shirt", "Shorts"])
     if feels_like_c >= LONG_SLEEVES_FROM_C:
-        return _advise_mild_running_outfit(reason, is_windy, is_cloudy)
+        return _advise_mild_running_outfit(is_windy, is_cloudy)
     if feels_like_c >= THERMAL_BELOW_C:
-        return OutfitAdvice(items=["Long pants", "Sweater or long-sleeved shirt"], reason=reason)
+        return OutfitAdvice(items=["Long pants", "Sweater or long-sleeved shirt"])
     return OutfitAdvice(
         items=[
             "Long pants",
             "Woollen long sweater, or a thermal shirt with a thin sweater",
             "Beanie (optional)",
         ],
-        reason=reason,
     )
 
 
@@ -56,20 +54,14 @@ def advise_outside_outfit(hours: list[HourlyWeather]) -> OutfitAdvice:
     coldest_feels_like_c = min(hour.feels_like_c for hour in hours)
     is_windy = max(hour.wind_kph for hour in hours) >= WINDY_THRESHOLD_KPH
     items = [_choose_jacket(coldest_feels_like_c, is_windy), *_choose_rain_gear(hours)]
-    return OutfitAdvice(
-        items=items,
-        reason=f"Coldest daytime feels-like temperature: {coldest_feels_like_c} °C",
-    )
+    return OutfitAdvice(items=items)
 
 
-def _advise_mild_running_outfit(reason: str, is_windy: bool, is_cloudy: bool) -> OutfitAdvice:
+def _advise_mild_running_outfit(is_windy: bool, is_cloudy: bool) -> OutfitAdvice:
     items = ["Long pants", "Long-sleeved shirt"]
     if is_windy or is_cloudy:
         items.append("Running sweater")
-        reason += " (windy or cloudy, so add a layer)"
-    else:
-        reason += " (calm and sunny)"
-    return OutfitAdvice(items=items, reason=reason)
+    return OutfitAdvice(items=items)
 
 
 def _choose_jacket(feels_like_c: float, is_windy: bool) -> str:
