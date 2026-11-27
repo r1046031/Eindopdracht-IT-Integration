@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 import httpx
@@ -67,6 +67,8 @@ def make_forecast(location: str, hours: list[HourlyWeather]) -> WeatherForecast:
         max_temperature_c=max(hour.temperature_c for hour in hours),
         chance_of_rain_percent=max(hour.chance_of_rain_percent for hour in hours),
         total_precipitation_mm=sum(hour.precipitation_mm for hour in hours),
+        sunrise=time(8, 24),
+        sunset=time(16, 41),
         hours=hours,
         alerts=[],
     )
