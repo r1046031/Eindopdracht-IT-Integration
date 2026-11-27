@@ -14,7 +14,8 @@ Add five things to the morning briefing:
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Calendars        | **Three separate ICS feeds**, combined into one list for the mail: the school timetable (`SCHEDULE_ICS_URL`, already in use), extra school events (`APPLE_SCHOOL_EXTRA_CALENDAR`, iCloud public link), and private events (`APPLE_CALENDAR_PRIVATE`, iCloud public link). All three links are treated as secrets (see "Calendar link risks") |
 | Calendar failure | A feed that fails does not block the others: the list shows the events of the feeds that worked, plus "<calendar name> unavailable" |
-| Commute trigger  | The first **timed event of the day with a location**, across all three calendars, sets the commute time. All-day events and events without a location are ignored for the commute                                                      |
+| Commute trigger  | **Only the school timetable** (`SCHEDULE_ICS_URL`) sets the commute: its first timed event of the day with a location. Events from `APPLE_SCHOOL_EXTRA_CALENDAR` and `APPLE_CALENDAR_PRIVATE` never trigger the train logic |
+| Event details    | Title and time range (start–end, or "All day") are what matter. Location is **optional**: shown when present, left out when empty. Most extra school and private events have no location |
 | Daylight         | WeatherAPI `forecast.json` already returns `astro.sunrise` and `astro.sunset`, so no extra API call is needed                                                                                            |
 | Belgian news     | **Google News RSS**, Belgium front page in Dutch. Top 3 from the last 24 hours, in Google's order (Google's ranking stands in for "most clicked"; click counts are not published anywhere for free)         |
 | Tech news        | **Hacker News** through the Algolia search API, in English for now. Top 3 by points from the last 24 hours                                                                                                |
@@ -56,7 +57,6 @@ Add five things to the morning briefing:
 ## Open questions (default used unless you say otherwise)
 
 1. **Set release reminders:** default: show the set **every day** from 7 days before release, labelled "in 7 days" … "in 2 days", "**tomorrow**", and "**today**".
-2. **Commute from private events:** default: a private event with a location (for example a dentist appointment) can also set the commute time, just like school events.
 
 ## Briefing rules
 
@@ -68,10 +68,11 @@ Add five things to the morning briefing:
 
 ### Calendar
 
-- Merge today's events from the three calendars into one list, sorted by start time: time, title, location, and a short calendar label ("School", "School extra", "Private"). All-day events go at the top as "All day".
+- Merge today's events from the three calendars into one list, sorted by start time. Each line shows the title, the time range (for example "10:30–12:30"), and a short calendar label ("School", "School extra", "Private"). All-day events go at the top with "All day" as their time.
+- Location is optional: add it to the line when the event has one, leave it out when it is empty. A missing location is never an error.
 - When the same event (same start time and title) appears in two calendars, show it once.
-- The commute uses the first timed event with a location, minus `CYCLING_BUFFER_MINUTES`.
-- If there is no such event, skip the commute section and say "No commute needed today". The other events are still shown.
+- The commute uses the first timed event with a location **from the school timetable only**, minus `CYCLING_BUFFER_MINUTES`. Extra school and private events are shown in the list but get no train or departure advice.
+- If the school timetable has no such event, skip the commute section and say "No commute needed today". The other events are still shown.
 
 ### Daylight (under the weather section, for the home location)
 
@@ -97,9 +98,9 @@ Add five things to the morning briefing:
 ## Implementation plan
 
 1. [ ] **Settings:** in `src/shared/settings.py`, keep `SCHEDULE_ICS_URL` and add the new variables (see "Settings needed"). Store all three calendar links as secret values so they never show up in `repr()` or logs. Add the new variable names, with empty values, to `.env.example`.
-2. [ ] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location, all-day flag, calendar label; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
+2. [ ] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location optional, all-day flag, calendar label; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
 3. [ ] **`CalendarClient`:** rename `ScheduleClient` to `src/fetcher/clients/calendar_client.py`. One instance per feed, created with a link and a calendar label. It reads the feed, changes `webcal://` to `https://`, expands recurring events, and returns today's events in `Europe/Brussels` time, each tagged with its label. Never log the link; error messages use the label, not the URL.
-4. [ ] **Calendar merge (pure functions):** add `src/shared/advice/calendar_merger.py`. It combines the events of the three feeds, removes duplicates (same start and title), sorts them, and keeps track of which feeds failed. It also picks the commute event (first timed event with a location, from any calendar).
+4. [ ] **Calendar merge (pure functions):** add `src/shared/advice/calendar_merger.py`. It combines the events of the three feeds, removes duplicates (same start and title), sorts them, and keeps track of which feeds failed. It also picks the commute event: the first timed event with a location from the school timetable only.
 5. [ ] **Daylight in `WeatherClient`:** read `forecast.forecastday[0].astro.sunrise` and `.sunset` and convert them to 24-hour `time` values.
 6. [ ] **`GoogleNewsClient`:** add `src/fetcher/clients/google_news_client.py`. It fetches the Belgium RSS feed, parses it with `feedparser`, and returns `NewsItem`s.
 7. [ ] **`HackerNewsClient`:** add `src/fetcher/clients/hacker_news_client.py`. It calls the Algolia search endpoint with the 24-hour filter and returns `NewsItem`s with points.
@@ -121,7 +122,7 @@ Add five things to the morning briefing:
 14. [ ] **Preview entry point:** connect the new clients in `src/preview_briefing.py`. If one source fails, only that section shows "unavailable".
 15. [ ] **Tests:** mock all HTTP calls with small recorded sample payloads (a trimmed price guide, not the 16 MB file).
     - `test_calendar_client.py`: `webcal://`, all-day, recurring, and multi-day events, calendar label on each event, link not in error message.
-    - `test_calendar_merger.py`: merge and sort across three feeds, duplicate removal, one or more feeds failing, commute event pick (no location, only all-day events, no events, private event first).
+    - `test_calendar_merger.py`: merge and sort across three feeds, duplicate removal, one or more feeds failing, events without a location, commute event pick (no location, only all-day events, no events, extra school or private event earlier than the first lesson is ignored).
     - `test_weather_client.py`: astro parsing, including `"12:05 AM"` / `"12:30 PM"`.
     - `test_google_news_client.py`: RSS parsing, source suffix, malformed feed.
     - `test_hacker_news_client.py`: hits with and without `url`, HTTP errors.
@@ -138,6 +139,7 @@ Add five things to the morning briefing:
 
 - [ ] All tests pass (`pytest`, no failures or errors).
 - [ ] The project runs: `python -m src.preview_briefing` writes an HTML briefing to `output/` without crashing.
+- [ ] Only school timetable events trigger the commute section; events without a location show without errors.
 - [ ] The briefing shows one combined calendar list from all three feeds, plus the daylight, news, and Pokémon set sections, and the 🔔 Lotad line when the card is in stock.
 - [ ] When one source fails, only that section shows "unavailable"; the Cardmarket failure appears in the footer.
 - [ ] `SCHEDULE_ICS_URL`, `APPLE_SCHOOL_EXTRA_CALENDAR`, and `APPLE_CALENDAR_PRIVATE` never appear in logs, error messages, or the stored payload.
