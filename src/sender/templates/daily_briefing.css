@@ -1,0 +1,559 @@
+/*
+  Daily briefing e-mail styles.
+  The template pulls this file into one <style> tag at render time; e-mail clients do not load external stylesheets.
+  Light theme first, dark theme in the prefers-color-scheme block, narrow screens in the max-width block.
+*/
+
+/* ---------- Page and container ---------- */
+
+body,
+.page {
+  margin: 0;
+  padding: 0;
+  background-color: #ece8e1;
+  color: #111111;
+  font-family: Georgia, "Times New Roman", serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.page-cell {
+  padding: 24px 12px;
+}
+
+.container {
+  width: 600px;
+  max-width: 600px;
+  background-color: #faf8f5;
+}
+
+.section {
+  padding: 0 40px 32px;
+}
+
+a {
+  color: #111111;
+}
+
+p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.muted {
+  color: #6b655c;
+}
+
+.small {
+  font-size: 13px;
+}
+
+.error {
+  color: #b42318;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+  padding: 32px 40px 24px;
+  text-align: center;
+}
+
+.masthead-title {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+.masthead-date {
+  margin: 20px 0 0;
+  padding: 10px 0;
+  border-top: 1px solid #111111;
+  border-bottom: 1px solid #111111;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.greeting {
+  margin: 24px 0 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* ---------- Section kicker and headlines ---------- */
+
+.kicker {
+  margin: 0 0 20px;
+  padding-top: 12px;
+  border-top: 1px solid #111111;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.kicker-divider {
+  padding: 0 8px;
+  color: #6b655c;
+}
+
+.headline {
+  margin: 0 0 16px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.subheading {
+  margin: 20px 0 6px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Two columns that stack on narrow screens ---------- */
+
+.columns {
+  width: 100%;
+}
+
+.column {
+  width: 50%;
+  padding: 0 12px 16px 0;
+  vertical-align: top;
+}
+
+.column + .column {
+  padding: 0 0 16px 12px;
+}
+
+/* ---------- Weather ---------- */
+
+.forecast-location {
+  margin: 0 0 4px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.forecast-temperature {
+  margin: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 44px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.forecast-condition {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.alert {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: #b42318;
+}
+
+/* ---------- Hourly strip (Apple Weather style) ---------- */
+
+.strip {
+  margin: 8px 0 16px;
+  padding: 12px 14px 10px;
+  border-radius: 16px;
+  background-color: #4a7fcb;
+  background-image: linear-gradient(180deg, #5b8fd6 0%, #3d6fb8 100%);
+  color: #ffffff;
+}
+
+.strip-label {
+  margin: 0 0 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.strip-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.strip-hours {
+  border-collapse: collapse;
+}
+
+.strip-slot {
+  min-width: 44px;
+  padding: 0 6px;
+  text-align: center;
+  white-space: nowrap;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+.strip-hour {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.strip-emoji {
+  padding: 6px 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.strip-temperature {
+  font-size: 17px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* ---------- Banners ---------- */
+
+.banner {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border-left: 4px solid #2e7d32;
+  border-radius: 0 12px 12px 0;
+  background-color: #e8f2e8;
+  font-size: 15px;
+}
+
+.banner--warning {
+  border-left-color: #c98a12;
+  background-color: #fbf0dc;
+}
+
+.banner p {
+  font-size: 15px;
+}
+
+/* ---------- Buttons (rounded, table based so Outlook keeps them clickable) ---------- */
+
+.button-table {
+  margin: 12px 0 4px;
+  border-collapse: separate;
+}
+
+.button {
+  border-radius: 999px;
+  border: 1px solid #111111;
+}
+
+.button a {
+  display: inline-block;
+  padding: 10px 26px;
+  border-radius: 999px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.button--solid {
+  background-color: #111111;
+}
+
+.button--solid a {
+  color: #faf8f5;
+}
+
+.button--outline a {
+  color: #111111;
+}
+
+/* ---------- Lists and rows ---------- */
+
+.rows {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rows td {
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd7cc;
+  vertical-align: top;
+  font-size: 15px;
+}
+
+.rows .time-cell {
+  width: 110px;
+  padding-right: 12px;
+  white-space: nowrap;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+}
+
+.rows .end-cell {
+  padding-left: 12px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.event-title {
+  font-weight: bold;
+}
+
+.story-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.story-list li {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.lead-story {
+  margin: 0 0 4px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lead-story a {
+  text-decoration: none;
+}
+
+/* ---------- Calendar chips ---------- */
+
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.chip--school {
+  background-color: #dbe7f7;
+  color: #1d4f91;
+}
+
+.chip--school-extra {
+  background-color: #ece0f5;
+  color: #6a2c91;
+}
+
+.chip--private {
+  background-color: #f7e3d6;
+  color: #9a4513;
+}
+
+/* ---------- Commute ticket ---------- */
+
+.ticket {
+  width: 100%;
+  margin: 8px 0 12px;
+  border: 1px solid #111111;
+  border-radius: 16px;
+  border-collapse: separate;
+}
+
+.ticket-cell {
+  padding: 16px 20px;
+}
+
+.ticket-label {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ticket-times {
+  margin: 0 0 6px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+.ticket-details {
+  margin: 0;
+  font-size: 14px;
+}
+
+.delay {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: #e8f2e8;
+  color: #1b5e20;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.delay--late {
+  background-color: #fbe4e1;
+  color: #b42318;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  padding: 0 40px 36px;
+}
+
+.footer-text {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #111111;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #6b655c;
+}
+
+/* ---------- Dark mode (Apple Mail, iOS Mail, Outlook for Mac) ---------- */
+
+@media (prefers-color-scheme: dark) {
+  body,
+  .page {
+    background-color: #000000;
+    color: #f2f2f2;
+  }
+
+  .container {
+    background-color: #111111;
+  }
+
+  a,
+  .button--outline a {
+    color: #f2f2f2;
+  }
+
+  .muted,
+  .kicker-divider,
+  .footer-text {
+    color: #a39e96;
+  }
+
+  .error,
+  .alert {
+    color: #ff8a80;
+  }
+
+  .masthead-date,
+  .kicker,
+  .footer-text {
+    border-color: #f2f2f2;
+  }
+
+  .rows td {
+    border-bottom-color: #2e2e2e;
+  }
+
+  .strip {
+    background-color: #1a2a46;
+    background-image: linear-gradient(180deg, #22365a 0%, #121e35 100%);
+  }
+
+  .banner {
+    background-color: #17291a;
+    border-left-color: #66bb6a;
+  }
+
+  .banner--warning {
+    background-color: #2e2412;
+    border-left-color: #f0b44c;
+  }
+
+  .button {
+    border-color: #f2f2f2;
+  }
+
+  .button--solid {
+    background-color: #f2f2f2;
+  }
+
+  .button--solid a {
+    color: #111111;
+  }
+
+  .ticket {
+    border-color: #f2f2f2;
+  }
+
+  .chip--school {
+    background-color: #1c3150;
+    color: #a9c8f2;
+  }
+
+  .chip--school-extra {
+    background-color: #33224a;
+    color: #d6b6f0;
+  }
+
+  .chip--private {
+    background-color: #43291a;
+    color: #f2c09c;
+  }
+
+  .delay {
+    background-color: #17291a;
+    color: #8fd694;
+  }
+
+  .delay--late {
+    background-color: #3a1714;
+    color: #ff8a80;
+  }
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 620px) {
+  .page-cell {
+    padding: 0;
+  }
+
+  .container {
+    width: 100% !important;
+  }
+
+  .masthead,
+  .section,
+  .footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .greeting {
+    font-size: 28px;
+  }
+
+  .headline {
+    font-size: 24px;
+  }
+
+  .column,
+  .column + .column {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 0 16px;
+  }
+
+  .rows .time-cell {
+    width: 90px;
+  }
+}
