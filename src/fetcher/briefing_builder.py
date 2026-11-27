@@ -21,6 +21,7 @@ from src.shared.errors import BriefingError
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability, CardWatch, PriceGuideEntry
+from src.shared.models.cat import CatPicture
 from src.shared.models.commute import CommutePlan, TrainConnection
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
@@ -63,6 +64,10 @@ class PriceGuideSource(Protocol):
     def get_price_guide_entry(self, product_id: int) -> PriceGuideEntry | None: ...
 
 
+class CatSource(Protocol):
+    def fetch_random_picture(self) -> CatPicture: ...
+
+
 @dataclass(frozen=True)
 class BriefingSources:
     weather: WeatherSource
@@ -73,6 +78,7 @@ class BriefingSources:
     tcg_sets: TcgSetSource
     set_snapshots: SetSnapshotStore
     price_guide: PriceGuideSource
+    cat: CatSource
 
 
 def current_utc_time() -> datetime:
@@ -110,6 +116,7 @@ class BriefingBuilder:
             tech_news=self._fetch_tech_news(now),
             set_notices=self._find_set_notices(day),
             card_availability=self._check_card_availability(),
+            cat_of_the_day=self._fetch_cat_of_the_day(),
             warnings=warnings,
         )
 
@@ -183,6 +190,13 @@ class BriefingBuilder:
             _log_failure("Cardmarket check", error)
             return None
         return check_card_availability(self._card_watch, entry)
+
+    def _fetch_cat_of_the_day(self) -> CatPicture | None:
+        try:
+            return self._sources.cat.fetch_random_picture()
+        except BriefingError as error:
+            _log_failure("Cat of the day", error)
+            return None
 
 
 def _log_failure(section: str, error: Exception) -> None:
