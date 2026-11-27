@@ -3,18 +3,18 @@
 from datetime import datetime, timedelta
 
 from src.shared.constants.commute import CYCLING_BUFFER
+from src.shared.models.calendar import CalendarEvent
 from src.shared.models.commute import CommutePlan, TrainConnection
-from src.shared.models.schedule import Lesson
 
 BACKUP_TRAIN_COUNT = 1
 COMPARABLE_DEPARTURE_WINDOW = timedelta(minutes=10)
 
 
-def calculate_target_arrival(first_lesson: Lesson) -> datetime:
+def calculate_target_arrival(first_lesson: CalendarEvent) -> datetime:
     return first_lesson.start - CYCLING_BUFFER
 
 
-def plan_commute(first_lesson: Lesson, connections: list[TrainConnection]) -> CommutePlan:
+def plan_commute(first_lesson: CalendarEvent, connections: list[TrainConnection]) -> CommutePlan:
     """Recommend the best on-time train, followed by the latest-leaving backups."""
     target_arrival = calculate_target_arrival(first_lesson)
     on_time_trains = [
