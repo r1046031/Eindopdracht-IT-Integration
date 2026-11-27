@@ -9,7 +9,7 @@ import httpx
 import icalendar
 import recurring_ical_events
 
-from src.shared.constants import LOCAL_TIMEZONE
+from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.errors import PayloadValidationError
 from src.shared.http_retry import RetryPolicy, send_with_retry
 from src.shared.models.schedule import Lesson
