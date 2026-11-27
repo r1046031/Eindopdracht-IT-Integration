@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from src.shared.constants import DAYTIME_END, DAYTIME_START, RAIN_CHANCE_THRESHOLD_PERCENT
+from src.shared.constants.weather import DAYTIME_END, DAYTIME_START, RAIN_CHANCE_THRESHOLD_PERCENT
 from src.shared.models.advice import RainPeriod
 from src.shared.models.weather import HourlyWeather, WeatherForecast
 
