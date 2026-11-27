@@ -12,7 +12,8 @@ Add five things to the morning briefing:
 
 | Topic            | Decision                                                                                                                                                                                                 |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Calendar         | Apple Calendar through iCloud **public calendar links** (ICS). They replace `SCHEDULE_ICS_URL`; the school timetable is already in the Apple Calendar. The links are treated as secrets (see "Calendar link risks") |
+| Calendar         | Apple Calendar through **one** iCloud public calendar link (ICS) in `APPLE_CALENDAR_URL`. It replaces `SCHEDULE_ICS_URL`; the school timetable is already in the Apple Calendar. The link is treated as a secret (see "Calendar link risks") |
+| Commute trigger  | The first **timed event of the day with a location** sets the commute time. All-day events and events without a location are ignored for the commute                                                      |
 | Daylight         | WeatherAPI `forecast.json` already returns `astro.sunrise` and `astro.sunset`, so no extra API call is needed                                                                                            |
 | Belgian news     | **Google News RSS**, Belgium front page in Dutch. Top 3 from the last 24 hours, in Google's order (Google's ranking stands in for "most clicked"; click counts are not published anywhere for free)         |
 | Tech news        | **Hacker News** through the Algolia search API, in English for now. Top 3 by points from the last 24 hours                                                                                                |
@@ -53,8 +54,7 @@ Add five things to the morning briefing:
 
 ## Open questions (default used unless you say otherwise)
 
-1. **Which calendar events are school lessons?** Default: two settings, `SCHOOL_CALENDAR_ICS_URL` (school calendar) and `PERSONAL_CALENDAR_ICS_URLS` (zero or more, comma-separated). The first event of the school calendar drives the commute.
-2. **Set release reminders:** default: show the set **every day** from 7 days before release, labelled "in 7 days" … "in 2 days", "**tomorrow**", and "**today**".
+1. **Set release reminders:** default: show the set **every day** from 7 days before release, labelled "in 7 days" … "in 2 days", "**tomorrow**", and "**today**".
 
 ## Briefing rules
 
@@ -66,9 +66,9 @@ Add five things to the morning briefing:
 
 ### Calendar
 
-- Show all of today's events from all calendars in one list, sorted by start time: time, title, and location. All-day events go at the top as "All day".
-- Mark school events, for example with a 🎓 icon. The commute still uses the first school event minus `CYCLING_BUFFER_MINUTES`.
-- If there are no school events, skip the commute section and say "No classes today". Personal events are still shown.
+- Show all of today's events in one list, sorted by start time: time, title, and location. All-day events go at the top as "All day".
+- The commute uses the first timed event with a location, minus `CYCLING_BUFFER_MINUTES`.
+- If there is no such event, skip the commute section and say "No commute needed today". The other events are still shown.
 
 ### Daylight (under the weather section, for the home location)
 
@@ -93,9 +93,9 @@ Add five things to the morning briefing:
 
 ## Implementation plan
 
-1. [ ] **Settings:** in `src/shared/settings.py`, remove `SCHEDULE_ICS_URL` and add the new variables (see "Settings needed"). Store the calendar links as secret values so they never show up in `repr()` or logs.
-2. [ ] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location, all-day flag, school flag; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
-3. [ ] **`CalendarClient`:** rename `ScheduleClient` to `src/fetcher/clients/calendar_client.py`. It reads several ICS links, changes `webcal://` to `https://`, expands recurring events, and returns today's events in `Europe/Brussels` time, marking the school calendar's events. Never log the links; error messages name the calendar ("school calendar"), not the URL.
+1. [ ] **Settings:** in `src/shared/settings.py`, remove `SCHEDULE_ICS_URL` and add the new variables (see "Settings needed"). Store `APPLE_CALENDAR_URL` as a secret value so they never show up in `repr()` or logs.
+2. [ ] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location, all-day flag; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
+3. [ ] **`CalendarClient`:** rename `ScheduleClient` to `src/fetcher/clients/calendar_client.py`. It reads the `APPLE_CALENDAR_URL` feed, changes `webcal://` to `https://`, expands recurring events, and returns today's events in `Europe/Brussels` time. Add a pure function that picks the commute event (first timed event with a location). Never log the link; error messages say "Apple Calendar", not the URL.
 4. [ ] **Daylight in `WeatherClient`:** read `forecast.forecastday[0].astro.sunrise` and `.sunset` and convert them to 24-hour `time` values.
 5. [ ] **`GoogleNewsClient`:** add `src/fetcher/clients/google_news_client.py`. It fetches the Belgium RSS feed, parses it with `feedparser`, and returns `NewsItem`s.
 6. [ ] **`HackerNewsClient`:** add `src/fetcher/clients/hacker_news_client.py`. It calls the Algolia search endpoint with the 24-hour filter and returns `NewsItem`s with points.
@@ -116,7 +116,7 @@ Add five things to the morning briefing:
     - Leave out a section when there is nothing to show.
 13. [ ] **Preview entry point:** connect the new clients in `src/preview_briefing.py`. If one source fails, only that section shows "unavailable".
 14. [ ] **Tests:** mock all HTTP calls with small recorded sample payloads (a trimmed price guide, not the 16 MB file).
-    - `test_calendar_client.py`: several feeds, `webcal://`, all-day, recurring, and multi-day events, no school events, link not in error message.
+    - `test_calendar_client.py`: `webcal://`, all-day, recurring, and multi-day events, commute event pick (no location, only all-day events, no events), link not in error message.
     - `test_weather_client.py`: astro parsing, including `"12:05 AM"` / `"12:30 PM"`.
     - `test_google_news_client.py`: RSS parsing, source suffix, malformed feed.
     - `test_hacker_news_client.py`: hits with and without `url`, HTTP errors.
@@ -132,8 +132,7 @@ Add five things to the morning briefing:
 
 | Variable                      | Example                                                                     | Secret              |
 | ----------------------------- | --------------------------------------------------------------------------- | ------------------- |
-| `SCHOOL_CALENDAR_ICS_URL`     | iCloud public link of the school calendar                                   | Yes (private link)  |
-| `PERSONAL_CALENDAR_ICS_URLS`  | comma-separated iCloud public links, may be empty                           | Yes (private links) |
+| `APPLE_CALENDAR_URL`          | iCloud public calendar link (`webcal://` or `https://`)                     | Yes (private link)  |
 | `CARDMARKET_WATCH_PRODUCT_ID` | `871525`                                                                    | No                  |
 | `CARDMARKET_WATCH_NAME`       | `Lotad (WCD05 DX 63)`                                                       | No                  |
 | `CARDMARKET_WATCH_URL`        | `https://www.cardmarket.com/en/Pokemon/Products/Singles/WCD-2005/Lotad-WCD05DX-63` | No           |
@@ -156,5 +155,5 @@ An iCloud public calendar link is a **read-only capability URL**: whoever has th
 - Follow the best practices and hard rules in `AGENTS.md`. There is no `ARCHITECTURE.md` yet.
 - Use the `clean-code`, `python-api-client`, and `python-pytest` skills. Use Context7 only to check `httpx`, `feedparser`, `icalendar`, and `recurring-ical-events` signatures, and Fetch only for response schemas.
 - No Azure triggers, Blob Storage, Service Bus, or sending logic in this plan.
-- Never hardcode or log the calendar links.
+- Never hardcode or log `APPLE_CALENDAR_URL`.
 - Each added file or significant change gets its own commit approval, following the `committing` skill.
