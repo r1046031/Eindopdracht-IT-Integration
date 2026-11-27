@@ -16,6 +16,7 @@ from src.shared.models.advice import ClothingAdvice, OutfitAdvice, RainPeriod
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability
+from src.shared.models.cat import CatPicture
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
 from src.shared.models.weather import Daylight, HourlyStrip, HourSlot
@@ -85,6 +86,7 @@ def make_briefing(**overrides) -> DailyBriefing:
         ],
         "set_notices": [],
         "card_availability": make_card(is_in_stock=False),
+        "cat_of_the_day": None,
         "warnings": [],
     }
     return DailyBriefing(**{**values, **overrides})
@@ -403,3 +405,28 @@ def test_calendar_events_get_a_chip_per_calendar():
     html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
 
     assert '<span class="chip chip--school-extra">School extra</span>' in html
+
+
+def test_cat_of_the_day_is_the_last_section():
+    cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
+
+    html = render(cat_of_the_day=cat)
+
+    assert '<img src="https://cdn2.thecatapi.com/images/dsc.jpg"' in html
+    assert 'alt="Cat of the day" class="cat-picture"' in html
+    assert html.index("News</p>") < html.index("Cat of the day</p>") < html.index("</main>")
+
+
+def test_cat_picture_is_scaled_to_fit_the_mail():
+    cat = CatPicture(url="https://cdn2.thecatapi.com/images/big.jpg", width=1040, height=600)
+
+    html = render(cat_of_the_day=cat)
+
+    assert 'width="520" height="300"' in html
+
+
+def test_missing_cat_hides_the_section():
+    html = render(cat_of_the_day=None)
+
+    assert 'class="cat-picture"' not in html
+    assert "Cat of the day</p>" not in html
