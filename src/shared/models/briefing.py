@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 from src.shared.models.advice import ClothingAdvice, RainPeriod
 from src.shared.models.calendar import CalendarDay
+from src.shared.models.cat import CatPicture
 from src.shared.models.card import CardAvailability
 from src.shared.models.commute import CommutePlan
 from src.shared.models.news import NewsItem
@@ -32,4 +33,5 @@ class DailyBriefing(BaseModel):
     tech_news: list[NewsItem] | None
     set_notices: list[SetReleaseNotice] | None
     card_availability: CardAvailability | None
+    cat_of_the_day: CatPicture | None
     warnings: list[str]
