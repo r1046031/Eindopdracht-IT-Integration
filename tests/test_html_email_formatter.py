@@ -241,7 +241,7 @@ def test_every_news_item_gets_the_same_list_style():
 def test_failed_news_source_only_marks_its_list_unavailable():
     html = render(belgian_news=None)
 
-    assert "unavailable" in html
+    assert '<p class="small error">Unavailable</p>' in html
     assert "A new Python release" in html
 
 
@@ -309,8 +309,8 @@ def test_train_shows_platform_and_transfers():
     html = render(calendar=make_calendar_day(lesson), commute=plan_commute(lesson, trains))
 
     assert '<p class="ticket-times">08:57 → 09:45</p>' in html
-    assert "IC 945 · platform 5 · direct" in html
-    assert "08:58 → 10:01 · IC 1001 · platform 5 · 1 transfer(s)" in html
+    assert "IC 945 · Platform 5 · Direct" in html
+    assert "08:58 → 10:01 · IC 1001 · Platform 5 · 1 transfer(s)" in html
 
 
 def test_first_train_is_the_headline_and_delays_are_marked():
@@ -318,13 +318,13 @@ def test_first_train_is_the_headline_and_delays_are_marked():
 
     assert "Take the 07:24" in html
     assert '<span class="delay delay--late">+3 min</span>' in html
-    assert '<span class="delay">on time</span>' in html
+    assert '<span class="delay">On time</span>' in html
 
 
 def test_format_helpers():
     assert format_clock_time(local_time(7, 5)) == "07:05"
     assert format_time_of_day(time(16, 41)) == "16:41"
-    assert format_delay(timedelta(0)) == "on time"
+    assert format_delay(timedelta(0)) == "On time"
     assert format_delay(timedelta(minutes=4)) == "+4 min"
     assert format_day_length(timedelta(hours=8, minutes=31)) == "8 h 31 min"
     assert format_euro(17.5) == "€17.50"
@@ -351,6 +351,28 @@ def test_body_is_split_into_header_main_and_footer():
 
 def test_stylesheet_never_sets_text_in_capitals():
     assert "uppercase" not in render()
+
+
+def test_news_sits_in_a_lotad_blue_card():
+    html = render()
+
+    assert '<div class="news-card">' in html
+    assert html.index('<div class="news-card">') < html.index("Staking bij De Lijn")
+    assert "background-color: #317394;" in html
+
+
+def test_stylesheet_has_no_green_backgrounds():
+    html = render()
+
+    for green in ("#e3f3e6", "#d9f2cf", "#e3f6dc", "#f3fbef", "#3f8f3a", "#7cc472"):
+        assert green not in html
+
+
+def test_briefing_supports_light_and_dark_mode():
+    html = render()
+
+    assert "color-scheme: light dark;" in html
+    assert "@media (prefers-color-scheme: dark)" in html
 
 
 def test_stylesheet_is_pulled_into_one_style_tag():
