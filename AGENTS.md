@@ -8,7 +8,15 @@ Project: IT Integration Eindopdracht
 
 ## Current status
 
-There is no application code yet.
+The fetching and formatting code exists and runs locally; Azure triggers, Blob Storage, Service Bus, and sending do not exist yet.
+
+- `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
+- `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
+- `src/shared/advice/`: pure domain logic (clothing, rain, commute, calendar merge, daylight, news selection, set release reminders, card availability).
+- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
+- `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
+- `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
+- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing and writes it to `output/`.
 
 ## Hard rules
 
@@ -47,12 +55,17 @@ If a task needs something outside the allowed list, stop and tell the owner what
 
 ## Source and destination systems
 
-Candidate systems; none are integrated yet.
+Integrated sources:
 
-- Weather: [WeatherAPI](https://www.weatherapi.com/) (current weather, rain forecast, alerts).
-- Schedule: [KU Leuven Timetable API](https://admin.kuleuven.be/icts/services/dataservices/api/uurrooster), or Nylas / a calendar API.
-- Commute: [Belgian Mobility / iRail NMBS API](https://data.belgianmobility.io/en/index.html).
-- Destination: Microsoft Teams (Adaptive Card webhook) and/or email (Outlook / Microsoft Graph / SMTP).
+- Calendars: three ICS feeds combined into one list: the school timetable (`SCHEDULE_ICS_URL`), extra school events (`APPLE_SCHOOL_EXTRA_CALENDAR`), and private events (`APPLE_CALENDAR_PRIVATE`). All three links are secrets and are never logged. Only the school timetable sets the commute.
+- Weather: [WeatherAPI](https://www.weatherapi.com/) forecast (rain, alerts, and sunrise/sunset for the daylight block).
+- Commute: [iRail NMBS API](https://docs.irail.be/) connections.
+- Belgian news: Google News RSS, Belgium front page in Dutch.
+- Tech news: Hacker News through the Algolia search API.
+- Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
+- Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
+
+Destination (not integrated yet): Microsoft Teams (Adaptive Card webhook) and/or email (Outlook / Microsoft Graph / SMTP).
 
 ## Naming conventions
 
