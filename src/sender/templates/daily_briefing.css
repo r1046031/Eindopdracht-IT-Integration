@@ -2,6 +2,7 @@
   Daily briefing e-mail styles.
   The template pulls this file into one style tag at render time; e-mail clients do not load external stylesheets.
   Light theme first, dark theme in the prefers-color-scheme block, narrow screens in the max-width block.
+  Text is never set in capitals; titles use sentence case.
 */
 
 /* ---------- Page and container ---------- */
@@ -10,9 +11,9 @@ body,
 .page {
   margin: 0;
   padding: 0;
-  background-color: #ece8e1;
-  color: #111111;
-  font-family: Georgia, "Times New Roman", serif;
+  background-color: #e3f3e6;
+  color: #213029;
+  font-family: "Trebuchet MS", "Segoe UI", Helvetica, Arial, sans-serif;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -29,7 +30,8 @@ body,
 .container {
   width: 600px;
   max-width: 600px;
-  background-color: #faf8f5;
+  border-radius: 24px;
+  background-color: #fffdf6;
 }
 
 .section {
@@ -37,7 +39,7 @@ body,
 }
 
 a {
-  color: #111111;
+  color: #2f6f9f;
 }
 
 p {
@@ -47,7 +49,7 @@ p {
 }
 
 .muted {
-  color: #6b655c;
+  color: #6a7a70;
 }
 
 .small {
@@ -55,76 +57,80 @@ p {
 }
 
 .error {
-  color: #b42318;
+  color: #c2412d;
 }
 
-/* ---------- Masthead ---------- */
+/* ---------- Header ---------- */
 
 .masthead {
-  padding: 32px 40px 24px;
+  padding: 32px 40px 28px;
   text-align: center;
 }
 
 .masthead-title {
   margin: 0;
-  font-size: 20px;
-  letter-spacing: 0.35em;
-  text-transform: uppercase;
+  color: #2d6a2a;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.masthead-logo {
+  width: 88px;
+  height: 88px;
+  margin: -16px -12px -16px -20px;
+  vertical-align: middle;
+  image-rendering: pixelated;
 }
 
 .masthead-date {
-  margin: 20px 0 0;
-  padding: 10px 0;
-  border-top: 1px solid #111111;
-  border-bottom: 1px solid #111111;
+  display: inline-block;
+  margin: 16px 0 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background-color: #fff1c2;
+  color: #7a5a00;
   font-size: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-weight: 700;
 }
 
 .greeting {
-  margin: 24px 0 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 34px;
-  font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  margin: 18px 0 0;
+  font-size: 20px;
 }
 
 /* ---------- Section kicker and headlines ---------- */
 
 .kicker {
-  margin: 0 0 20px;
-  padding-top: 12px;
-  border-top: 1px solid #111111;
-  font-size: 14px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background-color: #d9f2cf;
+  color: #2d6a2a;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .kicker-divider {
-  padding: 0 8px;
-  color: #6b655c;
+  padding: 0 6px;
+  color: #7fb876;
 }
 
 .headline {
   margin: 0 0 16px;
   overflow-wrap: break-word;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 30px;
+  color: #1f4d2b;
+  font-size: 26px;
   font-weight: 800;
-  line-height: 1.08;
-  text-transform: uppercase;
+  line-height: 1.2;
 }
 
 .subheading {
   margin: 20px 0 6px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 13px;
+  color: #2d6a2a;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 /* ---------- Two columns that stack on narrow screens ---------- */
@@ -147,16 +153,16 @@ p {
 
 .forecast-location {
   margin: 0 0 4px;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: #2d6a2a;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .forecast-temperature {
   margin: 0;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #2f6f9f;
   font-size: 44px;
-  font-weight: 300;
+  font-weight: 700;
   line-height: 1;
 }
 
@@ -168,28 +174,26 @@ p {
 .alert {
   margin: 8px 0 0;
   font-size: 14px;
-  color: #b42318;
+  color: #c2412d;
 }
 
-/* ---------- Hourly strip (Apple Weather style) ---------- */
+/* ---------- Hourly temperature strip ---------- */
 
 .strip {
   margin: 8px 0 16px;
   padding: 12px 14px 10px;
-  border-radius: 16px;
-  background-color: #4a7fcb;
-  background-image: linear-gradient(180deg, #5b8fd6 0%, #3d6fb8 100%);
-  color: #ffffff;
+  border-radius: 18px;
+  background-color: #dcefff;
+  color: #1d4f7a;
 }
 
 .strip-label {
   margin: 0 0 8px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  border-bottom: 1px solid #b8daf5;
   font-size: 13px;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.75);
+  font-weight: 700;
+  color: #2f6f9f;
 }
 
 .strip-scroll {
@@ -207,13 +211,12 @@ p {
   padding: 0 6px;
   text-align: center;
   white-space: nowrap;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
 
 .strip-hour {
   font-size: 13px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.85);
+  color: #4b7aa3;
 }
 
 .strip-emoji {
@@ -224,24 +227,22 @@ p {
 
 .strip-temperature {
   font-size: 17px;
-  font-weight: 600;
-  color: #ffffff;
+  font-weight: 700;
+  color: #1d4f7a;
 }
 
 /* ---------- Banners ---------- */
 
 .banner {
   margin: 0 0 16px;
-  padding: 14px 16px;
-  border-left: 4px solid #2e7d32;
-  border-radius: 0 12px 12px 0;
-  background-color: #e8f2e8;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background-color: #e3f6dc;
   font-size: 15px;
 }
 
 .banner--warning {
-  border-left-color: #c98a12;
-  background-color: #fbf0dc;
+  background-color: #fff1c2;
 }
 
 .banner p {
@@ -257,31 +258,28 @@ p {
 
 .button {
   border-radius: 999px;
-  border: 1px solid #111111;
+  border: 2px solid #3f8f3a;
 }
 
 .button a {
   display: inline-block;
-  padding: 10px 26px;
+  padding: 9px 24px;
   border-radius: 999px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
   text-decoration: none;
-  text-transform: uppercase;
 }
 
 .button--solid {
-  background-color: #111111;
+  background-color: #3f8f3a;
 }
 
 .button--solid a {
-  color: #faf8f5;
+  color: #ffffff;
 }
 
 .button--outline a {
-  color: #111111;
+  color: #2d6a2a;
 }
 
 /* ---------- Lists and rows ---------- */
@@ -293,7 +291,7 @@ p {
 
 .rows td {
   padding: 10px 0;
-  border-bottom: 1px solid #ddd7cc;
+  border-bottom: 1px dashed #cfe3d3;
   vertical-align: top;
   font-size: 15px;
 }
@@ -302,8 +300,8 @@ p {
   width: 110px;
   padding-right: 12px;
   white-space: nowrap;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-weight: 600;
+  color: #2f6f9f;
+  font-weight: 700;
 }
 
 .rows .end-cell {
@@ -327,15 +325,8 @@ p {
   line-height: 1.45;
 }
 
-.lead-story {
-  margin: 0 0 4px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.lead-story a {
+.story-list a {
+  color: #213029;
   text-decoration: none;
 }
 
@@ -345,25 +336,22 @@ p {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .chip--school {
-  background-color: #dbe7f7;
-  color: #1d4f91;
+  background-color: #dcefff;
+  color: #1d4f7a;
 }
 
 .chip--school-extra {
-  background-color: #ece0f5;
+  background-color: #efe2fb;
   color: #6a2c91;
 }
 
 .chip--private {
-  background-color: #f7e3d6;
+  background-color: #ffe3d3;
   color: #9a4513;
 }
 
@@ -372,9 +360,10 @@ p {
 .ticket {
   width: 100%;
   margin: 8px 0 12px;
-  border: 1px solid #111111;
-  border-radius: 16px;
+  border: 2px dashed #9cc9a0;
+  border-radius: 18px;
   border-collapse: separate;
+  background-color: #f3fbef;
 }
 
 .ticket-cell {
@@ -383,16 +372,15 @@ p {
 
 .ticket-label {
   margin: 0 0 4px;
-  font-size: 12px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .ticket-times {
   margin: 0 0 6px;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 36px;
-  font-weight: 300;
+  color: #1f4d2b;
+  font-size: 34px;
+  font-weight: 700;
   line-height: 1.1;
 }
 
@@ -405,31 +393,29 @@ p {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 999px;
-  background-color: #e8f2e8;
+  background-color: #e3f6dc;
   color: #1b5e20;
-  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 12px;
   font-weight: 700;
 }
 
 .delay--late {
-  background-color: #fbe4e1;
-  color: #b42318;
+  background-color: #fde3dd;
+  color: #c2412d;
 }
 
 /* ---------- Footer ---------- */
 
 .footer {
-  padding: 0 40px 36px;
+  padding: 0 40px 32px;
 }
 
 .footer-text {
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid #111111;
+  padding-top: 14px;
+  border-top: 1px dashed #cfe3d3;
   font-size: 12px;
-  letter-spacing: 0.06em;
-  color: #6b655c;
+  color: #6a7a70;
 }
 
 /* ---------- Dark mode (Apple Mail, iOS Mail, Outlook for Mac) ---------- */
@@ -437,74 +423,107 @@ p {
 @media (prefers-color-scheme: dark) {
   body,
   .page {
-    background-color: #000000;
-    color: #f2f2f2;
+    background-color: #0d1a12;
+    color: #eef5ef;
   }
 
   .container {
-    background-color: #111111;
+    background-color: #15241a;
   }
 
   a,
-  .button--outline a {
-    color: #f2f2f2;
+  .story-list a {
+    color: #eef5ef;
+  }
+
+  .masthead-title,
+  .headline,
+  .subheading,
+  .forecast-location,
+  .ticket-times {
+    color: #a9e09d;
   }
 
   .muted,
-  .kicker-divider,
   .footer-text {
-    color: #a39e96;
+    color: #9fb3a5;
   }
 
   .error,
   .alert {
-    color: #ff8a80;
+    color: #ff9c8a;
   }
 
-  .masthead-date,
-  .kicker,
+  .masthead-date {
+    background-color: #3a3112;
+    color: #ffe08a;
+  }
+
+  .kicker {
+    background-color: #24402a;
+    color: #b9e8ad;
+  }
+
+  .rows td,
   .footer-text {
-    border-color: #f2f2f2;
+    border-color: #2b4232;
   }
 
-  .rows td {
-    border-bottom-color: #2e2e2e;
+  .forecast-temperature,
+  .rows .time-cell {
+    color: #9cd0f7;
   }
 
   .strip {
-    background-color: #1a2a46;
-    background-image: linear-gradient(180deg, #22365a 0%, #121e35 100%);
+    background-color: #1c3550;
+    color: #dcefff;
+  }
+
+  .strip-label {
+    border-bottom-color: #2f5070;
+    color: #b8daf5;
+  }
+
+  .strip-hour {
+    color: #9cc3e6;
+  }
+
+  .strip-temperature {
+    color: #ffffff;
   }
 
   .banner {
-    background-color: #17291a;
-    border-left-color: #66bb6a;
+    background-color: #1f3a22;
   }
 
   .banner--warning {
-    background-color: #2e2412;
-    border-left-color: #f0b44c;
+    background-color: #3a3112;
   }
 
   .button {
-    border-color: #f2f2f2;
+    border-color: #7cc472;
   }
 
   .button--solid {
-    background-color: #f2f2f2;
+    background-color: #7cc472;
   }
 
   .button--solid a {
-    color: #111111;
+    color: #0d1a12;
+  }
+
+  .button--outline a {
+    color: #b9e8ad;
   }
 
   .ticket {
-    border-color: #f2f2f2;
+    border-color: #3f6b46;
+    background-color: #1a2e20;
   }
 
   .chip--school {
-    background-color: #1c3150;
-    color: #a9c8f2;
+    background-color: #1c3550;
+    color: #b8daf5;
   }
 
   .chip--school-extra {
@@ -518,13 +537,13 @@ p {
   }
 
   .delay {
-    background-color: #17291a;
+    background-color: #1f3a22;
     color: #8fd694;
   }
 
   .delay--late {
     background-color: #3a1714;
-    color: #ff8a80;
+    color: #ff9c8a;
   }
 }
 
@@ -537,6 +556,7 @@ p {
 
   .container {
     width: 100% !important;
+    border-radius: 0;
   }
 
   .masthead,
@@ -546,12 +566,12 @@ p {
     padding-right: 20px;
   }
 
-  .greeting {
+  .masthead-title {
     font-size: 28px;
   }
 
   .headline {
-    font-size: 24px;
+    font-size: 22px;
   }
 
   .column,
