@@ -23,7 +23,7 @@ Add a "Cat of the day" section to the morning briefing with one random cat photo
 3. [x] **Client tests**: add `tests/test_cat_client.py` with an inline sample response (same style as the Hacker News tests), covering the happy path, an empty list, an invalid payload, and a retry on 5xx.
 4. [x] **Briefing model**: add `cat_of_the_day: CatPicture | None` to `DailyBriefing`.
 5. [x] **Builder**: add a `CatSource` protocol, a `cat` field in `BriefingSources`, and a `_fetch_cat_of_the_day` method that returns `None` on `BriefingError`. Update `tests/test_briefing_builder.py` to test both success and failure.
-6. [ ] **Wiring**: create the `CatClient` in `src/preview_briefing.py`.
+6. [x] **Wiring**: create the `CatClient` in `src/preview_briefing.py`.
 7. [ ] **Template**: add a sentence-case "Cat of the day" section at the end of `daily_briefing.html.j2`. The image is responsive (`max-width:100%`, width and height attributes, alt text) and the section is hidden when the value is `None`.
 8. [ ] **Formatter tests**: update `tests/test_html_email_formatter.py` to check that the section is shown when a picture is present and absent when the value is `None`.
 9. [ ] **Docs**: add TheCatAPI to the sources and current-status lists in `AGENTS.md`.

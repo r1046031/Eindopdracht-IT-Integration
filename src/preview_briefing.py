@@ -18,6 +18,7 @@ from src.fetcher.clients.cardmarket_client import (
     CardmarketClient,
     CardmarketClientSettings,
 )
+from src.fetcher.clients.cat_client import CatClient, CatClientSettings
 from src.fetcher.clients.google_news_client import GoogleNewsClient, GoogleNewsClientSettings
 from src.fetcher.clients.hacker_news_client import HackerNewsClient, HackerNewsClientSettings
 from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
@@ -74,6 +75,7 @@ def _create_sources(http_client: httpx.Client, settings: Settings) -> BriefingSo
         tcg_sets=TcgdexClient(http_client, TcgdexClientSettings()),
         set_snapshots=JsonFileSetSnapshotStore(SET_SNAPSHOT_PATH),
         price_guide=CardmarketClient(http_client, CardmarketClientSettings()),
+        cat=CatClient(http_client, CatClientSettings()),
     )
 
 
