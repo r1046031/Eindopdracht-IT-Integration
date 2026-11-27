@@ -92,3 +92,18 @@ def test_format_helpers():
     assert format_clock_time(local_time(7, 5)) == "07:05"
     assert format_delay(timedelta(0)) == "on time"
     assert format_delay(timedelta(minutes=4)) == "+4 min"
+
+
+def test_lesson_shows_teacher_and_room_and_train_shows_transfers():
+    lesson = Lesson(
+        start=local_time(11), end=local_time(13), course="AI", teacher="D. Hostens", room="H 62.01"
+    )
+    trains = [make_train(9, 45, travel_minutes=48), make_train(10, 1, travel_minutes=63, transfers=1)]
+
+    html = HtmlEmailFormatter().format(
+        make_briefing(lessons=[lesson], commute=plan_commute(lesson, trains))
+    )
+
+    assert "D. Hostens · H 62.01" in html
+    assert "08:57 → 09:45 · IC 945 · platform 5 · direct" in html
+    assert "08:58 → 10:01 · IC 1001 · platform 5 · 1 transfer(s)" in html
