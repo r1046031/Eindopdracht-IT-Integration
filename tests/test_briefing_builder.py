@@ -1,19 +1,25 @@
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 from src.fetcher.briefing_builder import BriefingBuilder, BriefingSources
+from src.fetcher.clients.cardmarket_client import LOTAD_WATCH
 from src.shared.errors import ExternalServiceError
+from src.shared.models.calendar import CalendarEvent, CalendarLabel
+from src.shared.models.card import PriceGuideEntry
 from src.shared.models.commute import TrainConnection
-from src.shared.models.schedule import Lesson
+from src.shared.models.news import NewsItem
+from src.shared.models.tcg import TcgSet
 from src.shared.models.weather import WeatherForecast
 from tests.conftest import (
     TEST_DAY,
     local_time,
     make_day_of_hours,
     make_forecast,
-    make_lesson,
+    make_school_event,
     make_train,
 )
+
+NOW = datetime(2026, 11, 30, 5, 30, tzinfo=timezone.utc)
 
 
 @dataclass
@@ -27,14 +33,15 @@ class FakeWeather:
 
 
 @dataclass
-class FakeSchedule:
-    lessons: list[Lesson] = field(default_factory=list)
+class FakeCalendar:
+    label: CalendarLabel
+    events: list[CalendarEvent] = field(default_factory=list)
     is_failing: bool = False
 
-    def fetch_lessons(self, day: date) -> list[Lesson]:
+    def fetch_events(self, day: date) -> list[CalendarEvent]:
         if self.is_failing:
-            raise ExternalServiceError("schedule", "HTTP 404")
-        return self.lessons
+            raise ExternalServiceError(f"{self.label.value} calendar download", "HTTP 404")
+        return self.events
 
 
 @dataclass
@@ -49,46 +56,188 @@ class FakeTrains:
         return self.connections
 
 
-def build(weather=None, schedule=None, trains=None):
-    sources = BriefingSources(
-        weather=weather or FakeWeather(),
-        schedule=schedule or FakeSchedule(),
-        trains=trains or FakeTrains(),
+@dataclass
+class FakeHeadlines:
+    items: list[NewsItem] = field(default_factory=list)
+    is_failing: bool = False
+
+    def fetch_headlines(self) -> list[NewsItem]:
+        if self.is_failing:
+            raise ExternalServiceError("Google News", "HTTP 503")
+        return self.items
+
+
+@dataclass
+class FakeStories:
+    items: list[NewsItem] = field(default_factory=list)
+    requested_since: list[datetime] = field(default_factory=list)
+
+    def fetch_stories_since(self, since: datetime) -> list[NewsItem]:
+        self.requested_since.append(since)
+        return self.items
+
+
+@dataclass
+class FakeTcgSets:
+    sets: list[TcgSet] = field(default_factory=list)
+    is_failing: bool = False
+
+    def list_sets(self) -> list[TcgSet]:
+        if self.is_failing:
+            raise ExternalServiceError("TCGdex", "HTTP 500")
+        return self.sets
+
+
+@dataclass
+class FakeSnapshots:
+    seen_set_ids: frozenset[str] | None = None
+    saved: list[frozenset[str]] = field(default_factory=list)
+
+    def load_seen_set_ids(self) -> frozenset[str] | None:
+        return self.seen_set_ids
+
+    def save_seen_set_ids(self, set_ids: frozenset[str]) -> None:
+        self.saved.append(set_ids)
+
+
+@dataclass
+class FakePriceGuide:
+    lowest_price_eur: float | None = None
+    is_failing: bool = False
+
+    def get_price_guide_entry(self, product_id: int) -> PriceGuideEntry | None:
+        if self.is_failing:
+            raise ExternalServiceError("Cardmarket price guide download", "HTTP 503")
+        return PriceGuideEntry(product_id=product_id, lowest_price_eur=self.lowest_price_eur)
+
+
+def make_calendars(school=None, extra=None, private=None, failing=()) -> list[FakeCalendar]:
+    events = {
+        CalendarLabel.SCHOOL: school or [],
+        CalendarLabel.SCHOOL_EXTRA: extra or [],
+        CalendarLabel.PRIVATE: private or [],
+    }
+    return [
+        FakeCalendar(label=label, events=label_events, is_failing=label in failing)
+        for label, label_events in events.items()
+    ]
+
+
+def make_news(title: str, hours_ago: float, points: int | None = None) -> NewsItem:
+    return NewsItem(
+        title=title,
+        source="HLN",
+        link="https://news.example",
+        published=NOW - timedelta(hours=hours_ago),
+        points=points,
     )
-    return BriefingBuilder(sources).build(TEST_DAY)
+
+
+def make_private_event(hour: int, title: str, location: str = "") -> CalendarEvent:
+    start = local_time(hour)
+    return CalendarEvent(
+        start=start,
+        end=start + timedelta(hours=1),
+        title=title,
+        location=location,
+        calendar=CalendarLabel.PRIVATE,
+    )
+
+
+def build(**overrides):
+    values = {
+        "weather": FakeWeather(),
+        "calendars": make_calendars(),
+        "trains": FakeTrains(),
+        "belgian_news": FakeHeadlines(),
+        "tech_news": FakeStories(),
+        "tcg_sets": FakeTcgSets(),
+        "set_snapshots": FakeSnapshots(),
+        "price_guide": FakePriceGuide(),
+    }
+    sources = BriefingSources(**{**values, **overrides})
+    return BriefingBuilder(sources, LOTAD_WATCH, clock=lambda: NOW).build(TEST_DAY)
 
 
 def test_full_briefing_contains_every_section():
     trains = FakeTrains(connections=[make_train(8, 0)])
-    schedule = FakeSchedule(lessons=[make_lesson(8, 45), make_lesson(13, 30, "Networks")])
+    calendars = make_calendars(
+        school=[make_school_event(8, 45), make_school_event(13, 30, "Networks")],
+        private=[make_private_event(19, "Dinner")],
+    )
 
-    briefing = build(schedule=schedule, trains=trains)
+    briefing = build(calendars=calendars, trains=trains)
 
     assert [forecast.location for forecast in briefing.forecasts] == ["Brugge", "Kortrijk"]
     assert briefing.clothing is not None
-    assert len(briefing.lessons) == 2
+    assert briefing.daylight.location == "Brugge"
+    assert [event.title for event in briefing.calendar.events] == [
+        "IT Integration",
+        "Networks",
+        "Dinner",
+    ]
     assert trains.requested_arrivals == [local_time(8, 15)]
     assert briefing.commute.trains[0].arrival.scheduled_time == local_time(8, 0)
+    assert briefing.is_commute_needed
     assert briefing.warnings == []
 
 
-def test_day_without_classes_has_no_commute():
+def test_day_without_school_events_has_no_commute():
     trains = FakeTrains()
+    calendars = make_calendars(private=[make_private_event(7, "Gym", location="Brugge")])
 
-    briefing = build(trains=trains)
+    briefing = build(calendars=calendars, trains=trains)
 
-    assert briefing.lessons == []
+    assert not briefing.is_commute_needed
     assert briefing.commute is None
     assert trains.requested_arrivals == []
 
 
-def test_failing_schedule_keeps_weather_and_adds_warning():
-    briefing = build(schedule=FakeSchedule(is_failing=True))
+def test_school_event_without_location_needs_no_commute():
+    calendars = make_calendars(school=[make_school_event(9, location="")])
 
-    assert briefing.lessons is None
-    assert briefing.commute is None
+    briefing = build(calendars=calendars)
+
+    assert not briefing.is_commute_needed
+    assert len(briefing.calendar.events) == 1
+
+
+def test_failing_calendar_keeps_other_calendars_and_weather():
+    calendars = make_calendars(
+        school=[make_school_event(9)],
+        private=[make_private_event(19, "Dinner")],
+        failing={CalendarLabel.SCHOOL_EXTRA},
+    )
+
+    briefing = build(calendars=calendars)
+
+    assert [event.title for event in briefing.calendar.events] == ["IT Integration", "Dinner"]
+    assert briefing.calendar.unavailable_calendars == [CalendarLabel.SCHOOL_EXTRA]
     assert len(briefing.forecasts) == 2
-    assert briefing.warnings == ["Schedule is unavailable right now."]
+    assert briefing.warnings == []
+
+
+def test_failing_school_timetable_skips_commute():
+    calendars = make_calendars(failing={CalendarLabel.SCHOOL})
+
+    briefing = build(calendars=calendars)
+
+    assert briefing.commute is None
+    assert briefing.calendar.unavailable_calendars == [CalendarLabel.SCHOOL]
+
+
+def test_failing_trains_adds_warning():
+    class FailingTrains:
+        def fetch_connections_arriving_by(self, origin, destination, arrive_by):
+            raise ExternalServiceError("iRail", "HTTP 503")
+
+    calendars = make_calendars(school=[make_school_event(9)])
+
+    briefing = build(calendars=calendars, trains=FailingTrains())
+
+    assert briefing.commute is None
+    assert briefing.is_commute_needed
+    assert briefing.warnings == ["Train connections are unavailable right now."]
 
 
 def test_failing_home_weather_falls_back_to_school_forecast():
@@ -96,11 +245,67 @@ def test_failing_home_weather_falls_back_to_school_forecast():
 
     assert [forecast.location for forecast in briefing.forecasts] == ["Kortrijk"]
     assert briefing.clothing is not None
+    assert briefing.daylight.location == "Kortrijk"
     assert briefing.warnings == ["Weather for Brugge is unavailable right now."]
 
 
-def test_all_weather_failing_removes_clothing_advice():
+def test_all_weather_failing_removes_clothing_and_daylight():
     briefing = build(weather=FakeWeather(failing_locations={"Brugge", "Kortrijk"}))
 
     assert briefing.forecasts == []
     assert briefing.clothing is None
+    assert briefing.daylight is None
+
+
+def test_news_is_limited_to_last_24_hours_and_top_three():
+    headlines = FakeHeadlines(items=[make_news(f"item {number}", number * 6) for number in range(6)])
+    stories = FakeStories(items=[make_news("hn", 1, points=10)])
+
+    briefing = build(belgian_news=headlines, tech_news=stories)
+
+    assert [item.title for item in briefing.belgian_news] == ["item 0", "item 1", "item 2"]
+    assert stories.requested_since == [NOW - timedelta(hours=24)]
+    assert [item.title for item in briefing.tech_news] == ["hn"]
+
+
+def test_failing_news_source_only_removes_its_list():
+    briefing = build(
+        belgian_news=FakeHeadlines(is_failing=True),
+        tech_news=FakeStories(items=[make_news("hn", 1, points=10)]),
+    )
+
+    assert briefing.belgian_news is None
+    assert len(briefing.tech_news) == 1
+
+
+def test_set_notices_use_snapshot_and_save_new_one():
+    sets = [TcgSet(id="old", name="Old"), TcgSet(id="new", name="New")]
+    snapshots = FakeSnapshots(seen_set_ids=frozenset({"old"}))
+
+    briefing = build(tcg_sets=FakeTcgSets(sets=sets), set_snapshots=snapshots)
+
+    assert [notice.tcg_set.id for notice in briefing.set_notices] == ["new"]
+    assert snapshots.saved == [frozenset({"old", "new"})]
+
+
+def test_failing_tcgdex_keeps_snapshot():
+    snapshots = FakeSnapshots(seen_set_ids=frozenset({"old"}))
+
+    briefing = build(tcg_sets=FakeTcgSets(is_failing=True), set_snapshots=snapshots)
+
+    assert briefing.set_notices is None
+    assert snapshots.saved == []
+
+
+def test_card_in_stock_is_reported():
+    briefing = build(price_guide=FakePriceGuide(lowest_price_eur=17.5))
+
+    assert briefing.card_availability.is_in_stock
+    assert briefing.card_availability.lowest_price_eur == 17.5
+
+
+def test_failing_cardmarket_check_is_not_reported_as_out_of_stock():
+    briefing = build(price_guide=FakePriceGuide(is_failing=True))
+
+    assert briefing.card_availability is None
+    assert briefing.warnings == []
