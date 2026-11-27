@@ -234,11 +234,22 @@
 </section>
 {% endif %}
 
+{% if briefing.cat_of_the_day %}
+<!-- Cat of the day -->
+{% set cat = briefing.cat_of_the_day %}
+{% set cat_scale = [1, 520 / cat.width, 420 / cat.height] | min %}
+<section class="section">
+  {{ kicker(section, "Cat of the day") }}
+  <h2 class="headline">Say hi to today's cat 🐱</h2>
+  <img src="{{ cat.url }}" width="{{ (cat.width * cat_scale) | round | int }}" height="{{ (cat.height * cat_scale) | round | int }}" alt="Cat of the day" class="cat-picture">
+</section>
+{% endif %}
+
 </main>
 
 <footer class="footer">
   <p class="footer-text">
-    Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Hacker News, TCGdex, Cardmarket.
+    Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Hacker News, TCGdex, Cardmarket, TheCatAPI.
     {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
   </p>
 </footer>
