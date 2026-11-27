@@ -82,13 +82,15 @@ def make_train(
     arrival_minute: int,
     delay_minutes: int = 0,
     is_canceled: bool = False,
+    travel_minutes: int = 36,
+    transfers: int = 0,
 ) -> TrainConnection:
     arrival_time = local_time(arrival_hour, arrival_minute)
     delay = timedelta(minutes=delay_minutes)
     return TrainConnection(
         departure=TrainStop(
             station="Brugge",
-            scheduled_time=arrival_time - timedelta(minutes=36),
+            scheduled_time=arrival_time - timedelta(minutes=travel_minutes),
             delay=delay,
             platform="5",
             is_canceled=is_canceled,
@@ -97,4 +99,5 @@ def make_train(
             station="Kortrijk", scheduled_time=arrival_time, delay=delay, is_canceled=is_canceled
         ),
         train_name=f"IC {arrival_hour}{arrival_minute:02d}",
+        transfers=transfers,
     )
