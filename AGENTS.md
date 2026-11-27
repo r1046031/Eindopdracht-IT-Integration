@@ -21,6 +21,7 @@ There is no application code yet.
 - Never commit before showing the exact proposed commit message to the user and receiving explicit approval.
 - Stay within the scope defined in the Scope section: write only Python code for the fetcher, sender, and shared components. Never deploy, publish, or provision anything. Never create or modify Azure resource, infrastructure-as-code, or hosting files, including `*.bicep`, Terraform (`*.tf`), ARM templates, `host.json`, `local.settings.json`, CI/CD pipelines, or deployment scripts.
 - Never hardcode credentials, connection strings, or API tokens. Load all secrets from environment variables, Azure Key Vault, or App Configuration.
+- Commits are in the name of r1046031, not in the name of the agent.
 
 ## Scope
 
@@ -54,30 +55,30 @@ Candidate systems; none are integrated yet.
 
 ## Naming conventions
 
-| Kind | Convention | Example |
-|---|---|---|
-| Module / package | `snake_case` | `weather_client.py` |
-| Class | `PascalCase` | `WeatherClient` |
-| API client | `<Name>Client` in `fetcher/clients` | `NmbsClient` |
-| Formatter | `<Name>Formatter` in `sender/formatters` | `AdaptiveCardFormatter` |
-| Channel | `<Name>Channel` in `sender/channels` | `TeamsChannel` |
-| Payload model | plain noun in `shared/models` | `DailyBriefing` |
-| Test file | `test_<module>.py` in `tests/` | `test_weather_client.py` |.
+| Kind             | Convention                               | Example                  |
+| ---------------- | ---------------------------------------- | ------------------------ | --- |
+| Module / package | `snake_case`                             | `weather_client.py`      |
+| Class            | `PascalCase`                             | `WeatherClient`          |
+| API client       | `<Name>Client` in `fetcher/clients`      | `NmbsClient`             |
+| Formatter        | `<Name>Formatter` in `sender/formatters` | `AdaptiveCardFormatter`  |
+| Channel          | `<Name>Channel` in `sender/channels`     | `TeamsChannel`           |
+| Payload model    | plain noun in `shared/models`            | `DailyBriefing`          |
+| Test file        | `test_<module>.py` in `tests/`           | `test_weather_client.py` | .   |
 
 ## Skills
 
 Agent skills live in `.agents/skills` and are pinned by `.agents/skills-lock.json`.
 
-| Skill | Use for |
-|---|---|
-| `grilling` | Inspecting the codebase, tracing data flow, auditing architecture and secret handling |
-| `grill-me` | Requirement discovery and design decisions before implementation |
-| `project-planning` | Concise implementation plans and approval-gated work |
-| `committing` | Commit approval gate for every added, deleted, or significantly changed file |
-| `clean-code` | Uncle Bob clean code and SOLID practices for Python code and documentation |
-| `azure-functions-python` | Function App v2 triggers, `function_app.py`, bindings, and app-setting names |
-| `python-api-client` | Resilient fetcher clients: timeouts, retries, status handling, Pydantic validation |
-| `python-pytest` | Unit/integration tests, fixtures, and mocking external APIs and Azure SDKs |
+| Skill                    | Use for                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------- |
+| `grilling`               | Inspecting the codebase, tracing data flow, auditing architecture and secret handling |
+| `grill-me`               | Requirement discovery and design decisions before implementation                      |
+| `project-planning`       | Concise implementation plans and approval-gated work                                  |
+| `committing`             | Commit approval gate for every added, deleted, or significantly changed file          |
+| `clean-code`             | Uncle Bob clean code and SOLID practices for Python code and documentation            |
+| `azure-functions-python` | Function App v2 triggers, `function_app.py`, bindings, and app-setting names          |
+| `python-api-client`      | Resilient fetcher clients: timeouts, retries, status handling, Pydantic validation    |
+| `python-pytest`          | Unit/integration tests, fixtures, and mocking external APIs and Azure SDKs            |
 
 ## MCP Servers
 
