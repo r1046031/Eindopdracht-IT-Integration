@@ -11,6 +11,7 @@ from src.shared.advice.card_availability_checker import check_card_availability
 from src.shared.advice.clothing_advisor import advise_clothing
 from src.shared.advice.commute_planner import calculate_target_arrival, plan_commute
 from src.shared.advice.daylight_calculator import calculate_daylight
+from src.shared.advice.hourly_temperature_table import build_hourly_temperature_table
 from src.shared.advice.news_selector import NEWS_WINDOW, select_top_news
 from src.shared.advice.rain_advisor import find_rain_periods
 from src.shared.advice.set_release_tracker import collect_set_ids, find_set_notices
@@ -98,6 +99,7 @@ class BriefingBuilder:
         return DailyBriefing(
             day=day,
             forecasts=forecasts,
+            hourly_temperatures=build_hourly_temperature_table(forecasts),
             rain_periods=[period for forecast in forecasts for period in find_rain_periods(forecast)],
             clothing=advise_clothing(forecasts[0], forecasts) if forecasts else None,
             daylight=calculate_daylight(forecasts[0]) if forecasts else None,
