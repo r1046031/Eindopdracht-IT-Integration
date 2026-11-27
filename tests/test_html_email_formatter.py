@@ -18,7 +18,7 @@ from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
-from src.shared.models.weather import Daylight, HourlyTemperature
+from src.shared.models.weather import Daylight, HourlyStrip, HourSlot
 from tests.conftest import (
     TEST_DAY,
     local_time,
@@ -45,12 +45,16 @@ def make_card(is_in_stock: bool) -> CardAvailability:
     )
 
 
+def make_strip(location: str, *slots: HourSlot) -> HourlyStrip:
+    return HourlyStrip(location=location, slots=list(slots))
+
+
 def make_briefing(**overrides) -> DailyBriefing:
     first_lesson = make_school_event(8, 45)
     values = {
         "day": TEST_DAY,
         "forecasts": [make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))],
-        "hourly_temperatures": [HourlyTemperature(time=time(8, 0), temperatures_c={"Brugge": 8.0})],
+        "hourly_strips": [make_strip("Brugge", HourSlot(time=time(8, 0), temperature_c=8.0, emoji="☀️"))],
         "rain_periods": [
             RainPeriod(location="Kortrijk", start=local_time(14), end=local_time(17), max_chance_percent=80)
         ],
@@ -112,26 +116,31 @@ def test_daylight_is_shown_under_weather():
     assert html.index("Sunrise") < html.index("What to wear")
 
 
-def test_hourly_temperatures_are_shown_per_location_under_weather():
-    brugge = make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))
-    kortrijk = make_forecast("Kortrijk", make_day_of_hours(feels_like_c=9.0))
-    rows = [
-        HourlyTemperature(time=time(8, 0), temperatures_c={"Brugge": 7.6, "Kortrijk": 9.2}),
-        HourlyTemperature(time=time(22, 0), temperatures_c={"Brugge": 4.4}),
+def test_hourly_strip_shows_hour_emoji_and_temperature_per_location_under_weather():
+    strips = [
+        make_strip(
+            "Brugge",
+            HourSlot(time=time(8, 0), temperature_c=7.6, emoji="☁️"),
+            HourSlot(time=time(22, 0), temperature_c=4.4, emoji="🌙"),
+        ),
+        make_strip("Kortrijk", HourSlot(time=time(8, 0), temperature_c=9.2, emoji="🌦️")),
     ]
 
-    html = render(forecasts=[brugge, kortrijk], hourly_temperatures=rows)
+    html = render(hourly_strips=strips)
 
-    assert ">08:00</td>" in html
-    assert ">8 °C</td>" in html
-    assert ">9 °C</td>" in html
-    assert ">22:00</td>" in html
-    assert ">–</td>" in html
-    assert html.index(">Hour</td>") < html.index("What to wear")
+    assert ">Brugge · Temperature (°C)<" in html
+    assert ">Kortrijk · Temperature (°C)<" in html
+    assert ">08<" in html
+    assert ">22<" in html
+    assert ">☁️<" in html
+    assert ">🌦️<" in html
+    assert ">8°<" in html
+    assert ">9°<" in html
+    assert html.index("Temperature (°C)") < html.index("What to wear")
 
 
-def test_hourly_table_is_left_out_without_data():
-    assert ">Hour</td>" not in render(hourly_temperatures=[])
+def test_hourly_strip_is_left_out_without_data():
+    assert "Temperature (°C)" not in render(hourly_strips=[])
 
 
 def test_what_to_wear_shows_no_feels_like_temperature():

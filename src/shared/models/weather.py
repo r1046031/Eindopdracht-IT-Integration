@@ -42,13 +42,23 @@ class WeatherForecast(BaseModel):
     alerts: list[WeatherAlert]
 
 
-class HourlyTemperature(BaseModel):
-    """One row of the hourly table: the temperature per location at one hour."""
+class HourSlot(BaseModel):
+    """One column of the hourly strip."""
 
     model_config = ConfigDict(frozen=True)
 
     time: time
-    temperatures_c: dict[str, float]
+    temperature_c: float
+    emoji: str
+
+
+class HourlyStrip(BaseModel):
+    """The hours of one location, shown as a sideways-scrolling strip."""
+
+    model_config = ConfigDict(frozen=True)
+
+    location: str
+    slots: list[HourSlot]
 
 
 class Daylight(BaseModel):
