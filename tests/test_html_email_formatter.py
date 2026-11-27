@@ -18,7 +18,7 @@ from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
-from src.shared.models.weather import Daylight
+from src.shared.models.weather import Daylight, HourlyTemperature
 from tests.conftest import (
     TEST_DAY,
     local_time,
@@ -50,12 +50,13 @@ def make_briefing(**overrides) -> DailyBriefing:
     values = {
         "day": TEST_DAY,
         "forecasts": [make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))],
+        "hourly_temperatures": [HourlyTemperature(time=time(8, 0), temperatures_c={"Brugge": 8.0})],
         "rain_periods": [
             RainPeriod(location="Kortrijk", start=local_time(14), end=local_time(17), max_chance_percent=80)
         ],
         "clothing": ClothingAdvice(
-            outside=OutfitAdvice(items=["Interseason jacket", "Rain jacket"], reason="cold"),
-            running=OutfitAdvice(items=["Long pants", "Sweater or long-sleeved shirt"], reason="cool"),
+            outside=OutfitAdvice(items=["Interseason jacket", "Rain jacket"]),
+            running=OutfitAdvice(items=["Long pants", "Sweater or long-sleeved shirt"]),
         ),
         "daylight": Daylight(
             location="Brugge",
@@ -109,6 +110,34 @@ def test_daylight_is_shown_under_weather():
     assert "Sunrise 08:24 · 🌇 Sunset 16:41" in html
     assert "8 h 17 min of daylight" in html
     assert html.index("Sunrise") < html.index("What to wear")
+
+
+def test_hourly_temperatures_are_shown_per_location_under_weather():
+    brugge = make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))
+    kortrijk = make_forecast("Kortrijk", make_day_of_hours(feels_like_c=9.0))
+    rows = [
+        HourlyTemperature(time=time(8, 0), temperatures_c={"Brugge": 7.6, "Kortrijk": 9.2}),
+        HourlyTemperature(time=time(22, 0), temperatures_c={"Brugge": 4.4}),
+    ]
+
+    html = render(forecasts=[brugge, kortrijk], hourly_temperatures=rows)
+
+    assert ">08:00</td>" in html
+    assert ">8 °C</td>" in html
+    assert ">9 °C</td>" in html
+    assert ">22:00</td>" in html
+    assert ">–</td>" in html
+    assert html.index(">Hour</td>") < html.index("What to wear")
+
+
+def test_hourly_table_is_left_out_without_data():
+    assert ">Hour</td>" not in render(hourly_temperatures=[])
+
+
+def test_what_to_wear_shows_no_feels_like_temperature():
+    html = render()
+
+    assert "feels-like" not in html
 
 
 def test_calendar_shows_time_location_and_label():
