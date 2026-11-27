@@ -255,6 +255,17 @@ p {
   font-size: 15px;
 }
 
+/* ---------- Cat of the day ---------- */
+
+.cat-picture {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 18px;
+}
+
 /* ---------- Buttons (rounded, table based so Outlook keeps them clickable) ---------- */
 
 .button-table {
