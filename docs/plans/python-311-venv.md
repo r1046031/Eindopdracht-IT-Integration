@@ -10,6 +10,13 @@ The project requires Python 3.11 or newer (`pyproject.toml`, `AGENTS.md`), but `
 4. [ ] **Install the dependencies** — `python -m pip install --upgrade pip`, then `pip install -r requirements.txt`.
 5. [ ] **Verify** — `python --version` shows 3.12.x. `pytest` passes. `python -m src.preview_briefing` writes an HTML file to `output/`.
 
+## Definition of done
+
+- [ ] All tests pass (`pytest`, no failures or errors).
+- [ ] The project runs: `python -m src.preview_briefing` writes an HTML file to `output/`.
+- [ ] `python --version` inside the activated `.venv` shows 3.12.x.
+- [ ] No tracked project files changed (`git status` is clean).
+
 ## Constraints and guidance
 
 - Follow the best practices and guidelines in `AGENTS.md`.
