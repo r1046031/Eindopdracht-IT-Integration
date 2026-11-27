@@ -1,66 +1,101 @@
+{% macro kicker(counter, label) %}
+{% set counter.number = counter.number + 1 %}
+<p class="kicker">{{ "%02d" | format(counter.number) }}<span class="kicker-divider">|</span>{{ label }}</p>
+{% endmacro %}
+{% macro button(link, label, style) %}
+<table role="presentation" cellpadding="0" cellspacing="0" class="button-table">
+  <tr><td class="button button--{{ style }}"><a href="{{ link }}">{{ label }}</a></td></tr>
+</table>
+{% endmacro %}
+{% macro train_details(train) %}
+{{- [
+  train.train_name,
+  "platform " ~ train.departure.platform if train.departure.platform else "",
+  train.transfers ~ " transfer(s)" if train.transfers else "direct",
+] | select | join(" · ") -}}
+{% endmacro %}
+{% macro delay_badge(train) %}
+<span class="delay{% if train.departure.delay.total_seconds() > 0 %} delay--late{% endif %}">{{ train.departure.delay | delay }}</span>
+{% endmacro %}
+{% macro story_source(item) %}
+{%- if item.points is not none %}{{ item.points }} points{% else %}{{ item.source }}{% endif -%}
+{% endmacro %}
+{% set section = namespace(number=0) %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>Daily briefing {{ briefing.day.strftime("%A %d %B %Y") }}</title>
+<style>
+{% include "daily_briefing.css" %}
+</style>
 </head>
-<body style="margin:0; padding:0; background:#f2f4f7; font-family:Segoe UI, Arial, sans-serif; color:#1f2933;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f7;">
-<tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%; background:#ffffff; border-radius:8px;">
+<body class="page">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="page page-table">
+<tr><td align="center" class="page-cell">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" class="container">
 
-<tr><td style="padding:24px 28px 8px;">
-  <h1 style="margin:0; font-size:22px;">Good morning!</h1>
-  <p style="margin:4px 0 0; color:#52606d;">{{ briefing.day.strftime("%A %d %B %Y") }}</p>
+<!-- Masthead -->
+<tr><td class="masthead">
+  <p class="masthead-title">The Morning Brief</p>
+  <p class="masthead-date">{{ briefing.day.strftime("%A") }}<span class="kicker-divider">|</span>{{ briefing.day.strftime("%d %B %Y") }}</p>
+  <h1 class="greeting">Good morning!</h1>
 </td></tr>
 
-{% if briefing.card_availability and briefing.card_availability.is_in_stock %}
-<!-- Card alert -->
-<tr><td style="padding:8px 28px;">
-  <div style="background:#e8f5e9; border-left:4px solid #2e7d32; padding:8px 12px; font-size:15px;">
-    🔔 <a href="{{ briefing.card_availability.link }}" style="color:#1b5e20;"><strong>{{ briefing.card_availability.name }}</strong></a>
-    is available on Cardmarket from <strong>{{ briefing.card_availability.lowest_price_eur | euro }}</strong>
+{% if (briefing.card_availability and briefing.card_availability.is_in_stock) or briefing.warnings %}
+<!-- Alerts -->
+<tr><td class="section">
+  {% if briefing.card_availability and briefing.card_availability.is_in_stock %}
+  <div class="banner">
+    <p>🔔 <strong>{{ briefing.card_availability.name }}</strong> is available on Cardmarket from <strong>{{ briefing.card_availability.lowest_price_eur | euro }}</strong>.</p>
+    {{ button(briefing.card_availability.link, "View offer", "solid") }}
   </div>
-</td></tr>
-{% endif %}
-
-{% if briefing.warnings %}
-<tr><td style="padding:8px 28px;">
-  <div style="background:#fff4e5; border-left:4px solid #f0a020; padding:8px 12px; font-size:14px;">
-  {% for warning in briefing.warnings %}
-    {{ warning }}<br>
-  {% endfor %}
+  {% endif %}
+  {% if briefing.warnings %}
+  <div class="banner banner--warning">
+    {% for warning in briefing.warnings %}
+    <p>{{ warning }}</p>
+    {% endfor %}
   </div>
+  {% endif %}
 </td></tr>
 {% endif %}
 
 <!-- Weather -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Weather</h2>
-  {% for forecast in briefing.forecasts %}
-  <p style="margin:0 0 8px; font-size:15px;">
-    <strong>{{ forecast.location }}</strong>: {{ forecast.condition }},
-    {{ forecast.min_temperature_c | round | int }}–{{ forecast.max_temperature_c | round | int }} °C,
-    {{ forecast.chance_of_rain_percent }}% chance of rain
-    {% if forecast.total_precipitation_mm > 0 %}({{ forecast.total_precipitation_mm }} mm){% endif %}
-  </p>
-  {% for alert in forecast.alerts %}
-  <p style="margin:0 0 8px; font-size:14px; color:#b42318;">⚠ {{ alert.headline }}</p>
-  {% endfor %}
-  {% else %}
-  <p style="margin:0; font-size:15px;">No weather data available.</p>
-  {% endfor %}
-  {% for strip in briefing.hourly_strips %}
-  <p style="margin:0 0 4px; font-size:13px; color:#52606d;">{{ strip.location }} · Temperature (°C)</p>
-  <table role="presentation" cellpadding="4" cellspacing="0" style="margin:0 0 8px; font-size:14px; text-align:center;">
-    <tr>{% for slot in strip.slots %}<td>{{ slot.time.strftime("%H") }}</td>{% endfor %}</tr>
-    <tr>{% for slot in strip.slots %}<td>{{ slot.emoji }}</td>{% endfor %}</tr>
-    <tr>{% for slot in strip.slots %}<td>{{ slot.temperature_c | round | int }}°</td>{% endfor %}</tr>
-  </table>
-  {% endfor %}
+<tr><td class="section">
+  {{ kicker(section, "Weather") }}
   {% if briefing.forecasts %}
-  <p style="margin:0; font-size:15px;">
+  <h2 class="headline">{{ briefing.forecasts[0].condition }}</h2>
+  <table role="presentation" cellpadding="0" cellspacing="0" class="columns">
+    <tr>
+      {% for forecast in briefing.forecasts %}
+      <td class="column">
+        <p class="forecast-location">{{ forecast.location }}</p>
+        <p class="forecast-temperature">{{ forecast.min_temperature_c | round | int }}°–{{ forecast.max_temperature_c | round | int }}°</p>
+        <p class="forecast-condition">{{ forecast.condition }} · {{ forecast.chance_of_rain_percent }}% chance of rain{% if forecast.total_precipitation_mm > 0 %} ({{ forecast.total_precipitation_mm }} mm){% endif %}</p>
+        {% for alert in forecast.alerts %}
+        <p class="alert">⚠ {{ alert.headline }}</p>
+        {% endfor %}
+      </td>
+      {% endfor %}
+    </tr>
+  </table>
+  {% for strip in briefing.hourly_strips %}
+  <div class="strip">
+    <p class="strip-label">{{ strip.location }} · Temperature (°C)</p>
+    <div class="strip-scroll">
+      <table role="presentation" cellpadding="0" cellspacing="0" class="strip-hours">
+        <tr>{% for slot in strip.slots %}<td class="strip-slot strip-hour">{{ slot.time.strftime("%H") }}</td>{% endfor %}</tr>
+        <tr>{% for slot in strip.slots %}<td class="strip-slot strip-emoji">{{ slot.emoji }}</td>{% endfor %}</tr>
+        <tr>{% for slot in strip.slots %}<td class="strip-slot strip-temperature">{{ slot.temperature_c | round | int }}°</td>{% endfor %}</tr>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+  <p>
   {% if briefing.rain_periods %}
     🌧 Rain likely:
     {% for period in briefing.rain_periods %}
@@ -70,113 +105,128 @@
     ☀ No rain expected during the day.
   {% endif %}
   </p>
-  {% endif %}
   {% if briefing.daylight %}
-  <p style="margin:8px 0 0; font-size:15px;">
+  <p>
     🌅 Sunrise {{ briefing.daylight.sunrise | time_of_day }} · 🌇 Sunset {{ briefing.daylight.sunset | time_of_day }}
     · {{ briefing.daylight.day_length | day_length }} of daylight
-    <span style="color:#52606d;">({{ briefing.daylight.location }})</span>
+    <span class="muted">({{ briefing.daylight.location }})</span>
   </p>
+  {% endif %}
+  {% else %}
+  <p>No weather data available.</p>
   {% endif %}
 </td></tr>
 
 {% if briefing.clothing %}
 <!-- Clothing -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">What to wear</h2>
-  <p style="margin:0 0 12px; font-size:15px;">{{ briefing.clothing.outside.items | join(" · ") }}</p>
-  <h3 style="margin:0 0 4px; font-size:16px;">When running</h3>
-  <p style="margin:0; font-size:15px;">{{ briefing.clothing.running.items | join(" · ") }}</p>
+<tr><td class="section">
+  {{ kicker(section, "What to wear") }}
+  <h2 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h2>
+  <p class="subheading">When running</p>
+  <p>{{ briefing.clothing.running.items | join(" · ") }}</p>
 </td></tr>
 {% endif %}
 
 <!-- Calendar -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Today</h2>
-  {% if briefing.calendar.events %}
-  <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:15px; border-collapse:collapse;">
+<tr><td class="section">
+  {{ kicker(section, "Today") }}
+  {% set event_count = briefing.calendar.events | length %}
+  {% if event_count %}
+  <h2 class="headline">{{ event_count }} {{ "thing" if event_count == 1 else "things" }} planned</h2>
+  <table role="presentation" cellpadding="0" cellspacing="0" class="rows">
     {% for event in briefing.calendar.events %}
-    <tr style="border-bottom:1px solid #e4e7eb;">
-      <td style="white-space:nowrap; color:#52606d;">{% if event.is_all_day %}All day{% else %}{{ event.start | clock }}–{{ event.end | clock }}{% endif %}</td>
-      <td><strong>{{ event.title }}</strong>{% if event.location %}<br><span style="font-size:13px; color:#52606d;">{{ event.location }}</span>{% endif %}</td>
-      <td style="white-space:nowrap; font-size:12px; color:#9aa5b1; text-align:right;">{{ event.calendar.value }}</td>
+    <tr>
+      <td class="time-cell">{% if event.is_all_day %}All day{% else %}{{ event.start | clock }}–{{ event.end | clock }}{% endif %}</td>
+      <td><span class="event-title">{{ event.title }}</span>{% if event.location %}<br><span class="small muted">{{ event.location }}</span>{% endif %}</td>
+      <td class="end-cell"><span class="chip chip--{{ event.calendar.name | lower | replace('_', '-') }}">{{ event.calendar.value }}</span></td>
     </tr>
     {% endfor %}
   </table>
   {% elif not briefing.calendar.unavailable_calendars %}
-  <p style="margin:0; font-size:15px;">Nothing planned today 🎉</p>
+  <h2 class="headline">Nothing planned today 🎉</h2>
   {% endif %}
   {% for calendar in briefing.calendar.unavailable_calendars %}
-  <p style="margin:8px 0 0; font-size:14px; color:#b42318;">{{ calendar.value }} calendar unavailable</p>
+  <p class="small error">{{ calendar.value }} calendar unavailable</p>
   {% endfor %}
 </td></tr>
 
-{% if briefing.commute %}
+{% if briefing.commute or (not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars) %}
 <!-- Commute -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Commute</h2>
-  <p style="margin:0 0 8px; font-size:15px;">
+<tr><td class="section">
+  {{ kicker(section, "Commute") }}
+  {% if not briefing.commute %}
+  <h2 class="headline">No commute needed today.</h2>
+  {% elif briefing.commute.trains %}
+  {% set train = briefing.commute.trains[0] %}
+  <h2 class="headline">Take the {{ train.departure.scheduled_time | clock }}</h2>
+  <p>
     First class at <strong>{{ briefing.commute.first_lesson_start | clock }}</strong>,
     so be in {{ school_station }} by <strong>{{ briefing.commute.target_arrival | clock }}</strong>
     ({{ cycling_buffer_minutes }} min to cycle).
   </p>
-  {% if briefing.commute.trains %}
-  <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:15px; border-collapse:collapse;">
-    {% for train in briefing.commute.trains %}
-    <tr style="border-bottom:1px solid #e4e7eb;">
-      <td style="white-space:nowrap;">{% if loop.first %}<strong>Take</strong>{% else %}Backup{% endif %}</td>
-      {% set train_details = [
-        train.train_name,
-        "platform " ~ train.departure.platform if train.departure.platform else "",
-        train.transfers ~ " transfer(s)" if train.transfers else "direct",
-      ] | select | join(" · ") %}
-      <td>{{ train.departure.scheduled_time | clock }} → {{ train.arrival.scheduled_time | clock }} · {{ train_details }}</td>
-      <td style="white-space:nowrap;">{{ train.departure.delay | delay }}</td>
+  <table role="presentation" cellpadding="0" cellspacing="0" class="ticket">
+    <tr><td class="ticket-cell">
+      <p class="ticket-label muted">Your train</p>
+      <p class="ticket-times">{{ train.departure.scheduled_time | clock }} → {{ train.arrival.scheduled_time | clock }}</p>
+      <p class="ticket-details">{{ train_details(train) }} {{ delay_badge(train) }}</p>
+    </td></tr>
+  </table>
+  {% if briefing.commute.trains | length > 1 %}
+  <p class="subheading">Backups</p>
+  <table role="presentation" cellpadding="0" cellspacing="0" class="rows">
+    {% for backup in briefing.commute.trains[1:] %}
+    <tr>
+      <td>{{ backup.departure.scheduled_time | clock }} → {{ backup.arrival.scheduled_time | clock }} · {{ train_details(backup) }}</td>
+      <td class="end-cell">{{ delay_badge(backup) }}</td>
     </tr>
     {% endfor %}
   </table>
-  {% else %}
-  <p style="margin:0; font-size:15px; color:#b42318;">No train arrives in time. Check the NMBS app.</p>
   {% endif %}
-</td></tr>
-{% elif not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars %}
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Commute</h2>
-  <p style="margin:0; font-size:15px;">No commute needed today.</p>
+  {% else %}
+  <h2 class="headline">No train in time</h2>
+  <p class="error">No train arrives in time. Check the NMBS app.</p>
+  {% endif %}
 </td></tr>
 {% endif %}
 
 <!-- News -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">News</h2>
+<tr><td class="section">
+  {{ kicker(section, "News") }}
+  <h2 class="headline">What's happening</h2>
   {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news)] %}
-  <h3 style="margin:8px 0 4px; font-size:16px;">{{ heading }}</h3>
+  <p class="subheading">{{ heading }}</p>
   {% if items is none %}
-  <p style="margin:0; font-size:14px; color:#b42318;">unavailable</p>
+  <p class="small error">unavailable</p>
   {% elif items %}
-  <ul style="margin:0; padding-left:20px; font-size:15px;">
-    {% for item in items %}
-    <li style="margin:0 0 4px;"><a href="{{ item.link }}" style="color:#1f2933;">{{ item.title }}</a>
-      <span style="font-size:13px; color:#52606d;">· {% if item.points is not none %}{{ item.points }} points{% else %}{{ item.source }}{% endif %}</span></li>
+  {% set lead = items[0] %}
+  <p class="lead-story"><a href="{{ lead.link }}">{{ lead.title }}</a></p>
+  <p class="small muted">{{ story_source(lead) }}</p>
+  {{ button(lead.link, "Read more", "outline") }}
+  {% if items | length > 1 %}
+  <ul class="story-list">
+    {% for item in items[1:] %}
+    <li><a href="{{ item.link }}">{{ item.title }}</a> <span class="small muted">· {{ story_source(item) }}</span></li>
     {% endfor %}
   </ul>
+  {% endif %}
   {% else %}
-  <p style="margin:0; font-size:14px; color:#52606d;">No news from the last 24 hours.</p>
+  <p class="small muted">No news from the last 24 hours.</p>
   {% endif %}
   {% endfor %}
 </td></tr>
 
 {% if briefing.set_notices is none or briefing.set_notices %}
 <!-- Pokémon sets -->
-<tr><td style="padding:16px 28px 0;">
-  <h2 style="margin:0 0 8px; font-size:18px;">Pokémon sets</h2>
+<tr><td class="section">
+  {{ kicker(section, "Pokémon sets") }}
   {% if briefing.set_notices is none %}
-  <p style="margin:0; font-size:14px; color:#b42318;">Pokémon sets unavailable</p>
+  <p class="small error">Pokémon sets unavailable</p>
   {% else %}
-  <ul style="margin:0; padding-left:20px; font-size:15px;">
+  <h2 class="headline">Release radar</h2>
+  <ul class="story-list">
     {% for notice in briefing.set_notices %}
     {% set release = notice.tcg_set.release_date %}
-    <li style="margin:0 0 4px;">
+    <li>
       {% if notice.is_new %}New set announced: <strong>{{ notice.tcg_set.name }}</strong> ({% if release %}release {{ release.strftime("%d %B %Y") }}{% else %}no release date yet{% endif %}){% if notice.days_until_release is not none %} · releases <strong>{{ notice.days_until_release | countdown }}</strong>{% endif %}
       {% else %}<strong>{{ notice.tcg_set.name }}</strong> releases <strong>{{ notice.days_until_release | countdown }}</strong> ({{ release.strftime("%d %B %Y") }}){% endif %}
     </li>
@@ -186,9 +236,12 @@
 </td></tr>
 {% endif %}
 
-<tr><td style="padding:24px 28px; font-size:12px; color:#9aa5b1;">
-  Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Hacker News, TCGdex, Cardmarket.
-  {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
+<!-- Footer -->
+<tr><td class="footer">
+  <p class="footer-text">
+    Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Hacker News, TCGdex, Cardmarket.
+    {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
+  </p>
 </td></tr>
 
 </table>

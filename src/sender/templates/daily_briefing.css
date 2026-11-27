@@ -1,6 +1,6 @@
 /*
   Daily briefing e-mail styles.
-  The template pulls this file into one <style> tag at render time; e-mail clients do not load external stylesheets.
+  The template pulls this file into one style tag at render time; e-mail clients do not load external stylesheets.
   Light theme first, dark theme in the prefers-color-scheme block, narrow screens in the max-width block.
 */
 
@@ -18,6 +18,12 @@ body,
 
 .page-cell {
   padding: 24px 12px;
+}
+
+/* A fixed layout keeps wide content (the hourly strip) from stretching the mail; it scrolls instead. */
+.page-table,
+.container {
+  table-layout: fixed;
 }
 
 .container {
@@ -104,6 +110,7 @@ p {
 
 .headline {
   margin: 0 0 16px;
+  overflow-wrap: break-word;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 30px;
   font-weight: 800;
@@ -186,6 +193,7 @@ p {
 }
 
 .strip-scroll {
+  width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }

@@ -98,7 +98,7 @@ def test_full_briefing_shows_every_section():
     html = render()
 
     assert "Monday 30 November 2026" in html
-    assert "<strong>Brugge</strong>" in html
+    assert 'class="forecast-location">Brugge<' in html
     assert "Kortrijk 14:00–17:00 (up to 80%)" in html
     assert "Interseason jacket · Rain jacket" in html
     assert "Long pants · Sweater or long-sleeved shirt" in html
@@ -176,7 +176,7 @@ def test_event_without_location_shows_no_empty_details():
 
     html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
 
-    assert "<strong>IT Integration</strong></td>" in html
+    assert '<span class="event-title">IT Integration</span></td>' in html
 
 
 def test_unavailable_calendar_is_named():
@@ -221,10 +221,20 @@ def test_news_lists_show_source_and_points():
 
     assert "🇧🇪 Belgium" in html
     assert "Staking bij De Lijn" in html
-    assert "· HLN" in html
+    assert ">HLN<" in html
     assert "💻 Tech" in html
     assert "412 points" in html
     assert 'href="https://python.example"' in html
+
+
+def test_lead_story_gets_a_read_more_button_and_the_rest_a_list():
+    second = NewsItem(title="Treinen rijden weer", source="VRT", link="https://vrt.example", published=PUBLISHED)
+    first = make_briefing().belgian_news[0]
+
+    html = render(belgian_news=[first, second])
+
+    assert '<td class="button button--outline"><a href="https://hln.example">Read more</a></td>' in html
+    assert '<li><a href="https://vrt.example">Treinen rijden weer</a> <span class="small muted">· VRT</span></li>' in html
 
 
 def test_failed_news_source_only_marks_its_list_unavailable():
@@ -264,7 +274,8 @@ def test_card_alert_is_shown_at_top_when_in_stock():
     assert "🔔" in html
     assert "Lotad (WCD05 DX 63)" in html
     assert "€17.50" in html
-    assert html.index("🔔") < html.index("Weather")
+    assert '<td class="button button--solid"><a href="https://www.cardmarket.example/Lotad">View offer</a></td>' in html
+    assert html.index("🔔") < html.index("<!-- Weather -->")
 
 
 def test_card_alert_is_hidden_when_not_in_stock():
@@ -296,8 +307,17 @@ def test_train_shows_platform_and_transfers():
 
     html = render(calendar=make_calendar_day(lesson), commute=plan_commute(lesson, trains))
 
-    assert "08:57 → 09:45 · IC 945 · platform 5 · direct" in html
+    assert '<p class="ticket-times">08:57 → 09:45</p>' in html
+    assert "IC 945 · platform 5 · direct" in html
     assert "08:58 → 10:01 · IC 1001 · platform 5 · 1 transfer(s)" in html
+
+
+def test_first_train_is_the_headline_and_delays_are_marked():
+    html = render()
+
+    assert "Take the 07:24" in html
+    assert '<span class="delay delay--late">+3 min</span>' in html
+    assert '<span class="delay">on time</span>' in html
 
 
 def test_format_helpers():
@@ -312,3 +332,33 @@ def test_format_helpers():
 @pytest.mark.parametrize(("days", "expected"), [(0, "today"), (1, "tomorrow"), (7, "in 7 days")])
 def test_format_release_countdown(days, expected):
     assert format_release_countdown(days) == expected
+
+
+def test_stylesheet_is_pulled_into_one_style_tag():
+    html = render()
+
+    assert html.count("<style>") == 1
+    assert ".masthead-title {" in html
+    assert "@media (prefers-color-scheme: dark)" in html
+    assert '<meta name="color-scheme" content="light dark">' in html
+
+
+def test_template_has_no_inline_styles():
+    assert "style=" not in render(card_availability=make_card(is_in_stock=True), warnings=["Something failed."])
+
+
+def test_sections_are_numbered_without_gaps():
+    html = render(clothing=None, set_notices=[])
+
+    assert "01<span class=\"kicker-divider\">|</span>Weather" in html
+    assert "02<span class=\"kicker-divider\">|</span>Today" in html
+    assert "03<span class=\"kicker-divider\">|</span>Commute" in html
+    assert "04<span class=\"kicker-divider\">|</span>News" in html
+
+
+def test_calendar_events_get_a_chip_per_calendar():
+    event = make_school_event(9).model_copy(update={"calendar": CalendarLabel.SCHOOL_EXTRA})
+
+    html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
+
+    assert '<span class="chip chip--school-extra">School extra</span>' in html
