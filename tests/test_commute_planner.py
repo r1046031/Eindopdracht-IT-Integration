@@ -44,3 +44,21 @@ def test_no_train_in_time_gives_empty_plan():
 
     assert plan.trains == []
     assert plan.target_arrival == local_time(8, 15)
+
+
+def test_prefers_direct_train_over_slightly_later_train_with_transfer():
+    direct = make_train(9, 45, travel_minutes=48)
+    with_transfer = make_train(10, 1, travel_minutes=63, transfers=1)
+
+    plan = plan_commute(make_lesson(11, 0), [with_transfer, direct])
+
+    assert plan.trains == [direct, with_transfer]
+
+
+def test_takes_transfer_train_when_it_leaves_much_later():
+    direct = make_train(9, 0, travel_minutes=48)
+    with_transfer = make_train(10, 20, travel_minutes=60, transfers=1)
+
+    plan = plan_commute(make_lesson(11, 0), [direct, with_transfer])
+
+    assert plan.trains == [with_transfer, direct]
