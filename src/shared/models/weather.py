@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, time, timedelta
 
 from pydantic import BaseModel, ConfigDict
 
@@ -34,5 +34,16 @@ class WeatherForecast(BaseModel):
     max_temperature_c: float
     chance_of_rain_percent: int
     total_precipitation_mm: float
+    sunrise: time
+    sunset: time
     hours: list[HourlyWeather]
     alerts: list[WeatherAlert]
+
+
+class Daylight(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    location: str
+    sunrise: time
+    sunset: time
+    day_length: timedelta
