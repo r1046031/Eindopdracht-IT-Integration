@@ -221,19 +221,20 @@ def test_news_lists_show_source_and_points():
 
     assert "🇧🇪 Belgium" in html
     assert "Staking bij De Lijn" in html
-    assert ">HLN<" in html
+    assert "· HLN<" in html
     assert "💻 Tech" in html
     assert "412 points" in html
     assert 'href="https://python.example"' in html
 
 
-def test_lead_story_gets_a_read_more_button_and_the_rest_a_list():
+def test_every_news_item_gets_the_same_list_style():
     second = NewsItem(title="Treinen rijden weer", source="VRT", link="https://vrt.example", published=PUBLISHED)
     first = make_briefing().belgian_news[0]
 
     html = render(belgian_news=[first, second])
 
-    assert '<td class="button button--outline"><a href="https://hln.example">Read more</a></td>' in html
+    assert "Read more" not in html
+    assert '<li><a href="https://hln.example">Staking bij De Lijn</a> <span class="small muted">· HLN</span></li>' in html
     assert '<li><a href="https://vrt.example">Treinen rijden weer</a> <span class="small muted">· VRT</span></li>' in html
 
 
@@ -332,6 +333,24 @@ def test_format_helpers():
 @pytest.mark.parametrize(("days", "expected"), [(0, "today"), (1, "tomorrow"), (7, "in 7 days")])
 def test_format_release_countdown(days, expected):
     assert format_release_countdown(days) == expected
+
+
+def test_title_shows_name_and_lotad_sprite():
+    html = render()
+
+    assert "Ilona's nieuwsbrief</h1>" in html
+    assert '<img src="data:image/webp;base64,' in html
+    assert 'alt="Lotad"' in html
+
+
+def test_body_is_split_into_header_main_and_footer():
+    html = render()
+
+    assert html.index("<header") < html.index("<main>") < html.index("</main>") < html.index("<footer")
+
+
+def test_stylesheet_never_sets_text_in_capitals():
+    assert "uppercase" not in render()
 
 
 def test_stylesheet_is_pulled_into_one_style_tag():
