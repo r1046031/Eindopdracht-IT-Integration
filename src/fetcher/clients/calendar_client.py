@@ -50,10 +50,10 @@ class CalendarClient:
             self._settings.retry_policy,
         )
         calendar = _parse_calendar(response.content, operation)
-        events = [
-            self._to_calendar_event(event)
-            for event in recurring_ical_events.of(calendar).at(day)
-        ]
+        day_start = _to_local_midnight(day)
+        # between() with the local day works for events crossing midnight; at(date) misses them.
+        occurrences = recurring_ical_events.of(calendar).between(day_start, day_start + ONE_DAY)
+        events = [self._to_calendar_event(event) for event in occurrences]
         return sorted(events, key=lambda event: event.start)
 
     def _to_calendar_event(self, event: icalendar.Event) -> CalendarEvent:
