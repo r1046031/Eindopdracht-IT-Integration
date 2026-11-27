@@ -3,13 +3,19 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict
 
 from src.shared.models.advice import ClothingAdvice, RainPeriod
+from src.shared.models.calendar import CalendarDay
+from src.shared.models.card import CardAvailability
 from src.shared.models.commute import CommutePlan
-from src.shared.models.schedule import Lesson
-from src.shared.models.weather import WeatherForecast
+from src.shared.models.news import NewsItem
+from src.shared.models.tcg import SetReleaseNotice
+from src.shared.models.weather import Daylight, WeatherForecast
 
 
 class DailyBriefing(BaseModel):
-    """Everything the morning mail shows. A section is None when its source failed."""
+    """Everything the morning mail shows. A section is None when its source failed.
+
+    The calendar lists failed feeds itself, so one failing feed never hides the others.
+    """
 
     model_config = ConfigDict(frozen=True)
 
@@ -17,6 +23,12 @@ class DailyBriefing(BaseModel):
     forecasts: list[WeatherForecast]
     rain_periods: list[RainPeriod]
     clothing: ClothingAdvice | None
-    lessons: list[Lesson] | None
+    daylight: Daylight | None
+    calendar: CalendarDay
+    is_commute_needed: bool
     commute: CommutePlan | None
+    belgian_news: list[NewsItem] | None
+    tech_news: list[NewsItem] | None
+    set_notices: list[SetReleaseNotice] | None
+    card_availability: CardAvailability | None
     warnings: list[str]
