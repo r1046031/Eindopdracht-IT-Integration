@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta
 
-from src.shared.constants import CYCLING_BUFFER
+from src.shared.constants.commute import CYCLING_BUFFER
 from src.shared.models.commute import CommutePlan, TrainConnection
 from src.shared.models.schedule import Lesson
 
