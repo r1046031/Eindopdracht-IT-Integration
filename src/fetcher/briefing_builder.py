@@ -8,7 +8,8 @@ from typing import Protocol
 from src.shared.advice.clothing_advisor import advise_clothing
 from src.shared.advice.commute_planner import calculate_target_arrival, plan_commute
 from src.shared.advice.rain_advisor import find_rain_periods
-from src.shared.constants import HOME_LOCATION, HOME_STATION, SCHOOL_LOCATION, SCHOOL_STATION
+from src.shared.constants.commute import HOME_STATION, SCHOOL_STATION
+from src.shared.constants.weather import HOME_LOCATION, SCHOOL_LOCATION
 from src.shared.errors import BriefingError
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.commute import CommutePlan, TrainConnection
