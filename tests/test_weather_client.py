@@ -36,6 +36,9 @@ def test_fetch_forecast_maps_day_hours_and_alerts(no_wait_retry_policy):
     assert forecast.chance_of_rain_percent == 75
     assert forecast.hours[1].time == local_time(15)
     assert forecast.hours[1].feels_like_c == 7.2
+    assert forecast.hours[1].condition_code == 1183
+    assert forecast.hours[1].is_day is True
+    assert forecast.hours[0].is_day is False
     assert forecast.alerts[0].headline == "Yellow wind warning"
 
 

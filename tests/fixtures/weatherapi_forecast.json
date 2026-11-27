@@ -9,12 +9,12 @@
           "mintemp_c": 3.1,
           "totalprecip_mm": 1.2,
           "daily_chance_of_rain": 75,
-          "condition": {"text": "Patchy rain nearby"}
+          "condition": {"text": "Patchy rain nearby", "code": 1063}
         },
         "astro": {"sunrise": "08:24 AM", "sunset": "04:41 PM"},
         "hour": [
-          {"time": "2026-11-30 08:00", "temp_c": 4.0, "feelslike_c": 1.5, "wind_kph": 18.0, "cloud": 80, "chance_of_rain": 20, "precip_mm": 0.0, "condition": {"text": "Overcast"}},
-          {"time": "2026-11-30 15:00", "temp_c": 9.0, "feelslike_c": 7.2, "wind_kph": 22.3, "cloud": 95, "chance_of_rain": 75, "precip_mm": 0.8, "condition": {"text": "Light rain"}}
+          {"time": "2026-11-30 08:00", "temp_c": 4.0, "feelslike_c": 1.5, "wind_kph": 18.0, "cloud": 80, "chance_of_rain": 20, "precip_mm": 0.0, "is_day": 0, "condition": {"text": "Overcast", "code": 1009}},
+          {"time": "2026-11-30 15:00", "temp_c": 9.0, "feelslike_c": 7.2, "wind_kph": 22.3, "cloud": 95, "chance_of_rain": 75, "precip_mm": 0.8, "is_day": 1, "condition": {"text": "Light rain", "code": 1183}}
         ]
       }
     ]

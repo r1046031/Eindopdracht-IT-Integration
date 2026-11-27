@@ -56,6 +56,7 @@ class WeatherClient:
 
 class _Condition(BaseModel):
     text: str
+    code: int
 
 
 class _Hour(BaseModel):
@@ -66,6 +67,7 @@ class _Hour(BaseModel):
     cloud: int
     chance_of_rain: int
     precip_mm: float
+    is_day: bool
     condition: _Condition
 
 
@@ -149,4 +151,6 @@ def _to_hourly_weather(hour: _Hour, timezone: ZoneInfo) -> HourlyWeather:
         chance_of_rain_percent=hour.chance_of_rain,
         precipitation_mm=hour.precip_mm,
         condition=hour.condition.text,
+        condition_code=hour.condition.code,
+        is_day=hour.is_day,
     )

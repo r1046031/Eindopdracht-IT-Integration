@@ -14,6 +14,8 @@ class HourlyWeather(BaseModel):
     chance_of_rain_percent: int
     precipitation_mm: float
     condition: str
+    condition_code: int
+    is_day: bool
 
 
 class WeatherAlert(BaseModel):

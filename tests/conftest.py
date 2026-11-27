@@ -51,6 +51,8 @@ def make_hour(
         chance_of_rain_percent=chance_of_rain_percent,
         precipitation_mm=precipitation_mm,
         condition="Sunny",
+        condition_code=1000,
+        is_day=True,
     )
 
 
