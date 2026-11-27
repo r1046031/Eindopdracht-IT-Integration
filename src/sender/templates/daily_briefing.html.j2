@@ -10,8 +10,8 @@
 {% macro train_details(train) %}
 {{- [
   train.train_name,
-  "platform " ~ train.departure.platform if train.departure.platform else "",
-  train.transfers ~ " transfer(s)" if train.transfers else "direct",
+  "Platform " ~ train.departure.platform if train.departure.platform else "",
+  train.transfers ~ " transfer(s)" if train.transfers else "Direct",
 ] | select | join(" · ") -}}
 {% endmacro %}
 {% macro delay_badge(train) %}
@@ -193,12 +193,13 @@
 
 <!-- News -->
 <section class="section">
+<div class="news-card">
   {{ kicker(section, "News") }}
   <h2 class="headline">What's happening</h2>
   {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news)] %}
   <p class="subheading">{{ heading }}</p>
   {% if items is none %}
-  <p class="small error">unavailable</p>
+  <p class="small error">Unavailable</p>
   {% elif items %}
   <ul class="story-list">
     {% for item in items %}
@@ -209,6 +210,7 @@
   <p class="small muted">No news from the last 24 hours.</p>
   {% endif %}
   {% endfor %}
+</div>
 </section>
 
 {% if briefing.set_notices is none or briefing.set_notices %}
