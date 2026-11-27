@@ -6,6 +6,7 @@ from src.fetcher.clients.cardmarket_client import LOTAD_WATCH
 from src.shared.errors import ExternalServiceError
 from src.shared.models.calendar import CalendarEvent, CalendarLabel
 from src.shared.models.card import PriceGuideEntry
+from src.shared.models.cat import CatPicture
 from src.shared.models.commute import TrainConnection
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import TcgSet
@@ -20,6 +21,7 @@ from tests.conftest import (
 )
 
 NOW = datetime(2026, 11, 30, 5, 30, tzinfo=timezone.utc)
+CAT = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
 
 
 @dataclass
@@ -111,6 +113,16 @@ class FakePriceGuide:
         return PriceGuideEntry(product_id=product_id, lowest_price_eur=self.lowest_price_eur)
 
 
+@dataclass
+class FakeCat:
+    is_failing: bool = False
+
+    def fetch_random_picture(self) -> CatPicture:
+        if self.is_failing:
+            raise ExternalServiceError("Cat picture search", "HTTP 503")
+        return CAT
+
+
 def make_calendars(school=None, extra=None, private=None, failing=()) -> list[FakeCalendar]:
     events = {
         CalendarLabel.SCHOOL: school or [],
@@ -154,6 +166,7 @@ def build(**overrides):
         "tcg_sets": FakeTcgSets(),
         "set_snapshots": FakeSnapshots(),
         "price_guide": FakePriceGuide(),
+        "cat": FakeCat(),
     }
     sources = BriefingSources(**{**values, **overrides})
     return BriefingBuilder(sources, LOTAD_WATCH, clock=lambda: NOW).build(TEST_DAY)
@@ -312,4 +325,18 @@ def test_failing_cardmarket_check_is_not_reported_as_out_of_stock():
     briefing = build(price_guide=FakePriceGuide(is_failing=True))
 
     assert briefing.card_availability is None
+    assert briefing.warnings == []
+
+
+def test_cat_of_the_day_is_included():
+    briefing = build()
+
+    assert briefing.cat_of_the_day == CAT
+
+
+def test_failing_cat_source_only_removes_the_cat():
+    briefing = build(cat=FakeCat(is_failing=True))
+
+    assert briefing.cat_of_the_day is None
+    assert len(briefing.forecasts) == 2
     assert briefing.warnings == []
