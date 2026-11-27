@@ -8,7 +8,7 @@ from src.shared.models.card import CardAvailability
 from src.shared.models.commute import CommutePlan
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice
-from src.shared.models.weather import Daylight, WeatherForecast
+from src.shared.models.weather import Daylight, HourlyTemperature, WeatherForecast
 
 
 class DailyBriefing(BaseModel):
@@ -21,6 +21,7 @@ class DailyBriefing(BaseModel):
 
     day: date
     forecasts: list[WeatherForecast]
+    hourly_temperatures: list[HourlyTemperature]
     rain_periods: list[RainPeriod]
     clothing: ClothingAdvice | None
     daylight: Daylight | None
