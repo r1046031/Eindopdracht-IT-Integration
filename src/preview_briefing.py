@@ -16,7 +16,7 @@ from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
 from src.fetcher.clients.schedule_client import ScheduleClient, ScheduleClientSettings
 from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
-from src.shared.constants import LOCAL_TIMEZONE
+from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.settings import Settings
 
 OUTPUT_DIRECTORY = Path("output")
