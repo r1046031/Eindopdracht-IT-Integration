@@ -128,6 +128,15 @@ Add five things to the morning briefing:
     - `test_daylight_calculator.py` and `test_html_email_formatter.py`.
 15. [ ] **Verify:** run `pytest`, then run the preview with real settings and check the HTML by eye.
 
+## Definition of done
+
+- [ ] All tests pass (`pytest`, no failures or errors).
+- [ ] The project runs: `python -m src.preview_briefing` writes an HTML briefing to `output/` without crashing.
+- [ ] The briefing shows the calendar, daylight, news, and Pokémon set sections, and the 🔔 Lotad line when the card is in stock.
+- [ ] When one source fails, only that section shows "unavailable"; the Cardmarket failure appears in the footer.
+- [ ] `SCHEDULE_ICS_URL` is gone and `APPLE_CALENDAR_URL` never appears in logs, error messages, or the stored payload.
+- [ ] Every new client has tests with mocked HTTP calls; no test downloads real data.
+
 ## Settings needed (the owner sets these; the agent never reads or writes `.env`)
 
 | Variable                      | Example                                                                     | Secret              |
