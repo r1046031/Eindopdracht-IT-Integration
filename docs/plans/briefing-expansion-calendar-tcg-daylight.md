@@ -97,29 +97,29 @@ Add five things to the morning briefing:
 
 ## Implementation plan
 
-1. [ ] **Settings:** in `src/shared/settings.py`, keep `SCHEDULE_ICS_URL` and add the new variables (see "Settings needed"). Store all three calendar links as secret values so they never show up in `repr()` or logs. Add the new variable names, with empty values, to `.env.example`.
-2. [ ] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location optional, all-day flag, calendar label; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
-3. [ ] **`CalendarClient`:** rename `ScheduleClient` to `src/fetcher/clients/calendar_client.py`. One instance per feed, created with a link and a calendar label. It reads the feed, changes `webcal://` to `https://`, expands recurring events, and returns today's events in `Europe/Brussels` time, each tagged with its label. Never log the link; error messages use the label, not the URL.
-4. [ ] **Calendar merge (pure functions):** add `src/shared/advice/calendar_merger.py`. It combines the events of the three feeds, removes duplicates (same start and title), sorts them, and keeps track of which feeds failed. It also picks the commute event: the first timed event with a location from the school timetable only.
-5. [ ] **Daylight in `WeatherClient`:** read `forecast.forecastday[0].astro.sunrise` and `.sunset` and convert them to 24-hour `time` values.
-6. [ ] **`GoogleNewsClient`:** add `src/fetcher/clients/google_news_client.py`. It fetches the Belgium RSS feed, parses it with `feedparser`, and returns `NewsItem`s.
-7. [ ] **`HackerNewsClient`:** add `src/fetcher/clients/hacker_news_client.py`. It calls the Algolia search endpoint with the 24-hour filter and returns `NewsItem`s with points.
-8. [ ] **`TcgdexClient`:** add `src/fetcher/clients/tcgdex_client.py` with `list_sets()` (the GraphQL call). GraphQL `errors` in a 200 response count as a failure.
-9. [ ] **`CardmarketClient`:** add `src/fetcher/clients/cardmarket_client.py` with `get_price_guide_entry(product_id)`. It downloads the price guide file and returns the entry for that product, or `None`. Only the one entry is kept in memory and in the briefing, never the whole file.
-10. [ ] **Shared client rules (steps 6–9):** timeouts, retries, Pydantic validation, and a generic `User-Agent`, following the `python-api-client` skill.
-11. [ ] **Set snapshot store:** add a `SetSnapshotStore` interface in `src/shared/` and a local JSON file implementation (`output/state/tcg_sets.json`) that stores the set IDs seen. A Blob Storage implementation can replace it later without changing the logic.
-12. [ ] **Domain logic (pure functions):**
+1. [x] **Settings:** in `src/shared/settings.py`, keep `SCHEDULE_ICS_URL` and add the new variables (see "Settings needed"). Store all three calendar links as secret values so they never show up in `repr()` or logs. Add the new variable names, with empty values, to `.env.example`. *Done differently on request: the two Apple links were already in `.env.example`; the non-secret Cardmarket and TCGdex values are constants in their client files, and `.env.example` is unchanged.*
+2. [x] **Models:** in `src/shared/models/`, add `CalendarEvent` (start, end, title, location optional, all-day flag, calendar label; it replaces `Lesson`), `Daylight`, `NewsItem` (title, source, link, published, points optional), `TcgSet`, `SetReleaseNotice`, and `CardAvailability` (product ID, name, in stock, lowest price optional, link). Add `daylight`, `belgian_news`, `tech_news`, `set_notices`, and `card_availability` to `DailyBriefing`.
+3. [x] **`CalendarClient`:** rename `ScheduleClient` to `src/fetcher/clients/calendar_client.py`. One instance per feed, created with a link and a calendar label. It reads the feed, changes `webcal://` to `https://`, expands recurring events, and returns today's events in `Europe/Brussels` time, each tagged with its label. Never log the link; error messages use the label, not the URL.
+4. [x] **Calendar merge (pure functions):** add `src/shared/advice/calendar_merger.py`. It combines the events of the three feeds, removes duplicates (same start and title), sorts them, and keeps track of which feeds failed. It also picks the commute event: the first timed event with a location from the school timetable only.
+5. [x] **Daylight in `WeatherClient`:** read `forecast.forecastday[0].astro.sunrise` and `.sunset` and convert them to 24-hour `time` values.
+6. [x] **`GoogleNewsClient`:** add `src/fetcher/clients/google_news_client.py`. It fetches the Belgium RSS feed, parses it with `feedparser`, and returns `NewsItem`s.
+7. [x] **`HackerNewsClient`:** add `src/fetcher/clients/hacker_news_client.py`. It calls the Algolia search endpoint with the 24-hour filter and returns `NewsItem`s with points.
+8. [x] **`TcgdexClient`:** add `src/fetcher/clients/tcgdex_client.py` with `list_sets()` (the GraphQL call). GraphQL `errors` in a 200 response count as a failure.
+9. [x] **`CardmarketClient`:** add `src/fetcher/clients/cardmarket_client.py` with `get_price_guide_entry(product_id)`. It downloads the price guide file and returns the entry for that product, or `None`. Only the one entry is kept in memory and in the briefing, never the whole file.
+10. [x] **Shared client rules (steps 6–9):** timeouts, retries, Pydantic validation, and a generic `User-Agent`, following the `python-api-client` skill.
+11. [x] **Set snapshot store:** add a `SetSnapshotStore` interface in `src/shared/` and a local JSON file implementation (`output/state/tcg_sets.json`) that stores the set IDs seen. A Blob Storage implementation can replace it later without changing the logic.
+12. [x] **Domain logic (pure functions):**
     - `src/shared/advice/set_release_tracker.py`: new sets and release reminders from snapshot + sets + today.
     - `src/shared/advice/news_selector.py`: last-24-hours filter, title clean-up, top 3.
     - `src/shared/advice/card_availability_checker.py`: price guide entry → `CardAvailability`.
     - `src/shared/advice/daylight_calculator.py`: day length.
-13. [ ] **Formatter and template:** in `HtmlEmailFormatter`:
+13. [x] **Formatter and template:** in `HtmlEmailFormatter`:
     - Add the 🔔 Lotad line at the top.
     - Replace the schedule section with the calendar section.
     - Add daylight under the weather.
     - Add the news section and the "Pokémon sets" section.
     - Leave out a section when there is nothing to show.
-14. [ ] **Preview entry point:** connect the new clients in `src/preview_briefing.py`. If one source fails, only that section shows "unavailable".
+14. [x] **Preview entry point:** connect the new clients in `src/preview_briefing.py`. If one source fails, only that section shows "unavailable".
 15. [ ] **Tests:** mock all HTTP calls with small recorded sample payloads (a trimmed price guide, not the 16 MB file).
     - `test_calendar_client.py`: `webcal://`, all-day, recurring, and multi-day events, calendar label on each event, link not in error message.
     - `test_calendar_merger.py`: merge and sort across three feeds, duplicate removal, one or more feeds failing, events without a location, commute event pick (no location, only all-day events, no events, extra school or private event earlier than the first lesson is ignored).
