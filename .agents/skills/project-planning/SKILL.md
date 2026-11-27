@@ -31,6 +31,12 @@ Create a short, repository-aware plan that makes the intended work, constraints,
 ```markdown
 # <Short task title>
 
+## Constraints and guidance
+
+- Follow the best practices and guidelines in `AGENTS.md` and `ARCHITECTURE.md`.
+- Use relevant skills and the configured project MCP server as applicable.
+- <Task-specific constraints, tests, and dependencies>
+
 ## Implementation plan
 
 1. [ ] **<Action>** — <brief description and outcome>
@@ -41,12 +47,6 @@ Create a short, repository-aware plan that makes the intended work, constraints,
 - [ ] All tests pass.
 - [ ] The project runs.
 - [ ] <Task-specific, observable condition that must hold for the task to count as finished>
-
-## Constraints and guidance
-
-- Follow the best practices and guidelines in `AGENTS.md` and `ARCHITECTURE.md`.
-- Use relevant skills and the configured project MCP server as applicable.
-- <Task-specific constraints, tests, and dependencies>
 ```
 
 ## Validation
