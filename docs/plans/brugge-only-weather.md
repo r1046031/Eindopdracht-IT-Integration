@@ -19,7 +19,7 @@ Issue: none
 1. [x] **Weather data** — add `chance_of_snow_percent` to `WeatherForecast` and `event` to `WeatherAlert`; map `daily_chance_of_snow` and the alert `event` in `weather_client.py`; update the fixture, `conftest.py`, and `test_weather_client.py`.
 2. [x] **Thresholds** — add `TEMPERATURE_DIFFERENCE_THRESHOLD_C = 3.0` and `PRECIPITATION_CHANCE_DIFFERENCE_THRESHOLD_PERCENT = 20` to `src/shared/constants/weather.py`.
 3. [x] **Alert advice** — new `src/shared/advice/weather_alerts.py` (`describe_alerts`) with `tests/test_weather_alerts.py`.
-4. [ ] **Comparison advice** — new `src/shared/advice/location_comparison.py` (`compare_with_home`) with `tests/test_location_comparison.py`.
+4. [x] **Comparison advice** — new `src/shared/advice/location_comparison.py` (`compare_with_home`) with `tests/test_location_comparison.py`.
 5. [ ] **Single-location advice** — `build_hourly_strip(forecast)` returns one strip or `None`; `advise_clothing(home)` uses only the home forecast; update their tests.
 6. [ ] **Briefing model and builder** — `DailyBriefing` gets `forecast`, `hourly_strip`, `weather_alerts`, and `school_weather_notices` instead of the lists; the builder fills them from Brugge and the Kortrijk comparison; update `test_briefing_builder.py`.
 7. [ ] **Template** — show one forecast, the described alerts, the Kortrijk notices, one strip, and rain periods without a location prefix; update `test_html_email_formatter.py`.
