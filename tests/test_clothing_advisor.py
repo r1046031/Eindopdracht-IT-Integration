@@ -88,7 +88,7 @@ def test_advise_clothing_ignores_cold_night_hours():
     hours = [make_hour(hour, feels_like_c=-5.0 if hour < 7 else 18.0) for hour in range(24)]
     home = make_forecast("Brugge", hours)
 
-    advice = advise_clothing(home, [home])
+    advice = advise_clothing(home)
 
     assert advice.running.items == ["T-shirt", "Shorts"]
     assert advice.outside.items == ["Summer jacket (or none)"]

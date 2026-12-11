@@ -10,7 +10,7 @@ from src.shared.models.cat import CatPicture
 from src.shared.models.commute import TrainConnection
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import TcgSet
-from src.shared.models.weather import WeatherForecast
+from src.shared.models.weather import WeatherAlert, WeatherForecast
 from tests.conftest import (
     TEST_DAY,
     local_time,
@@ -27,11 +27,14 @@ CAT = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, hei
 @dataclass
 class FakeWeather:
     failing_locations: set[str] = field(default_factory=set)
+    forecasts: dict[str, WeatherForecast] = field(default_factory=dict)
+    requested_locations: list[str] = field(default_factory=list)
 
     def fetch_forecast(self, location: str, day: date) -> WeatherForecast:
+        self.requested_locations.append(location)
         if location in self.failing_locations:
             raise ExternalServiceError(f"weather {location}", "HTTP 503")
-        return make_forecast(location, make_day_of_hours(feels_like_c=12.0))
+        return self.forecasts.get(location, make_forecast(location, make_day_of_hours(feels_like_c=12.0)))
 
 
 @dataclass
@@ -181,9 +184,10 @@ def test_full_briefing_contains_every_section():
 
     briefing = build(calendars=calendars, trains=trains)
 
-    assert [forecast.location for forecast in briefing.forecasts] == ["Brugge", "Kortrijk"]
-    assert [strip.location for strip in briefing.hourly_strips] == ["Brugge", "Kortrijk"]
-    assert len(briefing.hourly_strips[0].slots) == 15
+    assert briefing.forecast.location == "Brugge"
+    assert briefing.hourly_strip.location == "Brugge"
+    assert len(briefing.hourly_strip.slots) == 15
+    assert briefing.school_weather_notices == []
     assert briefing.clothing is not None
     assert briefing.daylight.location == "Brugge"
     assert [event.title for event in briefing.calendar.events] == [
@@ -228,7 +232,7 @@ def test_failing_calendar_keeps_other_calendars_and_weather():
 
     assert [event.title for event in briefing.calendar.events] == ["IT Integration", "Dinner"]
     assert briefing.calendar.unavailable_calendars == [CalendarLabel.SCHOOL_EXTRA]
-    assert len(briefing.forecasts) == 2
+    assert briefing.forecast is not None
     assert briefing.warnings == []
 
 
@@ -255,23 +259,44 @@ def test_failing_trains_adds_warning():
     assert briefing.warnings == ["Train connections are unavailable right now."]
 
 
-def test_failing_home_weather_falls_back_to_school_forecast():
-    briefing = build(weather=FakeWeather(failing_locations={"Brugge"}))
+def test_failing_home_weather_removes_weather_and_skips_school():
+    weather = FakeWeather(failing_locations={"Brugge"})
 
-    assert [forecast.location for forecast in briefing.forecasts] == ["Kortrijk"]
-    assert [strip.location for strip in briefing.hourly_strips] == ["Kortrijk"]
-    assert briefing.clothing is not None
-    assert briefing.daylight.location == "Kortrijk"
+    briefing = build(weather=weather)
+
+    assert briefing.forecast is None
+    assert briefing.hourly_strip is None
+    assert briefing.weather_alerts == []
+    assert briefing.school_weather_notices == []
+    assert briefing.clothing is None
+    assert briefing.daylight is None
+    assert weather.requested_locations == ["Brugge"]
     assert briefing.warnings == ["Weather for Brugge is unavailable right now."]
 
 
-def test_all_weather_failing_removes_clothing_and_daylight():
-    briefing = build(weather=FakeWeather(failing_locations={"Brugge", "Kortrijk"}))
+def test_failing_school_weather_only_removes_notices():
+    briefing = build(weather=FakeWeather(failing_locations={"Kortrijk"}))
 
-    assert briefing.forecasts == []
-    assert briefing.hourly_strips == []
-    assert briefing.clothing is None
-    assert briefing.daylight is None
+    assert briefing.forecast.location == "Brugge"
+    assert briefing.school_weather_notices == []
+    assert briefing.warnings == []
+
+
+def test_different_school_weather_adds_notice():
+    warm_school = make_forecast("Kortrijk", make_day_of_hours(feels_like_c=16.0))
+
+    briefing = build(weather=FakeWeather(forecasts={"Kortrijk": warm_school}))
+
+    assert briefing.school_weather_notices == ["In Kortrijk it will be 4° warmer (max 16°)."]
+
+
+def test_home_alerts_are_described():
+    alert = WeatherAlert(headline="Kans op wind", event="", severity="Severe", description="")
+    home = make_forecast("Brugge", make_day_of_hours()).model_copy(update={"alerts": [alert, alert]})
+
+    briefing = build(weather=FakeWeather(forecasts={"Brugge": home}))
+
+    assert briefing.weather_alerts == ["Code orange: wind"]
 
 
 def test_news_is_limited_to_last_24_hours_and_top_three():
@@ -338,5 +363,5 @@ def test_failing_cat_source_only_removes_the_cat():
     briefing = build(cat=FakeCat(is_failing=True))
 
     assert briefing.cat_of_the_day is None
-    assert len(briefing.forecasts) == 2
+    assert briefing.forecast is not None
     assert briefing.warnings == []

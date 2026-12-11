@@ -16,13 +16,16 @@ class DailyBriefing(BaseModel):
     """Everything the morning mail shows. A section is None when its source failed.
 
     The calendar lists failed feeds itself, so one failing feed never hides the others.
+    The weather is for home; school weather only appears as notices where it differs.
     """
 
     model_config = ConfigDict(frozen=True)
 
     day: date
-    forecasts: list[WeatherForecast]
-    hourly_strips: list[HourlyStrip]
+    forecast: WeatherForecast | None
+    weather_alerts: list[str]
+    school_weather_notices: list[str]
+    hourly_strip: HourlyStrip | None
     rain_periods: list[RainPeriod]
     clothing: ClothingAdvice | None
     daylight: Daylight | None

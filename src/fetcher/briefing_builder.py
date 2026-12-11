@@ -11,10 +11,12 @@ from src.shared.advice.card_availability_checker import check_card_availability
 from src.shared.advice.clothing_advisor import advise_clothing
 from src.shared.advice.commute_planner import calculate_target_arrival, plan_commute
 from src.shared.advice.daylight_calculator import calculate_daylight
-from src.shared.advice.hourly_strip import build_hourly_strips
+from src.shared.advice.hourly_strip import build_hourly_strip
+from src.shared.advice.location_comparison import compare_with_home
 from src.shared.advice.news_selector import NEWS_WINDOW, select_top_news
 from src.shared.advice.rain_advisor import find_rain_periods
 from src.shared.advice.set_release_tracker import collect_set_ids, find_set_notices
+from src.shared.advice.weather_alerts import describe_alerts
 from src.shared.constants.commute import HOME_STATION, SCHOOL_STATION
 from src.shared.constants.weather import HOME_LOCATION, SCHOOL_LOCATION
 from src.shared.errors import BriefingError
@@ -99,16 +101,20 @@ class BriefingBuilder:
     def build(self, day: date) -> DailyBriefing:
         warnings: list[str] = []
         now = self._clock()
-        forecasts = self._fetch_forecasts(day, warnings)
+        home_forecast = self._fetch_home_forecast(day, warnings)
         calendar_day = self._fetch_calendar_day(day)
         commute_event = find_commute_event(calendar_day, day)
         return DailyBriefing(
             day=day,
-            forecasts=forecasts,
-            hourly_strips=build_hourly_strips(forecasts),
-            rain_periods=[period for forecast in forecasts for period in find_rain_periods(forecast)],
-            clothing=advise_clothing(forecasts[0], forecasts) if forecasts else None,
-            daylight=calculate_daylight(forecasts[0]) if forecasts else None,
+            forecast=home_forecast,
+            weather_alerts=describe_alerts(home_forecast.alerts) if home_forecast else [],
+            school_weather_notices=(
+                self._compare_school_weather(home_forecast, day) if home_forecast else []
+            ),
+            hourly_strip=build_hourly_strip(home_forecast) if home_forecast else None,
+            rain_periods=find_rain_periods(home_forecast) if home_forecast else [],
+            clothing=advise_clothing(home_forecast) if home_forecast else None,
+            daylight=calculate_daylight(home_forecast) if home_forecast else None,
             calendar=calendar_day,
             is_commute_needed=commute_event is not None,
             commute=self._plan_commute(commute_event, warnings) if commute_event else None,
@@ -120,16 +126,23 @@ class BriefingBuilder:
             warnings=warnings,
         )
 
-    def _fetch_forecasts(self, day: date, warnings: list[str]) -> list[WeatherForecast]:
-        """Home comes first: running advice and daylight use the first forecast."""
-        forecasts = []
-        for location in (HOME_LOCATION, SCHOOL_LOCATION):
-            try:
-                forecasts.append(self._sources.weather.fetch_forecast(location, day))
-            except BriefingError as error:
-                _log_failure(f"Weather for {location}", error)
-                warnings.append(f"Weather for {location} is unavailable right now.")
-        return forecasts
+    def _fetch_home_forecast(self, day: date, warnings: list[str]) -> WeatherForecast | None:
+        forecast = self._fetch_forecast(HOME_LOCATION, day)
+        if forecast is None:
+            warnings.append(f"Weather for {HOME_LOCATION} is unavailable right now.")
+        return forecast
+
+    def _compare_school_weather(self, home_forecast: WeatherForecast, day: date) -> list[str]:
+        """School weather is only used for notices, so its failure is logged but not shown."""
+        school_forecast = self._fetch_forecast(SCHOOL_LOCATION, day)
+        return compare_with_home(home_forecast, school_forecast) if school_forecast else []
+
+    def _fetch_forecast(self, location: str, day: date) -> WeatherForecast | None:
+        try:
+            return self._sources.weather.fetch_forecast(location, day)
+        except BriefingError as error:
+            _log_failure(f"Weather for {location}", error)
+            return None
 
     def _fetch_calendar_day(self, day: date) -> CalendarDay:
         events_by_calendar: dict[CalendarLabel, list[CalendarEvent]] = {}

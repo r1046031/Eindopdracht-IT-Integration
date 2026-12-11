@@ -22,11 +22,12 @@ INTERSEASON_JACKET_FROM_C = 10.0
 WINTER_JACKET_BELOW_C = 5.0
 
 
-def advise_clothing(home: WeatherForecast, forecasts: list[WeatherForecast]) -> ClothingAdvice:
-    """Running advice uses the home forecast; outside advice uses the coldest hour anywhere."""
+def advise_clothing(home: WeatherForecast) -> ClothingAdvice:
+    """Both outfits use the daytime hours of the home forecast."""
+    daytime_hours = _daytime_hours_of(home)
     return ClothingAdvice(
-        outside=advise_outside_outfit(_daytime_hours_of(forecasts)),
-        running=advise_running_outfit(_daytime_hours_of([home])),
+        outside=advise_outside_outfit(daytime_hours),
+        running=advise_running_outfit(daytime_hours),
     )
 
 
@@ -88,10 +89,5 @@ def _choose_rain_gear(hours: list[HourlyWeather]) -> list[str]:
     return ["Rain jacket"]
 
 
-def _daytime_hours_of(forecasts: list[WeatherForecast]) -> list[HourlyWeather]:
-    return [
-        hour
-        for forecast in forecasts
-        for hour in forecast.hours
-        if DAYTIME_START <= hour.time.time() <= DAYTIME_END
-    ]
+def _daytime_hours_of(forecast: WeatherForecast) -> list[HourlyWeather]:
+    return [hour for hour in forecast.hours if DAYTIME_START <= hour.time.time() <= DAYTIME_END]
