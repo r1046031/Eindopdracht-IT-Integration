@@ -1,4 +1,7 @@
-"""Where the weather is checked, which hours count as daytime, the hourly strip window, and the advice thresholds."""
+"""Where the weather is checked, which hours count as daytime, the hourly strip window, and the advice thresholds.
+
+The forecast shown is for home; school is only mentioned when it differs by the thresholds below.
+"""
 
 from datetime import time
 
@@ -15,3 +18,6 @@ RAIN_CHANCE_THRESHOLD_PERCENT = 50
 HEAVY_RAIN_THRESHOLD_MM = 2.0
 WINDY_THRESHOLD_KPH = 20.0
 CLOUDY_THRESHOLD_PERCENT = 70
+
+TEMPERATURE_DIFFERENCE_THRESHOLD_C = 3.0
+PRECIPITATION_CHANCE_DIFFERENCE_THRESHOLD_PERCENT = 20

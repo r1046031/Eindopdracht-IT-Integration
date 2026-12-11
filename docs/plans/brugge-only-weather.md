@@ -17,7 +17,7 @@ Issue: none
 ## Implementation plan
 
 1. [x] **Weather data** — add `chance_of_snow_percent` to `WeatherForecast` and `event` to `WeatherAlert`; map `daily_chance_of_snow` and the alert `event` in `weather_client.py`; update the fixture, `conftest.py`, and `test_weather_client.py`.
-2. [ ] **Thresholds** — add `TEMPERATURE_DIFFERENCE_THRESHOLD_C = 3.0` and `PRECIPITATION_CHANCE_DIFFERENCE_THRESHOLD_PERCENT = 20` to `src/shared/constants/weather.py`.
+2. [x] **Thresholds** — add `TEMPERATURE_DIFFERENCE_THRESHOLD_C = 3.0` and `PRECIPITATION_CHANCE_DIFFERENCE_THRESHOLD_PERCENT = 20` to `src/shared/constants/weather.py`.
 3. [ ] **Alert advice** — new `src/shared/advice/weather_alerts.py` (`describe_alerts`) with `tests/test_weather_alerts.py`.
 4. [ ] **Comparison advice** — new `src/shared/advice/location_comparison.py` (`compare_with_home`) with `tests/test_location_comparison.py`.
 5. [ ] **Single-location advice** — `build_hourly_strip(forecast)` returns one strip or `None`; `advise_clothing(home)` uses only the home forecast; update their tests.
