@@ -75,6 +75,7 @@ class _Day(BaseModel):
     mintemp_c: float
     maxtemp_c: float
     daily_chance_of_rain: int
+    daily_chance_of_snow: int
     totalprecip_mm: float
     condition: _Condition
 
@@ -101,6 +102,7 @@ class _Location(BaseModel):
 
 class _Alert(BaseModel):
     headline: str = ""
+    event: str = ""
     severity: str = ""
     desc: str = ""
 
@@ -125,12 +127,18 @@ def _to_forecast(location: str, payload: _ForecastResponse) -> WeatherForecast:
         min_temperature_c=forecast_day.day.mintemp_c,
         max_temperature_c=forecast_day.day.maxtemp_c,
         chance_of_rain_percent=forecast_day.day.daily_chance_of_rain,
+        chance_of_snow_percent=forecast_day.day.daily_chance_of_snow,
         total_precipitation_mm=forecast_day.day.totalprecip_mm,
         sunrise=parse_clock_time(forecast_day.astro.sunrise),
         sunset=parse_clock_time(forecast_day.astro.sunset),
         hours=[_to_hourly_weather(hour, timezone) for hour in forecast_day.hour],
         alerts=[
-            WeatherAlert(headline=alert.headline, severity=alert.severity, description=alert.desc)
+            WeatherAlert(
+                headline=alert.headline,
+                event=alert.event,
+                severity=alert.severity,
+                description=alert.desc,
+            )
             for alert in payload.alerts.alert
         ],
     )

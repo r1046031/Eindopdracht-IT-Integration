@@ -22,6 +22,7 @@ class WeatherAlert(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     headline: str
+    event: str
     severity: str
     description: str
 
@@ -35,6 +36,7 @@ class WeatherForecast(BaseModel):
     min_temperature_c: float
     max_temperature_c: float
     chance_of_rain_percent: int
+    chance_of_snow_percent: int
     total_precipitation_mm: float
     sunrise: time
     sunset: time

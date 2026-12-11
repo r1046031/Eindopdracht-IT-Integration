@@ -68,6 +68,7 @@ def make_forecast(location: str, hours: list[HourlyWeather]) -> WeatherForecast:
         min_temperature_c=min(hour.temperature_c for hour in hours),
         max_temperature_c=max(hour.temperature_c for hour in hours),
         chance_of_rain_percent=max(hour.chance_of_rain_percent for hour in hours),
+        chance_of_snow_percent=0,
         total_precipitation_mm=sum(hour.precipitation_mm for hour in hours),
         sunrise=time(8, 24),
         sunset=time(16, 41),

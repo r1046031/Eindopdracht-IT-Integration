@@ -9,6 +9,7 @@
           "mintemp_c": 3.1,
           "totalprecip_mm": 1.2,
           "daily_chance_of_rain": 75,
+          "daily_chance_of_snow": 10,
           "condition": {"text": "Patchy rain nearby", "code": 1063}
         },
         "astro": {"sunrise": "08:24 AM", "sunset": "04:41 PM"},
@@ -19,5 +20,5 @@
       }
     ]
   },
-  "alerts": {"alert": [{"headline": "Yellow wind warning", "severity": "Moderate", "desc": "Gusts up to 70 km/h"}]}
+  "alerts": {"alert": [{"headline": "Yellow wind warning", "event": "Moderate wind warning", "severity": "Moderate", "desc": "Gusts up to 70 km/h"}]}
 }
