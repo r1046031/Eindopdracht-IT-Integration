@@ -69,25 +69,24 @@
 <!-- Weather -->
 <section class="section">
   {{ kicker(section, "Weather") }}
-  {% if briefing.forecasts %}
-  <h2 class="headline">{{ briefing.forecasts[0].condition }}</h2>
-  <table role="presentation" cellpadding="0" cellspacing="0" class="columns">
-    <tr>
-      {% for forecast in briefing.forecasts %}
-      <td class="column">
-        <p class="forecast-location">{{ forecast.location }}</p>
-        <p class="forecast-temperature">{{ forecast.min_temperature_c | round | int }}°–{{ forecast.max_temperature_c | round | int }}°</p>
-        <p class="forecast-condition">{{ forecast.condition }} · {{ forecast.chance_of_rain_percent }}% chance of rain{% if forecast.total_precipitation_mm > 0 %} ({{ forecast.total_precipitation_mm }} mm){% endif %}</p>
-        {% for alert in forecast.alerts %}
-        <p class="alert">⚠ {{ alert.headline }}</p>
-        {% endfor %}
-      </td>
-      {% endfor %}
-    </tr>
-  </table>
-  {% for strip in briefing.hourly_strips %}
+  {% if briefing.forecast %}
+  {% set forecast = briefing.forecast %}
+  <h2 class="headline">{{ forecast.condition }}</h2>
+  <div class="forecast">
+    <p class="forecast-location">{{ forecast.location }}</p>
+    <p class="forecast-temperature">{{ forecast.min_temperature_c | round | int }}°–{{ forecast.max_temperature_c | round | int }}°</p>
+    <p class="forecast-condition">{{ forecast.condition }} · {{ forecast.chance_of_rain_percent }}% chance of rain{% if forecast.total_precipitation_mm > 0 %} ({{ forecast.total_precipitation_mm }} mm){% endif %}</p>
+    {% for alert in briefing.weather_alerts %}
+    <p class="alert">⚠ {{ alert }}</p>
+    {% endfor %}
+    {% for notice in briefing.school_weather_notices %}
+    <p class="weather-notice">📍 {{ notice }}</p>
+    {% endfor %}
+  </div>
+  {% if briefing.hourly_strip %}
+  {% set strip = briefing.hourly_strip %}
   <div class="strip">
-    <p class="strip-label">{{ strip.location }} · Temperature (°C)</p>
+    <p class="strip-label">Temperature (°C)</p>
     <div class="strip-scroll">
       <table role="presentation" cellpadding="0" cellspacing="0" class="strip-hours">
         <tr>{% for slot in strip.slots %}<td class="strip-slot strip-hour">{{ slot.time.strftime("%H") }}</td>{% endfor %}</tr>
@@ -96,12 +95,12 @@
       </table>
     </div>
   </div>
-  {% endfor %}
+  {% endif %}
   <p>
   {% if briefing.rain_periods %}
     🌧 Rain likely:
     {% for period in briefing.rain_periods %}
-      {{ period.location }} {{ period.start | clock }}–{{ period.end | clock }} (up to {{ period.max_chance_percent }}%){% if not loop.last %}, {% endif %}
+      {{ period.start | clock }}–{{ period.end | clock }} (up to {{ period.max_chance_percent }}%){% if not loop.last %}, {% endif %}
     {% endfor %}
   {% else %}
     ☀ No rain expected during the day.

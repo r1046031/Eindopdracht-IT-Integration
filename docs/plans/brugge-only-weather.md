@@ -22,8 +22,8 @@ Issue: none
 4. [x] **Comparison advice** — new `src/shared/advice/location_comparison.py` (`compare_with_home`) with `tests/test_location_comparison.py`.
 5. [x] **Single-location advice** — `build_hourly_strip(forecast)` returns one strip or `None`; `advise_clothing(home)` uses only the home forecast; update their tests.
 6. [x] **Briefing model and builder** — `DailyBriefing` gets `forecast`, `hourly_strip`, `weather_alerts`, and `school_weather_notices` instead of the lists; the builder fills them from Brugge and the Kortrijk comparison; update `test_briefing_builder.py`.
-7. [ ] **Template** — show one forecast, the described alerts, the Kortrijk notices, one strip, and rain periods without a location prefix; update `test_html_email_formatter.py`.
-8. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`, and check the output in `output/`.
+7. [x] **Template** — show one forecast, the described alerts, the Kortrijk notices, one strip, and rain periods without a location prefix; update `test_html_email_formatter.py`.
+8. [x] **Verify** — run `pytest` and `python -m src.preview_briefing`, and check the output in `output/`.
 
 ## Definition of done
 
