@@ -46,18 +46,20 @@ def make_card(is_in_stock: bool) -> CardAvailability:
     )
 
 
-def make_strip(location: str, *slots: HourSlot) -> HourlyStrip:
-    return HourlyStrip(location=location, slots=list(slots))
+def make_strip(*slots: HourSlot) -> HourlyStrip:
+    return HourlyStrip(location="Brugge", slots=list(slots))
 
 
 def make_briefing(**overrides) -> DailyBriefing:
     first_lesson = make_school_event(8, 45)
     values = {
         "day": TEST_DAY,
-        "forecasts": [make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0))],
-        "hourly_strips": [make_strip("Brugge", HourSlot(time=time(8, 0), temperature_c=8.0, emoji="☀️"))],
+        "forecast": make_forecast("Brugge", make_day_of_hours(feels_like_c=8.0)),
+        "weather_alerts": [],
+        "school_weather_notices": [],
+        "hourly_strip": make_strip(HourSlot(time=time(8, 0), temperature_c=8.0, emoji="☀️")),
         "rain_periods": [
-            RainPeriod(location="Kortrijk", start=local_time(14), end=local_time(17), max_chance_percent=80)
+            RainPeriod(location="Brugge", start=local_time(14), end=local_time(17), max_chance_percent=80)
         ],
         "clothing": ClothingAdvice(
             outside=OutfitAdvice(items=["Interseason jacket", "Rain jacket"]),
@@ -101,7 +103,8 @@ def test_full_briefing_shows_every_section():
 
     assert "Monday 30 November 2026" in html
     assert 'class="forecast-location">Brugge<' in html
-    assert "Kortrijk 14:00–17:00 (up to 80%)" in html
+    assert "Rain likely:" in html
+    assert "14:00–17:00 (up to 80%)" in html
     assert "Interseason jacket · Rain jacket" in html
     assert "Long pants · Sweater or long-sleeved shirt" in html
     assert "IT Integration" in html
@@ -118,31 +121,61 @@ def test_daylight_is_shown_under_weather():
     assert html.index("Sunrise") < html.index("What to wear")
 
 
-def test_hourly_strip_shows_hour_emoji_and_temperature_per_location_under_weather():
-    strips = [
-        make_strip(
-            "Brugge",
-            HourSlot(time=time(8, 0), temperature_c=7.6, emoji="☁️"),
-            HourSlot(time=time(22, 0), temperature_c=4.4, emoji="🌙"),
-        ),
-        make_strip("Kortrijk", HourSlot(time=time(8, 0), temperature_c=9.2, emoji="🌦️")),
-    ]
+def test_hourly_strip_shows_hour_emoji_and_temperature_under_weather():
+    strip = make_strip(
+        HourSlot(time=time(8, 0), temperature_c=7.6, emoji="☁️"),
+        HourSlot(time=time(22, 0), temperature_c=4.4, emoji="🌙"),
+    )
 
-    html = render(hourly_strips=strips)
+    html = render(hourly_strip=strip)
 
-    assert ">Brugge · Temperature (°C)<" in html
-    assert ">Kortrijk · Temperature (°C)<" in html
+    assert html.count("Temperature (°C)") == 1
+    assert ">Temperature (°C)<" in html
     assert ">08<" in html
     assert ">22<" in html
     assert ">☁️<" in html
-    assert ">🌦️<" in html
+    assert ">🌙<" in html
     assert ">8°<" in html
-    assert ">9°<" in html
+    assert ">4°<" in html
     assert html.index("Temperature (°C)") < html.index("What to wear")
 
 
 def test_hourly_strip_is_left_out_without_data():
-    assert "Temperature (°C)" not in render(hourly_strips=[])
+    assert "Temperature (°C)" not in render(hourly_strip=None)
+
+
+def test_weather_shows_only_the_home_forecast():
+    html = render()
+
+    assert html.count('class="forecast-location"') == 1
+    assert "Kortrijk" not in html.split("<!-- Weather -->")[1].split("<!-- Clothing -->")[0]
+
+
+def test_weather_alerts_are_shown_as_described():
+    html = render(weather_alerts=["Code yellow: wind", "Fog warning"])
+
+    assert '<p class="alert">⚠ Code yellow: wind</p>' in html
+    assert '<p class="alert">⚠ Fog warning</p>' in html
+
+
+def test_school_weather_notices_are_shown_under_the_forecast():
+    notice = "In Kortrijk it will be 3° warmer (max 14°)."
+
+    html = render(school_weather_notices=[notice])
+
+    assert f'<p class="weather-notice">📍 {notice}</p>' in html
+    assert html.index(notice) < html.index("Temperature (°C)")
+
+
+def test_no_weather_notices_without_differences():
+    assert 'class="weather-notice"' not in render()
+
+
+def test_missing_forecast_says_no_weather_data():
+    html = render(forecast=None, hourly_strip=None, rain_periods=[], daylight=None)
+
+    assert "No weather data available." in html
+    assert 'class="forecast-location"' not in html
 
 
 def test_what_to_wear_shows_no_feels_like_temperature():
@@ -340,7 +373,7 @@ def test_format_release_countdown(days, expected):
 def test_title_shows_name_and_lotad_sprite():
     html = render()
 
-    assert "Ilona's nieuwsbrief</h1>" in html
+    assert "Ilona's News Letter</h1>" in html
     assert '<img src="data:image/webp;base64,' in html
     assert 'alt="Lotad"' in html
 
