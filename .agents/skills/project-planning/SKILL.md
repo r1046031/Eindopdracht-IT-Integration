@@ -21,9 +21,9 @@ Create a short, repository-aware plan that makes the intended work, constraints,
 
 ## Workflow
 
-1. **Find the source of the task.** Base the plan on the user's request. If the user names or links a GitHub issue, read it (reading is allowed; never write to GitHub without permission) and base the goal, scope, steps, and definition of done on its description and acceptance criteria.
+1. **Read the issue.** Find the issue the task belongs to: use the number at the start of the branch name (for example `12-...`) or a number the user gave, and ask the user if neither exists. When the request refers to "this bug", "this issue" or "this task" without describing it, it means the branch's issue: read that issue instead of asking the user to describe it. Read it with `gh issue view <number>` or the GitHub MCP server. Reading is allowed; never write to GitHub without permission. Base the plan's goal, scope, steps and definition of done on the issue's description and its `## Definition of done`. When the issue has no definition of done, derive the items from its description. If there is no issue, say so and base the plan on the user's request.
 2. **Check applicable guidance.** Read relevant repository files and check available skills first. Use an applicable skill before consulting an MCP server; consult a configured MCP server only when relevant and needed. Keep research proportional to the task.
-3. **Write a concise plan.** Use Markdown with a title, a constraints and guidance section, numbered actionable steps with `[ ]` status markers, and a definition of done as the last section. Put the constraints and guidance section first, directly under the title. Include constraints, dependencies, and verification. Build the definition of done from the request's requirements, then add the standard items from the plan format. Keep steps small enough to report progress accurately.
+3. **Write a concise plan.** Use Markdown with a title, a constraints and guidance section, numbered actionable steps with `[ ]` status markers, and a definition of done as the last section. Put the constraints and guidance section first, directly under the title. Include constraints, dependencies, and verification. Build the definition of done from the issue's own definition of done; when it has none, derive the items from the issue's description or the user's request. Then add the standard items from the plan format. Keep steps small enough to report progress accurately.
 4. **Include project guidance.** State that the rules in `AGENTS.md` apply, including its scope limits, and that every commit follows the [committing skill](../committing/SKILL.md). Keep MCP lookups targeted and do not expose credentials or unrelated source.
 5. **Save and request approval.** Save the plan under `docs/plans/` with a descriptive filename, including plan-only requests. Present the saved plan and wait for approval before changing implementation files. If the user asked only for a plan, stop after presenting it and keep the saved plan as the deliverable.
 6. **Execute approved work.** Follow the approved steps and report changes and verification truthfully. Do not mark a step or item complete if it failed or remains unverified. Ask permission before any Git command or Git-related action outside an approved commit.
@@ -56,7 +56,7 @@ Issue: <GitHub issue link, or "none">
 
 ## Definition of done
 
-- [ ] <Task-specific, observable condition from the request or issue>
+- [ ] <Each item of the issue's definition of done, or items derived from its description>
 - [ ] `pytest` passes.
 - [ ] `python -m src.preview_briefing` runs and the output in `output/` shows the change, when the briefing is affected.
 - [ ] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
@@ -66,6 +66,8 @@ Issue: <GitHub issue link, or "none">
 
 ## Validation
 
+- [ ] The plan is based on the issue description and links the issue, or states that there is none.
+- [ ] "This bug/issue/task" was resolved to the branch's issue and its description was read, instead of asking the user to describe it.
 - [ ] The plan is saved under `docs/plans/` and contains clear, ordered actions.
 - [ ] The constraints and guidance section comes first, before the implementation steps.
 - [ ] Project constraints, scope limits, the committing skill, relevant skills/MCP use, and specific verification are stated.
@@ -82,6 +84,9 @@ Issue: <GitHub issue link, or "none">
 | Starting implementation after presenting a plan but before approval | Stop and wait for explicit user approval. |
 | Using generic steps that do not identify project constraints | Inspect the relevant code and state applicable architecture, testing, and dependency requirements. |
 | Treating a plan-only request as permission to implement | Present and save the plan, then stop. |
+| Planning from the user's one-line request while an issue exists | Read the issue description first and plan from it. |
+| Asking the user to describe "this bug" while the branch names an issue | Read the branch's issue description and plan from it. |
+| Leaving out the definition of done because the issue has none | Derive the items from the issue's description. |
 | Planning work outside the scope in `AGENTS.md` | Leave Azure resources, hosting configuration, and deployment to the owner; name any needed setting instead. |
 | Leaving out the definition of done, or putting it before the steps | End every plan with a definition of done. |
 | Writing vague criteria such as "it works" | Use specific, verifiable conditions. |
