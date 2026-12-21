@@ -15,18 +15,18 @@ The project requires Python 3.11 or newer (`pyproject.toml`, `AGENTS.md`), but `
 
 ## Implementation plan
 
-1. [ ] **Install Python 3.12** (owner) — download it from [python.org](https://www.python.org/downloads/windows/), with "Add python.exe to PATH" ticked. Pick the same version the Azure Function App will run. 3.12 is a safe choice because Azure Functions supports it. Check with `py -0`, which should now list `-3.12`.
-2. [ ] **Remove the old venv** — `Remove-Item -Recurse -Force .venv`.
-3. [ ] **Create a new venv** — `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
-4. [ ] **Install the dependencies** — `python -m pip install --upgrade pip`, then `pip install -r requirements.txt`.
-5. [ ] **Verify** — `python --version` shows 3.12.x. `pytest` passes. `python -m src.preview_briefing` writes an HTML file to `output/`.
+1. [x] **Install Python 3.12** (owner) — download it from [python.org](https://www.python.org/downloads/windows/), with "Add python.exe to PATH" ticked. Pick the same version the Azure Function App will run. 3.12 is a safe choice because Azure Functions supports it. Check with `py -0`, which should now list `-3.12`.
+2. [x] **Remove the old venv** — `Remove-Item -Recurse -Force .venv`.
+3. [x] **Create a new venv** — `py -3.12 -m venv .venv`, then `.venv\Scripts\Activate.ps1`.
+4. [x] **Install the dependencies** — `python -m pip install --upgrade pip`, then `pip install -r requirements.txt`.
+5. [x] **Verify** — `python --version` shows 3.12.x. `pytest` passes. `python -m src.preview_briefing` writes an HTML file to `output/`.
 
 ## Definition of done
 
-- [ ] All tests pass (`pytest`, no failures or errors).
-- [ ] The project runs: `python -m src.preview_briefing` writes an HTML file to `output/`.
-- [ ] `python --version` inside the activated `.venv` shows 3.12.x.
-- [ ] No tracked project files changed apart from this plan (`git status` is clean).
-- [ ] No secrets are hardcoded or logged, and `.env` was not read or changed.
+- [x] All tests pass (`pytest`, no failures or errors).
+- [x] The project runs: `python -m src.preview_briefing` writes an HTML file to `output/`.
+- [x] `python --version` inside the activated `.venv` shows 3.12.x.
+- [x] No tracked project files changed apart from this plan (`git status` is clean).
+- [x] No secrets are hardcoded or logged, and `.env` was not read or changed.
 - [ ] Every change is committed after approval, per the committing skill.
 - [ ] The plan file is removed, unless the user asked to keep it.
