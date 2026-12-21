@@ -26,7 +26,7 @@ The fetching and formatting code exists and runs locally; Azure triggers, Blob S
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
 - `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
-- `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, calendar merge, daylight, news selection, set release reminders, card availability).
+- `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, line disruption filter, calendar merge, daylight, news selection, set release reminders, card availability).
 - `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
 - `src/shared/settings.py`: loads the secret settings from environment variables.
 - `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
@@ -61,7 +61,7 @@ Integrated sources:
 
 - Calendars: three ICS feeds combined into one list: the school timetable (`SCHEDULE_ICS_URL`), extra school events (`APPLE_SCHOOL_EXTRA_CALENDAR`), and private events (`APPLE_CALENDAR_PRIVATE`). All three links are secrets and are never logged. Only the school timetable sets the commute.
 - Weather: [WeatherAPI](https://www.weatherapi.com/) forecast (`WEATHERAPI_KEY`) for home, Brugge (rain, alerts, hourly strip, clothing advice, and sunrise/sunset for the daylight block). School, Kortrijk, is fetched only to add a notice when its temperature or rain/snow chance differs noticeably from home.
-- Commute: [iRail NMBS API](https://docs.irail.be/) connections.
+- Commute: [iRail NMBS API](https://docs.irail.be/) connections, plus the disturbances feed (`/disturbances/`, no key); only disruptions that name Brugge or Kortrijk are shown.
 - Belgian news: Google News RSS, Belgium front page in Dutch.
 - Tech news: [Tweakers](https://tweakers.net/) news RSS feed (`https://tweakers.net/feeds/nieuws.xml`, free, no key); only `tweakers.net` article links are kept.
 - Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
