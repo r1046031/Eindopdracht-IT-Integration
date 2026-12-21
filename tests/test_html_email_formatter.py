@@ -17,6 +17,7 @@ from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability
 from src.shared.models.cat import CatPicture
+from src.shared.models.commute import DisturbanceKind, TrainDisturbance
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
 from src.shared.models.weather import Daylight, HourlyStrip, HourSlot
@@ -345,6 +346,35 @@ def test_train_shows_platform_and_transfers():
     assert '<p class="ticket-times">08:57 → 09:45</p>' in html
     assert "IC 945 · Platform 5 · Direct" in html
     assert "08:58 → 10:01 · IC 1001 · Platform 5 · 1 transfer(s)" in html
+
+
+def test_commute_lists_disruptions_with_link_and_kind():
+    lesson = make_school_event(8, 45)
+    disturbance = TrainDisturbance(
+        title="Brugge - Kortrijk: signal failure",
+        description="Trains may be delayed.",
+        kind=DisturbanceKind.DISTURBANCE,
+        published_at=local_time(6),
+        link="https://www.belgiantrain.be/en/travel-info/current-traffic",
+    )
+    commute = plan_commute(lesson, [make_train(8, 0)]).model_copy(
+        update={"disturbances": [disturbance]}
+    )
+
+    html = render(calendar=make_calendar_day(lesson), commute=commute)
+
+    assert "Disruptions on the line" in html
+    assert (
+        '<a href="https://www.belgiantrain.be/en/travel-info/current-traffic">'
+        "Brugge - Kortrijk: signal failure</a>"
+    ) in html
+    assert "· Disturbance<" in html
+
+
+def test_commute_without_disruptions_shows_no_disruption_list():
+    html = render()
+
+    assert "Disruptions on the line" not in html
 
 
 def test_first_train_is_the_headline_and_delays_are_marked():
