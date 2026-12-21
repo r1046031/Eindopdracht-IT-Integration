@@ -289,6 +289,35 @@ def test_failed_news_source_only_marks_its_list_unavailable():
     assert "Nieuwe Python-versie uitgebracht" in html
 
 
+def test_theme_park_block_shows_one_article_with_title_and_link():
+    html = render()
+
+    assert "🎢 Theme parks" in html
+    assert (
+        '<li><a href="https://www.looopings.nl/weblog/35314/Plopsaland.html">'
+        "Plopsaland laat bezoekers zelf taal van pretparkshow kiezen</a>"
+        ' <span class="small muted">· Looopings</span></li>'
+    ) in html
+
+
+def test_failed_theme_park_news_only_marks_its_block_unavailable():
+    html = render(theme_park_news=None)
+
+    assert '<p class="small error">Unavailable</p>' in html
+    assert "Nieuwe Python-versie uitgebracht" in html
+
+
+def test_theme_park_block_without_recent_article_says_so():
+    html = render(theme_park_news=[])
+
+    assert "🎢 Theme parks" in html
+    assert "No news from the last 24 hours." in html
+
+
+def test_footer_credits_looopings():
+    assert "Looopings, TCGdex" in render()
+
+
 def test_set_section_is_left_out_when_empty():
     assert "Pokémon sets" not in render(set_notices=[])
 
