@@ -17,7 +17,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/4
 2. [x] **Use it in the briefing** — `briefing_builder.py`: `tech_news` becomes a `HeadlineSource`, `_fetch_tech_news` calls `fetch_headlines()`; remove the unused `StorySource` protocol. `preview_briefing.py` builds a `TweakersClient`. Update `tests/test_briefing_builder.py`, including the failing-source case (section is `None`, rest of the briefing still built).
 3. [x] **Remove Hacker News** — delete `src/fetcher/clients/hacker_news_client.py` and `tests/test_hacker_news_client.py`.
 4. [x] **Drop points** — remove `NewsItem.points`, the points sort in `news_selector.py`, and the points branch of the `story_source` macro in `daily_briefing.html.j2`; update `test_news_selector.py`, `test_html_email_formatter.py`, `test_google_news_client.py`, `test_briefing_builder.py`.
-5. [ ] **Credit the new source** — template footer names Tweakers instead of Hacker News; `AGENTS.md` and `README.md` list "Tweakers Nieuws RSS feed" as the tech news source.
+5. [x] **Credit the new source** — template footer names Tweakers instead of Hacker News; `AGENTS.md` and `README.md` list "Tweakers Nieuws RSS feed" as the tech news source.
 6. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`; check the tech section in `output/` shows Tweakers items with `tweakers.net` links.
 
 ## Definition of done
