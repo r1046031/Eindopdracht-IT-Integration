@@ -26,7 +26,9 @@ The fetching and formatting code exists and runs locally; Azure triggers, Blob S
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
 - `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
-- `src/shared/advice/`: pure domain logic (clothing, rain, commute, calendar merge, daylight, news selection, set release reminders, card availability).
+- `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, calendar merge, daylight, news selection, set release reminders, card availability).
+- `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
+- `src/shared/settings.py`: loads the secret settings from environment variables.
 - `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
 - `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
 - `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
@@ -58,7 +60,7 @@ If a task needs something outside the allowed list, stop and tell the owner what
 Integrated sources:
 
 - Calendars: three ICS feeds combined into one list: the school timetable (`SCHEDULE_ICS_URL`), extra school events (`APPLE_SCHOOL_EXTRA_CALENDAR`), and private events (`APPLE_CALENDAR_PRIVATE`). All three links are secrets and are never logged. Only the school timetable sets the commute.
-- Weather: [WeatherAPI](https://www.weatherapi.com/) forecast (rain, alerts, and sunrise/sunset for the daylight block).
+- Weather: [WeatherAPI](https://www.weatherapi.com/) forecast (`WEATHERAPI_KEY`) for home, Brugge (rain, alerts, hourly strip, clothing advice, and sunrise/sunset for the daylight block). School, Kortrijk, is fetched only to add a notice when its temperature or rain/snow chance differs noticeably from home.
 - Commute: [iRail NMBS API](https://docs.irail.be/) connections.
 - Belgian news: Google News RSS, Belgium front page in Dutch.
 - Tech news: Hacker News through the Algolia search API.
@@ -83,14 +85,14 @@ Commands live in `.agents/commands`; the files in `.claude/commands` only point 
 ## Naming conventions
 
 | Kind             | Convention                               | Example                  |
-| ---------------- | ---------------------------------------- | ------------------------ | --- |
+| ---------------- | ---------------------------------------- | ------------------------ |
 | Module / package | `snake_case`                             | `weather_client.py`      |
 | Class            | `PascalCase`                             | `WeatherClient`          |
 | API client       | `<Name>Client` in `fetcher/clients`      | `NmbsClient`             |
 | Formatter        | `<Name>Formatter` in `sender/formatters` | `AdaptiveCardFormatter`  |
 | Channel          | `<Name>Channel` in `sender/channels`     | `TeamsChannel`           |
 | Payload model    | plain noun in `shared/models`            | `DailyBriefing`          |
-| Test file        | `test_<module>.py` in `tests/`           | `test_weather_client.py` | .   |
+| Test file        | `test_<module>.py` in `tests/`           | `test_weather_client.py` |
 
 ## Skills
 
@@ -100,7 +102,7 @@ Agent skills live in `.agents/skills` and are pinned by `.agents/skills-lock.jso
 | ------------------------ | ------------------------------------------------------------------------------------- |
 | `grilling`               | Inspecting the codebase, tracing data flow, auditing architecture and secret handling |
 | `grill-me`               | Requirement discovery and design decisions before implementation                      |
-| `plan-making`       | Concise implementation plans and approval-gated work                                  |
+| `plan-making`            | Concise implementation plans and approval-gated work                                  |
 | `issue-making`           | Drafting and creating a GitHub issue and adding it to the GitHub project              |
 | `committing`             | Commit approval gate for every added, deleted, or significantly changed file          |
 | `clean-code`             | Uncle Bob clean code and SOLID practices for Python code and documentation            |
