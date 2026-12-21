@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class NewsItem(BaseModel):
-    """One headline. Points are only known for Hacker News stories."""
+    """One headline from a news feed."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -12,4 +12,3 @@ class NewsItem(BaseModel):
     source: str
     link: str
     published: datetime
-    points: int | None = None

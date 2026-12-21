@@ -128,13 +128,12 @@ def make_calendars(school=None, extra=None, private=None, failing=()) -> list[Fa
     ]
 
 
-def make_news(title: str, hours_ago: float, points: int | None = None) -> NewsItem:
+def make_news(title: str, hours_ago: float) -> NewsItem:
     return NewsItem(
         title=title,
         source="HLN",
         link="https://news.example",
         published=NOW - timedelta(hours=hours_ago),
-        points=points,
     )
 
 
