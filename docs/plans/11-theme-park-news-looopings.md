@@ -21,7 +21,7 @@ Issue: [#11](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/11)
 4. [x] **Builder** — add `theme_park_news: list[NewsItem] | None` to `DailyBriefing` (and the formatter test helper) and `theme_park_news: HeadlineSource` to `BriefingSources`; fill `theme_park_news` in `BriefingBuilder.build`, returning `None` and logging on `BriefingError`. Tests: article selected, failing feed only removes its own block.
 5. [x] **Template** — add a "🎢 Theme parks" block to the news loop in `daily_briefing.html.j2` (title, link, source), and add Looopings to the footer's data list. Formatter tests for shown, unavailable and empty.
 6. [x] **Preview wiring** — pass `LooopingsClient` in `src/preview_briefing.py`. (Done with step 4, since the new required source would otherwise break the preview.)
-7. [ ] **Docs** — name the Looopings source in `AGENTS.md` and `README.md`.
+7. [x] **Docs** — name the Looopings source in `AGENTS.md` and `README.md`.
 8. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`, and check the article in `output/`.
 
 ## Definition of done

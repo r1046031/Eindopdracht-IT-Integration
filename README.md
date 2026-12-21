@@ -29,6 +29,7 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Commute (only on school days) | [iRail NMBS API](https://docs.irail.be/) connections and disturbances on the Brugge–Kortrijk line |
 | Belgian news | Google News RSS, Belgium front page in Dutch |
 | Tech news | [Tweakers](https://tweakers.net/) news RSS feed (free, no key) |
+| Theme park news (one article, editors' pick first) | [Looopings](https://www.looopings.nl/) RSS feed (free, no key) |
 | New Pokémon sets | [TCGdex](https://tcgdex.dev/) GraphQL set list |
 | Card alert (Lotad, WCD05 DX 63) | Cardmarket public price guide |
 | Cat of the day | [TheCatAPI](https://thecatapi.com/) random image |
