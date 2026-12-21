@@ -1,7 +1,8 @@
-"""iRail adapter: returns NMBS train connections between two stations."""
+"""iRail adapter: returns NMBS train connections between two stations and network disturbances."""
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal
 
 import httpx
 from pydantic import BaseModel, ValidationError
@@ -9,13 +10,22 @@ from pydantic import BaseModel, ValidationError
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.errors import PayloadValidationError
 from src.shared.http_retry import RetryPolicy, send_with_retry
-from src.shared.models.commute import TrainConnection, TrainStop
+from src.shared.models.commute import (
+    DisturbanceKind,
+    TrainConnection,
+    TrainDisturbance,
+    TrainStop,
+)
 
 IRAIL_BASE_URL = "https://api.irail.be"
 IRAIL_DATE_FORMAT = "%d%m%y"
 IRAIL_TIME_FORMAT = "%H%M"
 CONNECTION_RESULT_COUNT = 6
 CANCELED_FLAG = 1
+IRAIL_DISTURBANCE_KINDS = {
+    "disturbance": DisturbanceKind.DISTURBANCE,
+    "planned": DisturbanceKind.PLANNED_WORK,
+}
 
 
 @dataclass(frozen=True)
@@ -57,6 +67,22 @@ class NmbsClient:
             raise PayloadValidationError(operation, str(error)) from error
         return [_to_connection(connection) for connection in payload.connection]
 
+    def fetch_disturbances(self) -> list[TrainDisturbance]:
+        operation = "iRail disturbances"
+        response = send_with_retry(
+            lambda: self._http_client.get(
+                f"{self._settings.base_url}/disturbances/",
+                params={"format": "json", "lang": "en"},
+            ),
+            operation,
+            self._settings.retry_policy,
+        )
+        try:
+            payload = _DisturbancesResponse.model_validate_json(response.content)
+        except ValidationError as error:
+            raise PayloadValidationError(operation, str(error)) from error
+        return [_to_disturbance(disturbance) for disturbance in payload.disturbance]
+
 
 class _VehicleInfo(BaseModel):
     shortname: str
@@ -88,6 +114,18 @@ class _ConnectionsResponse(BaseModel):
     connection: list[_Connection] = []
 
 
+class _Disturbance(BaseModel):
+    title: str
+    description: str = ""
+    type: Literal["disturbance", "planned"]
+    timestamp: int
+    link: str = ""
+
+
+class _DisturbancesResponse(BaseModel):
+    disturbance: list[_Disturbance] = []
+
+
 def _to_connection(connection: _Connection) -> TrainConnection:
     return TrainConnection(
         departure=_to_train_stop(connection.departure),
@@ -104,4 +142,14 @@ def _to_train_stop(stop: _Stop) -> TrainStop:
         delay=timedelta(seconds=stop.delay),
         platform=stop.platform,
         is_canceled=stop.canceled == CANCELED_FLAG,
+    )
+
+
+def _to_disturbance(disturbance: _Disturbance) -> TrainDisturbance:
+    return TrainDisturbance(
+        title=disturbance.title,
+        description=disturbance.description,
+        kind=IRAIL_DISTURBANCE_KINDS[disturbance.type],
+        published_at=datetime.fromtimestamp(disturbance.timestamp, LOCAL_TIMEZONE),
+        link=disturbance.link,
     )

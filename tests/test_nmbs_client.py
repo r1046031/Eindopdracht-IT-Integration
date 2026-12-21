@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
+from src.shared.models.commute import DisturbanceKind
 from src.shared.errors import ExternalServiceError, PayloadValidationError
 from tests.conftest import create_http_client, local_time, read_fixture
 
@@ -75,3 +76,54 @@ def test_fetch_connections_gives_up_after_repeated_bad_gateway(no_wait_retry_pol
             "Brugge", "Kortrijk", local_time(8, 15)
         )
     assert len(calls) == 3
+
+
+def test_fetch_disturbances_sends_feed_query_and_maps_entries(no_wait_retry_policy):
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, content=read_fixture("irail_disturbances.json"))
+
+    disturbances = create_nmbs_client(handler, no_wait_retry_policy).fetch_disturbances()
+
+    assert requests[0].url.path == "/disturbances/"
+    assert (requests[0].url.params["format"], requests[0].url.params["lang"]) == ("json", "en")
+    assert [disturbance.title for disturbance in disturbances] == [
+        "Brugge - Kortrijk: signal failure",
+        "Brux./Brus.-Luxemb. - Ottignies",
+    ]
+    assert disturbances[0].kind == DisturbanceKind.DISTURBANCE
+    assert disturbances[0].published_at == local_time(7, 0)
+    assert disturbances[0].link == "https://www.belgiantrain.be/en/travel-info/current-traffic"
+    assert disturbances[1].kind == DisturbanceKind.PLANNED_WORK
+
+
+def test_fetch_disturbances_returns_empty_list_when_network_is_quiet(no_wait_retry_policy):
+    disturbances = create_nmbs_client(
+        lambda _request: httpx.Response(200, json={"disturbance": []}), no_wait_retry_policy
+    ).fetch_disturbances()
+
+    assert disturbances == []
+
+
+def test_fetch_disturbances_rejects_unexpected_payload(no_wait_retry_policy):
+    client = create_nmbs_client(
+        lambda _request: httpx.Response(200, json={"disturbance": [{"title": "No type"}]}),
+        no_wait_retry_policy,
+    )
+
+    with pytest.raises(PayloadValidationError):
+        client.fetch_disturbances()
+
+
+def test_fetch_disturbances_retries_after_server_error(no_wait_retry_policy):
+    responses = iter(
+        [httpx.Response(503), httpx.Response(200, content=read_fixture("irail_disturbances.json"))]
+    )
+
+    disturbances = create_nmbs_client(
+        lambda _request: next(responses), no_wait_retry_policy
+    ).fetch_disturbances()
+
+    assert len(disturbances) == 2
