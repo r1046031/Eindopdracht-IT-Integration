@@ -200,7 +200,7 @@
 <div class="news-card">
   {{ kicker(section, "News") }}
   <h2 class="headline">What's happening</h2>
-  {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news)] %}
+  {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news), ("🎢 Theme parks", briefing.theme_park_news)] %}
   <p class="subheading">{{ heading }}</p>
   {% if items is none %}
   <p class="small error">Unavailable</p>
@@ -253,7 +253,7 @@
 
 <footer class="footer">
   <p class="footer-text">
-    Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, TCGdex, Cardmarket, TheCatAPI.
+    Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, Looopings, TCGdex, Cardmarket, TheCatAPI.
     {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
   </p>
 </footer>

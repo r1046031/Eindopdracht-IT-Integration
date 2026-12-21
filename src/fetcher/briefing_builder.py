@@ -14,7 +14,7 @@ from src.shared.advice.daylight_calculator import calculate_daylight
 from src.shared.advice.disturbance_filter import select_commute_disturbances
 from src.shared.advice.hourly_strip import build_hourly_strip
 from src.shared.advice.location_comparison import compare_with_home
-from src.shared.advice.news_selector import select_top_news
+from src.shared.advice.news_selector import select_theme_park_article, select_top_news
 from src.shared.advice.rain_advisor import find_rain_periods
 from src.shared.advice.set_release_tracker import collect_set_ids, find_set_notices
 from src.shared.advice.weather_alerts import describe_alerts
@@ -76,6 +76,7 @@ class BriefingSources:
     trains: TrainSource
     belgian_news: HeadlineSource
     tech_news: HeadlineSource
+    theme_park_news: HeadlineSource
     tcg_sets: TcgSetSource
     set_snapshots: SetSnapshotStore
     price_guide: PriceGuideSource
@@ -119,6 +120,7 @@ class BriefingBuilder:
             commute=self._plan_commute(commute_event, warnings) if commute_event else None,
             belgian_news=self._fetch_news(self._sources.belgian_news, "Belgian news", now),
             tech_news=self._fetch_news(self._sources.tech_news, "Tech news", now),
+            theme_park_news=self._fetch_theme_park_news(now),
             set_notices=self._find_set_notices(day),
             card_availability=self._check_card_availability(),
             cat_of_the_day=self._fetch_cat_of_the_day(),
@@ -184,6 +186,13 @@ class BriefingBuilder:
             return select_top_news(source.fetch_headlines(), now)
         except BriefingError as error:
             _log_failure(section_name, error)
+            return None
+
+    def _fetch_theme_park_news(self, now: datetime) -> list[NewsItem] | None:
+        try:
+            return select_theme_park_article(self._sources.theme_park_news.fetch_headlines(), now)
+        except BriefingError as error:
+            _log_failure("Theme park news", error)
             return None
 
     def _find_set_notices(self, day: date) -> list[SetReleaseNotice] | None:

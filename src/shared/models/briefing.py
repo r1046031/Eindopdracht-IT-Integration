@@ -34,6 +34,7 @@ class DailyBriefing(BaseModel):
     commute: CommutePlan | None
     belgian_news: list[NewsItem] | None
     tech_news: list[NewsItem] | None
+    theme_park_news: list[NewsItem] | None
     set_notices: list[SetReleaseNotice] | None
     card_availability: CardAvailability | None
     cat_of_the_day: CatPicture | None

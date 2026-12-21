@@ -12,3 +12,4 @@ class NewsItem(BaseModel):
     source: str
     link: str
     published: datetime
+    is_editorial_tip: bool = False

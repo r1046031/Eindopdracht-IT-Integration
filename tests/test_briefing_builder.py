@@ -172,6 +172,7 @@ def build(**overrides):
         "trains": FakeTrains(),
         "belgian_news": FakeHeadlines(),
         "tech_news": FakeHeadlines(),
+        "theme_park_news": FakeHeadlines(),
         "tcg_sets": FakeTcgSets(),
         "set_snapshots": FakeSnapshots(),
         "price_guide": FakePriceGuide(),
@@ -357,6 +358,25 @@ def test_failing_tech_news_only_removes_its_list():
 
     assert briefing.tech_news is None
     assert len(briefing.belgian_news) == 1
+
+
+def test_theme_park_news_shows_one_recent_editorial_tip():
+    tip = make_news("tip", 5).model_copy(update={"is_editorial_tip": True})
+    theme_park_headlines = FakeHeadlines(items=[make_news("newest", 1), tip])
+
+    briefing = build(theme_park_news=theme_park_headlines)
+
+    assert [item.title for item in briefing.theme_park_news] == ["tip"]
+
+
+def test_failing_theme_park_news_only_removes_its_block():
+    briefing = build(
+        tech_news=FakeHeadlines(items=[make_news("tech", 1)]),
+        theme_park_news=FakeHeadlines(is_failing=True),
+    )
+
+    assert briefing.theme_park_news is None
+    assert len(briefing.tech_news) == 1
 
 
 def test_set_notices_use_snapshot_and_save_new_one():
