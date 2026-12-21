@@ -86,6 +86,15 @@ def make_briefing(**overrides) -> DailyBriefing:
                 published=PUBLISHED,
             )
         ],
+        "theme_park_news": [
+            NewsItem(
+                title="Plopsaland laat bezoekers zelf taal van pretparkshow kiezen",
+                source="Looopings",
+                link="https://www.looopings.nl/weblog/35314/Plopsaland.html",
+                published=PUBLISHED,
+                is_editorial_tip=True,
+            )
+        ],
         "set_notices": [],
         "card_availability": make_card(is_in_stock=False),
         "cat_of_the_day": None,
