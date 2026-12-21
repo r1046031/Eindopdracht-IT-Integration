@@ -22,7 +22,7 @@ Issue: none
 ## Implementation plan
 
 1. [x] **Read the GitHub project** — after the scope refresh, list the project and its fields and options with `gh project list` and `gh project field-list`. Read-only.
-2. [ ] **Issue skill** — add `.agents/skills/issue-making/SKILL.md`: questions asked with the button prompt (type, priority and the other project fields found in step 1), the two-part description template, one approval gate, create the issue, add it to the project and set its fields with `gh project item-add` / `gh project item-edit`, then verify and report.
+2. [x] **Issue skill** — add `.agents/skills/issue-making/SKILL.md`: questions asked with the button prompt (type, priority and the other project fields found in step 1), the two-part description template, one approval gate, create the issue, add it to the project and set its fields with `gh project item-add` / `gh project item-edit`, then verify and report.
 3. [x] **Planning skill** — update `.agents/skills/plan-making/SKILL.md` with the Biezoender issue-first workflow, validation items and pitfalls.
 4. [x] **Start command** — add `.agents/commands/start.md`: read `AGENTS.md`, make a plan for the branch's issue with the planning skill, ask for approval.
 5. [x] **End command** — add `.agents/commands/end.md`: push the current issue branch and open one pull request into `main` (`Closes #<n>`), never merge, never push `main`, no AI attribution.
