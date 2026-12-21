@@ -9,6 +9,7 @@ Project: IT Integration Eindopdracht
 ## Hard rules
 
 - Never read, search, print, or otherwise access the contents of `.env` files or `local.settings.json`. Never create or modify them. `.env.example` is the safe placeholder file.
+- Never hardcode credentials, connection strings, or API tokens. Load all secrets from environment variables, Azure Key Vault, or App Configuration.
 - Always use the `grilling` skill for questions about the existing codebase or architecture; use `grill-me` for requirement discovery before the design is settled.
 - Before starting a task, check the Skills section and use the applicable skill before consulting an MCP server. Use an MCP server only when it is relevant and needed for the task.
 - Follow the [clean-code skill](.agents/skills/clean-code/SKILL.md) (Uncle Bob clean code) for clean code best practices whenever you create, modify, or review code or documentation.
@@ -17,12 +18,7 @@ Project: IT Integration Eindopdracht
 - Follow the [committing skill](.agents/skills/committing/SKILL.md) for every added file, deleted file, or significant change to an existing file. Handle each one separately: briefly tell the user what changed and why, draft a short imperative commit message, and ask for an explicit yes/no commit approval using the available button prompt. Wait for the answer before proceeding. A yes authorizes only that change's commit; stage only that change. A no means do not commit and continue only if the user otherwise wants the task to continue. Ask for explicit permission before making any change to GitHub Actions files.
 - Read-only Git commands (`git status`, `git diff`, `git log`, `git show`, `git branch --list`, ...) are allowed without asking.
 - Ask permission before any other Git command or Git-related action, including staging outside an approved commit, branching, pushing, or interacting with GitHub. Permission covers only the action that was asked about.
-- Never commit before showing the exact proposed commit message to the user and receiving explicit approval.
-- The user is the sole author of every commit. Never add `Co-Authored-By` trailers or any other agent attribution to commit messages; commit exactly the approved message.
-- Stay within the scope defined in the Scope section: write only Python code for the fetcher, sender, and shared components. Never deploy, publish, or provision anything. Never create or modify Azure resource, infrastructure-as-code, or hosting files, including `*.bicep`, Terraform (`*.tf`), ARM templates, `host.json`, `local.settings.json`, CI/CD pipelines, or deployment scripts.
-- Never hardcode credentials, connection strings, or API tokens. Load all secrets from environment variables, Azure Key Vault, or App Configuration.
-- Commits are in the name of r1046031, not in the name of the agent.
-- Never write to GitHub (create, update, comment on, close, or delete issues, project items, pull requests, branches, or any other data) without the user's explicit permission. Reading is allowed. Never edit existing issues unless the user asks for that specific edit.
+- The user is the sole author of every commit. Never add `Co-Authored-By` trailers or any other agent attribution to commit messages; commit exactly the approved message. Commits are in the name of r1046031, not in the name of the agent.
 
 ## Current status
 
