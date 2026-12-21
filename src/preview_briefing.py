@@ -20,9 +20,9 @@ from src.fetcher.clients.cardmarket_client import (
 )
 from src.fetcher.clients.cat_client import CatClient, CatClientSettings
 from src.fetcher.clients.google_news_client import GoogleNewsClient, GoogleNewsClientSettings
-from src.fetcher.clients.hacker_news_client import HackerNewsClient, HackerNewsClientSettings
 from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
 from src.fetcher.clients.tcgdex_client import TcgdexClient, TcgdexClientSettings
+from src.fetcher.clients.tweakers_client import TweakersClient, TweakersClientSettings
 from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.constants.timezone import LOCAL_TIMEZONE
@@ -71,7 +71,7 @@ def _create_sources(http_client: httpx.Client, settings: Settings) -> BriefingSo
         calendars=_create_calendar_clients(http_client, settings),
         trains=NmbsClient(http_client, NmbsClientSettings()),
         belgian_news=GoogleNewsClient(http_client, GoogleNewsClientSettings()),
-        tech_news=HackerNewsClient(http_client, HackerNewsClientSettings()),
+        tech_news=TweakersClient(http_client, TweakersClientSettings()),
         tcg_sets=TcgdexClient(http_client, TcgdexClientSettings()),
         set_snapshots=JsonFileSetSnapshotStore(SET_SNAPSHOT_PATH),
         price_guide=CardmarketClient(http_client, CardmarketClientSettings()),

@@ -63,7 +63,7 @@ Integrated sources:
 - Weather: [WeatherAPI](https://www.weatherapi.com/) forecast (`WEATHERAPI_KEY`) for home, Brugge (rain, alerts, hourly strip, clothing advice, and sunrise/sunset for the daylight block). School, Kortrijk, is fetched only to add a notice when its temperature or rain/snow chance differs noticeably from home.
 - Commute: [iRail NMBS API](https://docs.irail.be/) connections.
 - Belgian news: Google News RSS, Belgium front page in Dutch.
-- Tech news: Hacker News through the Algolia search API.
+- Tech news: [Tweakers](https://tweakers.net/) news RSS feed (`https://tweakers.net/feeds/nieuws.xml`, free, no key); only `tweakers.net` article links are kept.
 - Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
 - Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.

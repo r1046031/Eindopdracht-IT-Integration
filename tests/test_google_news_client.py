@@ -58,7 +58,6 @@ def test_fetch_headlines_maps_items_in_feed_order(no_wait_retry_policy):
     assert headlines[0].title == "Nieuwe tramlijn in Gent opent - VRT NWS"
     assert headlines[0].link == "https://news.google.com/rss/articles/abc"
     assert headlines[0].published == datetime(2026, 11, 30, 5, 30, tzinfo=timezone.utc)
-    assert headlines[0].points is None
 
 
 def test_fetch_headlines_skips_items_without_date(no_wait_retry_policy):

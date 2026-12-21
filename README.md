@@ -28,7 +28,7 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Calendar | Three ICS feeds: school timetable, extra school events, private events |
 | Commute (only on school days) | [iRail NMBS API](https://docs.irail.be/) connections |
 | Belgian news | Google News RSS, Belgium front page in Dutch |
-| Tech news | Hacker News through the Algolia search API |
+| Tech news | [Tweakers](https://tweakers.net/) news RSS feed (free, no key) |
 | New Pokémon sets | [TCGdex](https://tcgdex.dev/) GraphQL set list |
 | Card alert (Lotad, WCD05 DX 63) | Cardmarket public price guide |
 | Cat of the day | [TheCatAPI](https://thecatapi.com/) random image |

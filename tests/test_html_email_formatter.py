@@ -79,11 +79,10 @@ def make_briefing(**overrides) -> DailyBriefing:
         ],
         "tech_news": [
             NewsItem(
-                title="A new Python release",
-                source="Hacker News",
-                link="https://python.example",
+                title="Nieuwe Python-versie uitgebracht",
+                source="Tweakers",
+                link="https://tweakers.net/nieuws/1/python.html",
                 published=PUBLISHED,
-                points=412,
             )
         ],
         "set_notices": [],
@@ -251,15 +250,15 @@ def test_no_train_in_time_shows_hint():
     assert "No train arrives in time" in html
 
 
-def test_news_lists_show_source_and_points():
+def test_news_lists_show_title_source_and_link():
     html = render()
 
     assert "🇧🇪 Belgium" in html
     assert "Staking bij De Lijn" in html
     assert "· HLN<" in html
     assert "💻 Tech" in html
-    assert "412 points" in html
-    assert 'href="https://python.example"' in html
+    assert "· Tweakers<" in html
+    assert 'href="https://tweakers.net/nieuws/1/python.html"' in html
 
 
 def test_every_news_item_gets_the_same_list_style():
@@ -277,7 +276,7 @@ def test_failed_news_source_only_marks_its_list_unavailable():
     html = render(belgian_news=None)
 
     assert '<p class="small error">Unavailable</p>' in html
-    assert "A new Python release" in html
+    assert "Nieuwe Python-versie uitgebracht" in html
 
 
 def test_set_section_is_left_out_when_empty():
