@@ -1,55 +1,105 @@
 # IT Integration Final Project
 
-Repository for the IT Integration final assignment.
+Repository for the IT Integration final assignment: an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing to a specific e-mail address each morning at 07:00.
 
-> **Current status:** no application code exists yet. The repository contains project guidance, pinned agent skills, and this README.
+## Current status
 
-## Goal
+| Part | Status |
+|---|---|
+| Fetching every source | Done, runs locally |
+| Aggregating into one `DailyBriefing` | Done; a failing source only removes or marks its own section |
+| Advice logic (clothing, rain, commute, daylight, news, sets, card) | Done |
+| HTML e-mail formatting | Done (Jinja2 template, light and dark mode) |
+| Local preview | Done: `python -m src.preview_briefing` |
+| Azure timer and Service Bus triggers | Not yet |
+| Raw payload storage in Blob Storage | Not yet (the set snapshot is a local JSON file for now) |
+| Publishing to and receiving from Service Bus | Not yet |
+| Sending the e-mail and/or Teams message | Not yet |
 
-Build an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing to a specific e-mail address each morning at 07:00.
+## What the briefing contains
 
-## Intended data flow
+| Section | Source |
+|---|---|
+| Weather, hourly strip, rain periods, alerts, clothing advice | [WeatherAPI](https://www.weatherapi.com/) forecast |
+| Daylight (sunrise and sunset) | WeatherAPI astronomy data |
+| Calendar | Three ICS feeds: school timetable, extra school events, private events |
+| Commute (only on school days) | [iRail NMBS API](https://docs.irail.be/) connections |
+| Belgian news | Google News RSS, Belgium front page in Dutch |
+| Tech news | Hacker News through the Algolia search API |
+| New Pokémon sets | [TCGdex](https://tcgdex.dev/) GraphQL set list |
+| Card alert (Lotad, WCD05 DX 63) | Cardmarket public price guide |
+| Cat of the day | [TheCatAPI](https://thecatapi.com/) random image |
+
+## Target data flow
 
 1. The fetcher's timer trigger fires each morning.
 2. The fetcher queries the source APIs and aggregates the results.
 3. The fetcher saves the aggregated payload to Azure Blob Storage under a timestamped key.
 4. The fetcher publishes an event message to Azure Service Bus.
-5. The sender's Service Bus trigger receives the message, formats the briefing, and dispatches it to Teams and/or e-mail.
+5. The sender's Service Bus trigger receives the message, formats the briefing, and dispatches it to e-mail and/or Teams.
 
-## Candidate systems
+Steps 2 and the formatting part of step 5 exist today; the rest is still to be built.
 
-None of these integrations exist yet.
+## Getting started
 
-| Role | Candidates |
-|---|---|
-| Weather | [WeatherAPI](https://www.weatherapi.com/) — current weather, rain forecast, alerts |
-| Schedule | KU Leuven timetable API, Nylas, or another calendar API |
-| Commute | Belgian Mobility / [iRail NMBS API](https://data.belgianmobility.io/en/index.html) |
-| Destination | Microsoft Teams Adaptive Card webhook and/or e-mail (Microsoft Graph or SMTP) |
+Requires Python 3.11 or newer.
 
-## Scope
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
 
-This is a school assignment. Work in this repository is limited to Python code for the fetcher, sender, and shared components: fetching, aggregating, formatting, and delivering the briefing.
+Copy `.env.example` to `.env` and fill in the values (see [Configuration](#configuration)). Then build a preview:
 
-The project owner handles Azure resource setup, deployment, publishing, and cloud configuration. This repository does not contain infrastructure-as-code, hosting configuration, CI/CD pipelines, or deployment scripts.
+```powershell
+python -m src.preview_briefing                    # today
+python -m src.preview_briefing --date 2026-12-22  # a specific day
+```
 
-No credentials, connection strings, or API tokens are hardcoded. Secrets come from environment variables, Azure Key Vault, or App Configuration.
+The briefing is written to `output/briefing-<date>.html`. Run the tests with:
+
+```powershell
+pytest
+```
+
+The tests use fixtures and mocked HTTP responses; they need no network access or secrets.
 
 ## Configuration
 
-- Runtime: Python 3.11+
-- Platform: Microsoft Azure
-- `.env.example` is the safe placeholder file; it only contains a placeholder for `CONTEXT7_API_KEY`, used by documentation tooling.
-- Never commit `.env` or `local.settings.json`. If the code needs a new setting, name the expected environment variable instead of adding hosting configuration.
+Secrets are only read from environment variables (`src/shared/settings.py`); none are hardcoded. Non-secret constants live per topic in `src/shared/constants/` or at the top of their client module.
+
+| Variable | Purpose |
+|---|---|
+| `WEATHERAPI_KEY` | WeatherAPI key |
+| `SCHEDULE_ICS_URL` | School timetable ICS link; the only feed that sets the commute |
+| `APPLE_SCHOOL_EXTRA_CALENDAR` | Extra school events ICS link |
+| `APPLE_CALENDAR_PRIVATE` | Private events ICS link |
+| `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
+
+The calendar links are secret capability URLs and are never logged. Never commit `.env` or `local.settings.json`.
 
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
-| `AGENTS.md` | Hard rules, scope, and naming conventions |
-| `.agents/skills/` | Repository skills; versions are pinned in `.agents/skills-lock.json` |
-| `.agents/plugins/project-mcp/` | MCP server configuration |
+| `src/fetcher/clients/` | One client per source, all using the shared retry helper (`src/shared/http_retry.py`) |
+| `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
+| `src/shared/advice/` | Pure domain logic: clothing, rain, commute, calendar merge, daylight, news selection, set releases, card availability |
+| `src/shared/models/` | Pydantic payload models |
+| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`) |
+| `src/shared/settings.py` | Loads secrets from environment variables |
+| `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs |
+| `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML |
+| `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
+| `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
+| `tests/` | Pytest suite with JSON and ICS fixtures |
 | `docs/plans/` | Implementation plans |
-| `src/fetcher/`, `src/sender/`, `src/shared/`, `tests/` | Planned application code; not created yet |
+| `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
+| `.agents/` | Agent skills, commands, and MCP server configuration |
 
-See `AGENTS.md` for the full rules and conventions.
+## Scope
+
+This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, deployment, publishing, and cloud configuration, so the repository contains no infrastructure-as-code, hosting configuration, CI/CD pipelines, or deployment scripts.
+
+Work is tracked with [GitHub issues](https://github.com/r1046031/Eindopdracht-IT-Integration/issues). See `AGENTS.md` for the full rules and workflow.
