@@ -13,22 +13,24 @@ Issue: none
   - Issue description format: first a detailed description of the problem or the feature, then a `## Definition of done` checklist. Nothing else.
   - The issue skill sets no time estimate or duration.
   - Existing issues in this repository are not edited, and nothing in the Biezoender repository changes.
-  - The planning skill keeps its name `project-planning` (renaming to `plan-making` would only add churn). It gets the Biezoender updates: read the issue from the branch number, resolve "this bug/issue/task" to the branch issue, and build the definition of done from the issue's own definition of done.
+  - The planning skill keeps its name `plan-making` (renaming to `plan-making` would only add churn). It gets the Biezoender updates: read the issue from the branch number, resolve "this bug/issue/task" to the branch issue, and build the definition of done from the issue's own definition of done.
   - The committing skill gets no change: the Biezoender version has nothing this one lacks.
   - Branches for an issue are named `<issue number>-<short-slug>`. Creating or switching a branch still needs explicit permission.
-- Needs from the owner: `gh` must have the `project` scope to read and set the GitHub project fields (`! gh auth refresh -s project`). The project's fields (for example Status, Priority, Size) are read in step 1 and written into the issue skill.
+- GitHub project: "IT Integration Eindproject" (user project 1, id `PVT_kwHOCu_wks4BwqED`). Fields the issue skill sets: Status (`Open`), Priority (`P0`, `P1`, `P2`), Size (`XS`–`XL`). Estimate, Start date and Target date are left empty.
+- Needs from the owner (done): `gh` must have the `project` scope to read and set the GitHub project fields (`! gh auth refresh -s project`). The project's fields (for example Status, Priority, Size) are read in step 1 and written into the issue skill.
 
 ## Implementation plan
 
-1. [ ] **Read the GitHub project** — after the scope refresh, list the project and its fields and options with `gh project list` and `gh project field-list`. Read-only.
+1. [x] **Read the GitHub project** — after the scope refresh, list the project and its fields and options with `gh project list` and `gh project field-list`. Read-only.
 2. [ ] **Issue skill** — add `.agents/skills/issue-making/SKILL.md`: questions asked with the button prompt (type, priority and the other project fields found in step 1), the two-part description template, one approval gate, create the issue, add it to the project and set its fields with `gh project item-add` / `gh project item-edit`, then verify and report.
-3. [x] **Planning skill** — update `.agents/skills/project-planning/SKILL.md` with the Biezoender issue-first workflow, validation items and pitfalls.
+3. [x] **Planning skill** — update `.agents/skills/plan-making/SKILL.md` with the Biezoender issue-first workflow, validation items and pitfalls.
 4. [x] **Start command** — add `.agents/commands/start.md`: read `AGENTS.md`, make a plan for the branch's issue with the planning skill, ask for approval.
 5. [x] **End command** — add `.agents/commands/end.md`: push the current issue branch and open one pull request into `main` (`Closes #<n>`), never merge, never push `main`, no AI attribution.
 6. [x] **Claude pointers** — add `.claude/commands/start.md`, `.claude/commands/end.md` and `.claude/skills/project-skills/SKILL.md`, each pointing to `.agents/`.
 7. [ ] **Skills lock** — add the `issue-making` entry to `.agents/skills-lock.json`.
 8. [x] **AGENTS.md** — add `issue-making` to the skills table, and a "Workflow" section: GitHub issues and project, branch naming, `/start`, `/end`; state that writes to GitHub (issues, project items, PRs) need explicit permission, and that `/end` is that permission for one push and one PR.
-9. [ ] **Verify** — read every new file once, check the links between them resolve, and check `/start` and `/end` show up as commands.
+9. [x] **Rename the planning skill** — rename `project-planning` to `plan-making` (folder, title, lock entry and every reference), as one change.
+10. [ ] **Verify** — read every new file once, check the links between them resolve, and check `/start` and `/end` show up as commands.
 
 ## Definition of done
 

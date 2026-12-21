@@ -27,7 +27,7 @@ Conduct an interactive, structured interview to probe assumptions, uncover edge 
    - Clarify non-functional requirements (e.g., delivery timing, idempotency, retry thresholds).
    - Propose clear options with a recommended default.
 3. **Challenge unverified assumptions.** Identify implicit dependencies or potential points of failure (e.g., Service Bus message size limits, API quotas, authentication rotation).
-4. **Iterate and synthesize.** Acknowledge answers, refine the architectural direction, and conclude with a concise summary of agreed decisions before transitioning to `project-planning`.
+4. **Iterate and synthesize.** Acknowledge answers, refine the architectural direction, and conclude with a concise summary of agreed decisions before transitioning to `plan-making`.
 
 ## Interview Questions Guide
 

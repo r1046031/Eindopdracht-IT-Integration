@@ -18,7 +18,7 @@ Perform systematic inspection and interrogation of the codebase to answer techni
 ## When Not to Use
 
 - High-level project discovery and requirement elicitation before architecture is decided (use `grill-me`).
-- Making code edits directly without following `project-planning` and `committing`.
+- Making code edits directly without following `plan-making` and `committing`.
 
 ## Workflow
 

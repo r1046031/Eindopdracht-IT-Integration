@@ -1,10 +1,10 @@
 ---
-name: project-planning
+name: plan-making
 description: >-
   Create concise, actionable implementation plans for this repository and guide approval-gated work. USE FOR: when asked to make a plan, or before implementing a requested change under AGENTS.md. DO NOT USE FOR: requirement discovery before the design is settled (use grill-me), or questions about the existing codebase (use grilling).
 ---
 
-# Project Planning
+# Plan Making
 
 Create a short, repository-aware plan that makes the intended work, constraints, approval gate, and verification clear. Use this skill for explicit planning requests and for the plan required before implementing a change in this repository.
 

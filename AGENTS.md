@@ -13,7 +13,7 @@ Project: IT Integration Eindopdracht
 - Always use the `grilling` skill for questions about the existing codebase or architecture; use `grill-me` for requirement discovery before the design is settled.
 - Before starting a task, check the Skills section and use the applicable skill before consulting an MCP server. Use an MCP server only when it is relevant and needed for the task.
 - Follow the [clean-code skill](.agents/skills/clean-code/SKILL.md) (Uncle Bob clean code) for clean code best practices whenever you create, modify, or review code or documentation.
-- Unless the user explicitly says not to, use the [project-planning skill](.agents/skills/project-planning/SKILL.md) to make a concise implementation plan and get the user's approval before making changes. Save implementation plans under `docs/plans/` and remove the task's plan after the work is complete, unless the user asks to keep it. Keep a plan-only request's plan as its requested deliverable.
+- Unless the user explicitly says not to, use the [plan-making skill](.agents/skills/plan-making/SKILL.md) to make a concise implementation plan and get the user's approval before making changes. Save implementation plans under `docs/plans/` and remove the task's plan after the work is complete, unless the user asks to keep it. Keep a plan-only request's plan as its requested deliverable.
 - When implementing a plan, tick off each step in the plan file (change `- [ ]` to `- [x]`) right after you finish that step, before you start the next one.
 - Follow the [committing skill](.agents/skills/committing/SKILL.md) for every added file, deleted file, or significant change to an existing file. Handle each one separately: briefly tell the user what changed and why, draft a short imperative commit message, and ask for an explicit yes/no commit approval using the available button prompt. Wait for the answer before proceeding. A yes authorizes only that change's commit; stage only that change. A no means do not commit and continue only if the user otherwise wants the task to continue. Ask for explicit permission before making any change to GitHub Actions files.
 - Read-only Git commands (`git status`, `git diff`, `git log`, `git show`, `git branch --list`, ...) are allowed without asking.
@@ -74,7 +74,7 @@ Work is tracked with GitHub issues only, in [r1046031/Eindopdracht-IT-Integratio
 
 1. **Issue.** When asked to make an issue, follow the [issue-making skill](.agents/skills/issue-making/SKILL.md).
 2. **Branch.** Work for an issue happens on a branch named `<issue number>-<short-slug>`, for example `12-teams-channel`. Creating or switching a branch needs explicit permission.
-3. **`/start`.** Reads this file and plans the branch's issue with the project-planning skill ([.agents/commands/start.md](.agents/commands/start.md)).
+3. **`/start`.** Reads this file and plans the branch's issue with the plan-making skill ([.agents/commands/start.md](.agents/commands/start.md)).
 4. **Implement.** Follow the approved plan; every change goes through the committing skill.
 5. **`/end`.** Pushes the issue branch and opens one pull request into `main` that closes the issue ([.agents/commands/end.md](.agents/commands/end.md)). Typing `/end` is permission for exactly that push and that pull request. The user merges it.
 
@@ -100,7 +100,7 @@ Agent skills live in `.agents/skills` and are pinned by `.agents/skills-lock.jso
 | ------------------------ | ------------------------------------------------------------------------------------- |
 | `grilling`               | Inspecting the codebase, tracing data flow, auditing architecture and secret handling |
 | `grill-me`               | Requirement discovery and design decisions before implementation                      |
-| `project-planning`       | Concise implementation plans and approval-gated work                                  |
+| `plan-making`       | Concise implementation plans and approval-gated work                                  |
 | `issue-making`           | Drafting and creating a GitHub issue and adding it to the GitHub project              |
 | `committing`             | Commit approval gate for every added, deleted, or significantly changed file          |
 | `clean-code`             | Uncle Bob clean code and SOLID practices for Python code and documentation            |

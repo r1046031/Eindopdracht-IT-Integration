@@ -1,5 +1,5 @@
 ---
-description: Read AGENTS.md and make a plan for the current issue with the project-planning skill.
+description: Read AGENTS.md and make a plan for the current issue with the plan-making skill.
 disable-model-invocation: true
 ---
 

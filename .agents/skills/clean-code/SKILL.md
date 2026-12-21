@@ -1,7 +1,7 @@
 ---
 name: clean-code
 description: >-
-  Apply Uncle Bob (Robert C. Martin) Clean Code, SOLID principles, and the Boy Scout Rule tailored for Python 3.11+ and Azure integrations. USE FOR: writing clean Python code, refactoring functions and classes, enforcing Single Responsibility, designing clean boundary adapters for external APIs, and eliminating code smells. DO NOT USE FOR: commit gating (use committing) or planning workflows (use project-planning).
+  Apply Uncle Bob (Robert C. Martin) Clean Code, SOLID principles, and the Boy Scout Rule tailored for Python 3.11+ and Azure integrations. USE FOR: writing clean Python code, refactoring functions and classes, enforcing Single Responsibility, designing clean boundary adapters for external APIs, and eliminating code smells. DO NOT USE FOR: commit gating (use committing) or planning workflows (use plan-making).
 ---
 
 # Clean Code (Uncle Bob Principles for Python)
@@ -17,7 +17,7 @@ Guidelines and rules based on Uncle Bob (Robert C. Martin) Clean Code and SOLID 
 
 ## When Not to Use
 
-- High-level project planning (use `project-planning`).
+- High-level project planning (use `plan-making`).
 - Git commit approvals and gating (use `committing`).
 
 ## Core Principles
