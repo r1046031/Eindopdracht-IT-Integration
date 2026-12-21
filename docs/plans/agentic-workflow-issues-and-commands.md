@@ -24,7 +24,7 @@ Issue: none
 2. [ ] **Issue skill** — add `.agents/skills/issue-making/SKILL.md`: questions asked with the button prompt (type, priority and the other project fields found in step 1), the two-part description template, one approval gate, create the issue, add it to the project and set its fields with `gh project item-add` / `gh project item-edit`, then verify and report.
 3. [x] **Planning skill** — update `.agents/skills/project-planning/SKILL.md` with the Biezoender issue-first workflow, validation items and pitfalls.
 4. [x] **Start command** — add `.agents/commands/start.md`: read `AGENTS.md`, make a plan for the branch's issue with the planning skill, ask for approval.
-5. [ ] **End command** — add `.agents/commands/end.md`: push the current issue branch and open one pull request into `main` (`Closes #<n>`), never merge, never push `main`, no AI attribution.
+5. [x] **End command** — add `.agents/commands/end.md`: push the current issue branch and open one pull request into `main` (`Closes #<n>`), never merge, never push `main`, no AI attribution.
 6. [ ] **Claude pointers** — add `.claude/commands/start.md`, `.claude/commands/end.md` and `.claude/skills/project-skills/SKILL.md`, each pointing to `.agents/`.
 7. [ ] **Skills lock** — add the `issue-making` entry to `.agents/skills-lock.json`.
 8. [ ] **AGENTS.md** — add `issue-making` to the skills table, and a "Workflow" section: GitHub issues and project, branch naming, `/start`, `/end`; state that writes to GitHub (issues, project items, PRs) need explicit permission, and that `/end` is that permission for one push and one PR.
