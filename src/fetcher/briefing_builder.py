@@ -13,7 +13,7 @@ from src.shared.advice.commute_planner import calculate_target_arrival, plan_com
 from src.shared.advice.daylight_calculator import calculate_daylight
 from src.shared.advice.hourly_strip import build_hourly_strip
 from src.shared.advice.location_comparison import compare_with_home
-from src.shared.advice.news_selector import NEWS_WINDOW, select_top_news
+from src.shared.advice.news_selector import select_top_news
 from src.shared.advice.rain_advisor import find_rain_periods
 from src.shared.advice.set_release_tracker import collect_set_ids, find_set_notices
 from src.shared.advice.weather_alerts import describe_alerts
@@ -54,10 +54,6 @@ class HeadlineSource(Protocol):
     def fetch_headlines(self) -> list[NewsItem]: ...
 
 
-class StorySource(Protocol):
-    def fetch_stories_since(self, since: datetime) -> list[NewsItem]: ...
-
-
 class TcgSetSource(Protocol):
     def list_sets(self) -> list[TcgSet]: ...
 
@@ -76,7 +72,7 @@ class BriefingSources:
     calendars: list[CalendarSource]
     trains: TrainSource
     belgian_news: HeadlineSource
-    tech_news: StorySource
+    tech_news: HeadlineSource
     tcg_sets: TcgSetSource
     set_snapshots: SetSnapshotStore
     price_guide: PriceGuideSource
@@ -118,8 +114,8 @@ class BriefingBuilder:
             calendar=calendar_day,
             is_commute_needed=commute_event is not None,
             commute=self._plan_commute(commute_event, warnings) if commute_event else None,
-            belgian_news=self._fetch_belgian_news(now),
-            tech_news=self._fetch_tech_news(now),
+            belgian_news=self._fetch_news(self._sources.belgian_news, "Belgian news", now),
+            tech_news=self._fetch_news(self._sources.tech_news, "Tech news", now),
             set_notices=self._find_set_notices(day),
             card_availability=self._check_card_availability(),
             cat_of_the_day=self._fetch_cat_of_the_day(),
@@ -168,20 +164,14 @@ class BriefingBuilder:
             return None
         return plan_commute(first_lesson, connections)
 
-    def _fetch_belgian_news(self, now: datetime) -> list[NewsItem] | None:
+    def _fetch_news(
+        self, source: HeadlineSource, section_name: str, now: datetime
+    ) -> list[NewsItem] | None:
         try:
-            return select_top_news(self._sources.belgian_news.fetch_headlines(), now)
+            return select_top_news(source.fetch_headlines(), now)
         except BriefingError as error:
-            _log_failure("Belgian news", error)
+            _log_failure(section_name, error)
             return None
-
-    def _fetch_tech_news(self, now: datetime) -> list[NewsItem] | None:
-        try:
-            stories = self._sources.tech_news.fetch_stories_since(now - NEWS_WINDOW)
-        except BriefingError as error:
-            _log_failure("Tech news", error)
-            return None
-        return select_top_news(stories, now)
 
     def _find_set_notices(self, day: date) -> list[SetReleaseNotice] | None:
         """The snapshot is only replaced after a successful set list, so no set is missed."""

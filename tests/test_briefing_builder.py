@@ -73,16 +73,6 @@ class FakeHeadlines:
 
 
 @dataclass
-class FakeStories:
-    items: list[NewsItem] = field(default_factory=list)
-    requested_since: list[datetime] = field(default_factory=list)
-
-    def fetch_stories_since(self, since: datetime) -> list[NewsItem]:
-        self.requested_since.append(since)
-        return self.items
-
-
-@dataclass
 class FakeTcgSets:
     sets: list[TcgSet] = field(default_factory=list)
     is_failing: bool = False
@@ -165,7 +155,7 @@ def build(**overrides):
         "calendars": make_calendars(),
         "trains": FakeTrains(),
         "belgian_news": FakeHeadlines(),
-        "tech_news": FakeStories(),
+        "tech_news": FakeHeadlines(),
         "tcg_sets": FakeTcgSets(),
         "set_snapshots": FakeSnapshots(),
         "price_guide": FakePriceGuide(),
@@ -301,23 +291,32 @@ def test_home_alerts_are_described():
 
 def test_news_is_limited_to_last_24_hours_and_top_three():
     headlines = FakeHeadlines(items=[make_news(f"item {number}", number * 6) for number in range(6)])
-    stories = FakeStories(items=[make_news("hn", 1, points=10)])
+    tech_headlines = FakeHeadlines(items=[make_news("tech", 1), make_news("old tech", 30)])
 
-    briefing = build(belgian_news=headlines, tech_news=stories)
+    briefing = build(belgian_news=headlines, tech_news=tech_headlines)
 
     assert [item.title for item in briefing.belgian_news] == ["item 0", "item 1", "item 2"]
-    assert stories.requested_since == [NOW - timedelta(hours=24)]
-    assert [item.title for item in briefing.tech_news] == ["hn"]
+    assert [item.title for item in briefing.tech_news] == ["tech"]
 
 
-def test_failing_news_source_only_removes_its_list():
+def test_failing_belgian_news_only_removes_its_list():
     briefing = build(
         belgian_news=FakeHeadlines(is_failing=True),
-        tech_news=FakeStories(items=[make_news("hn", 1, points=10)]),
+        tech_news=FakeHeadlines(items=[make_news("tech", 1)]),
     )
 
     assert briefing.belgian_news is None
     assert len(briefing.tech_news) == 1
+
+
+def test_failing_tech_news_only_removes_its_list():
+    briefing = build(
+        belgian_news=FakeHeadlines(items=[make_news("belgian", 1)]),
+        tech_news=FakeHeadlines(is_failing=True),
+    )
+
+    assert briefing.tech_news is None
+    assert len(briefing.belgian_news) == 1
 
 
 def test_set_notices_use_snapshot_and_save_new_one():
