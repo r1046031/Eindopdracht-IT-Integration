@@ -16,7 +16,7 @@ Issue: [#11](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/11)
 ## Implementation plan
 
 1. [x] **Model** — add `is_editorial_tip: bool = False` to `NewsItem`. (The `DailyBriefing` field moves to step 4, so every commit keeps the builder and tests working.)
-2. [ ] **Client** — add `src/fetcher/clients/looopings_client.py` with `LooopingsClient.fetch_headlines()` and `LooopingsClientSettings`; parse the editorial tip flag (`"1"` → `True`). Tests in `tests/test_looopings_client.py` with mocked HTTP: requested URL, mapping incl. flag, skipped incomplete items, unreadable feed, HTTP failure.
+2. [x] **Client** — add `src/fetcher/clients/looopings_client.py` with `LooopingsClient.fetch_headlines()` and `LooopingsClientSettings`; parse the editorial tip flag (`"1"` → `True`). Tests in `tests/test_looopings_client.py` with mocked HTTP: requested URL, mapping incl. flag, skipped incomplete items, unreadable feed, HTTP failure.
 3. [ ] **Selector** — add `select_theme_park_article(items, now)` to `src/shared/advice/news_selector.py`: newest editors' pick from the last 24 hours, otherwise the newest recent item, otherwise an empty list. Tests in `tests/test_news_selector.py`.
 4. [ ] **Builder** — add `theme_park_news: list[NewsItem] | None` to `DailyBriefing` (and the formatter test helper) and `theme_park_news: HeadlineSource` to `BriefingSources`; fill `theme_park_news` in `BriefingBuilder.build`, returning `None` and logging on `BriefingError`. Tests: article selected, failing feed only removes its own block.
 5. [ ] **Template** — add a "🎢 Theme parks" block to the news loop in `daily_briefing.html.j2` (title, link, source), and add Looopings to the footer's data list. Formatter tests for shown, unavailable and empty.
