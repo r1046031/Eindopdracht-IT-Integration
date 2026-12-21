@@ -184,6 +184,14 @@
   <h2 class="headline">No train in time</h2>
   <p class="error">No train arrives in time. Check the NMBS app.</p>
   {% endif %}
+  {% if briefing.commute and briefing.commute.disturbances %}
+  <p class="subheading">Disruptions on the line</p>
+  <ul class="story-list">
+    {% for disturbance in briefing.commute.disturbances %}
+    <li><a href="{{ disturbance.link }}">{{ disturbance.title }}</a> <span class="small muted">· {{ disturbance.kind.value }}</span></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
 </section>
 {% endif %}
 

@@ -1,0 +1,22 @@
+{
+  "version": "1.4",
+  "timestamp": "1796025600",
+  "disturbance": [
+    {
+      "id": "0",
+      "title": "Brugge - Kortrijk: signal failure",
+      "description": "Due to a signal failure near Lichtervelde, trains between Brugge and Kortrijk may be delayed.",
+      "type": "disturbance",
+      "link": "https://www.belgiantrain.be/en/travel-info/current-traffic",
+      "timestamp": "1796018400"
+    },
+    {
+      "id": "1",
+      "title": "Brux./Brus.-Luxemb. - Ottignies",
+      "description": "During the weekends Infrabel is working on the track.",
+      "type": "planned",
+      "link": "https://www.belgiantrain.be/nl/news/works-bru-lux-ottignies",
+      "timestamp": "1795932000"
+    }
+  ]
+}

@@ -11,20 +11,21 @@ from src.shared.advice.card_availability_checker import check_card_availability
 from src.shared.advice.clothing_advisor import advise_clothing
 from src.shared.advice.commute_planner import calculate_target_arrival, plan_commute
 from src.shared.advice.daylight_calculator import calculate_daylight
+from src.shared.advice.disturbance_filter import select_commute_disturbances
 from src.shared.advice.hourly_strip import build_hourly_strip
 from src.shared.advice.location_comparison import compare_with_home
 from src.shared.advice.news_selector import select_top_news
 from src.shared.advice.rain_advisor import find_rain_periods
 from src.shared.advice.set_release_tracker import collect_set_ids, find_set_notices
 from src.shared.advice.weather_alerts import describe_alerts
-from src.shared.constants.commute import HOME_STATION, SCHOOL_STATION
+from src.shared.constants.commute import COMMUTE_STATION_NAMES, HOME_STATION, SCHOOL_STATION
 from src.shared.constants.weather import HOME_LOCATION, SCHOOL_LOCATION
 from src.shared.errors import BriefingError
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability, CardWatch, PriceGuideEntry
 from src.shared.models.cat import CatPicture
-from src.shared.models.commute import CommutePlan, TrainConnection
+from src.shared.models.commute import CommutePlan, TrainConnection, TrainDisturbance
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
 from src.shared.models.weather import WeatherForecast
@@ -48,6 +49,8 @@ class TrainSource(Protocol):
     def fetch_connections_arriving_by(
         self, origin: str, destination: str, arrive_by: datetime
     ) -> list[TrainConnection]: ...
+
+    def fetch_disturbances(self) -> list[TrainDisturbance]: ...
 
 
 class HeadlineSource(Protocol):
@@ -162,7 +165,17 @@ class BriefingBuilder:
             _log_failure("Train connections", error)
             warnings.append("Train connections are unavailable right now.")
             return None
-        return plan_commute(first_lesson, connections)
+        plan = plan_commute(first_lesson, connections)
+        return plan.model_copy(update={"disturbances": self._fetch_commute_disturbances()})
+
+    def _fetch_commute_disturbances(self) -> list[TrainDisturbance]:
+        """Disturbances only add context to the train plan, so their failure leaves the plan."""
+        try:
+            disturbances = self._sources.trains.fetch_disturbances()
+        except BriefingError as error:
+            logger.warning("Train disturbances unavailable: %s", error)
+            return []
+        return select_commute_disturbances(disturbances, COMMUTE_STATION_NAMES)
 
     def _fetch_news(
         self, source: HeadlineSource, section_name: str, now: datetime

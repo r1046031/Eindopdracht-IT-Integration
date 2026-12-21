@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from enum import Enum
 
 from pydantic import BaseModel, ConfigDict
 
@@ -30,6 +31,23 @@ class TrainConnection(BaseModel):
         return self.departure.is_canceled or self.arrival.is_canceled
 
 
+class DisturbanceKind(str, Enum):
+    DISTURBANCE = "Disturbance"
+    PLANNED_WORK = "Planned work"
+
+
+class TrainDisturbance(BaseModel):
+    """A disruption on the NMBS network, such as works, a signal failure or a strike."""
+
+    model_config = ConfigDict(frozen=True)
+
+    title: str
+    description: str
+    kind: DisturbanceKind
+    published_at: datetime
+    link: str
+
+
 class CommutePlan(BaseModel):
     """Trains to reach school on time, the recommended train first and backups after it."""
 
@@ -38,3 +56,4 @@ class CommutePlan(BaseModel):
     first_lesson_start: datetime
     target_arrival: datetime
     trains: list[TrainConnection]
+    disturbances: list[TrainDisturbance] = []

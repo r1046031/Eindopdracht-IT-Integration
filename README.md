@@ -26,7 +26,7 @@ Repository for the IT Integration final assignment: an automated integration sys
 | School weather notices (Kortrijk), only when it differs noticeably from home | WeatherAPI forecast |
 | Daylight (sunrise and sunset) | WeatherAPI astronomy data |
 | Calendar | Three ICS feeds: school timetable, extra school events, private events |
-| Commute (only on school days) | [iRail NMBS API](https://docs.irail.be/) connections |
+| Commute (only on school days) | [iRail NMBS API](https://docs.irail.be/) connections and disturbances on the Brugge–Kortrijk line |
 | Belgian news | Google News RSS, Belgium front page in Dutch |
 | Tech news | [Tweakers](https://tweakers.net/) news RSS feed (free, no key) |
 | New Pokémon sets | [TCGdex](https://tcgdex.dev/) GraphQL set list |
@@ -94,7 +94,7 @@ The calendar links are secret capability URLs and are never logged. Never commit
 |---|---|
 | `src/fetcher/clients/` | One client per source, all using the shared retry helper (`src/shared/http_retry.py`) |
 | `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
-| `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, calendar merge, daylight, news selection, set releases, card availability |
+| `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, line disruption filter, calendar merge, daylight, news selection, set releases, card availability |
 | `src/shared/models/` | Pydantic payload models |
 | `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`) |
 | `src/shared/settings.py` | Loads secrets from environment variables |

@@ -7,7 +7,7 @@ from src.shared.errors import ExternalServiceError
 from src.shared.models.calendar import CalendarEvent, CalendarLabel
 from src.shared.models.card import PriceGuideEntry
 from src.shared.models.cat import CatPicture
-from src.shared.models.commute import TrainConnection
+from src.shared.models.commute import DisturbanceKind, TrainConnection, TrainDisturbance
 from src.shared.models.news import NewsItem
 from src.shared.models.tcg import TcgSet
 from src.shared.models.weather import WeatherAlert, WeatherForecast
@@ -52,6 +52,8 @@ class FakeCalendar:
 @dataclass
 class FakeTrains:
     connections: list[TrainConnection] = field(default_factory=list)
+    disturbances: list[TrainDisturbance] = field(default_factory=list)
+    is_disturbance_feed_failing: bool = False
     requested_arrivals: list[datetime] = field(default_factory=list)
 
     def fetch_connections_arriving_by(
@@ -59,6 +61,11 @@ class FakeTrains:
     ) -> list[TrainConnection]:
         self.requested_arrivals.append(arrive_by)
         return self.connections
+
+    def fetch_disturbances(self) -> list[TrainDisturbance]:
+        if self.is_disturbance_feed_failing:
+            raise ExternalServiceError("iRail disturbances", "HTTP 503")
+        return self.disturbances
 
 
 @dataclass
@@ -134,6 +141,16 @@ def make_news(title: str, hours_ago: float) -> NewsItem:
         source="HLN",
         link="https://news.example",
         published=NOW - timedelta(hours=hours_ago),
+    )
+
+
+def make_disturbance(title: str) -> TrainDisturbance:
+    return TrainDisturbance(
+        title=title,
+        description="",
+        kind=DisturbanceKind.DISTURBANCE,
+        published_at=local_time(6),
+        link="https://www.belgiantrain.be/en/travel-info/current-traffic",
     )
 
 
@@ -246,6 +263,30 @@ def test_failing_trains_adds_warning():
     assert briefing.commute is None
     assert briefing.is_commute_needed
     assert briefing.warnings == ["Train connections are unavailable right now."]
+
+
+def test_commute_keeps_only_disturbances_on_the_commute_line():
+    trains = FakeTrains(
+        connections=[make_train(8, 0)],
+        disturbances=[make_disturbance("Signal failure at Kortrijk"), make_disturbance("Gent: delays")],
+    )
+
+    briefing = build(calendars=make_calendars(school=[make_school_event(8, 45)]), trains=trains)
+
+    assert [disturbance.title for disturbance in briefing.commute.disturbances] == [
+        "Signal failure at Kortrijk"
+    ]
+
+
+def test_failing_disturbance_feed_keeps_commute_plan(caplog):
+    trains = FakeTrains(connections=[make_train(8, 0)], is_disturbance_feed_failing=True)
+
+    briefing = build(calendars=make_calendars(school=[make_school_event(8, 45)]), trains=trains)
+
+    assert briefing.commute.trains[0].arrival.scheduled_time == local_time(8, 0)
+    assert briefing.commute.disturbances == []
+    assert briefing.warnings == []
+    assert "Train disturbances unavailable" in caplog.text
 
 
 def test_failing_home_weather_removes_weather_and_skips_school():
