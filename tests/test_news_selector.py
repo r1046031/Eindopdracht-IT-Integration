@@ -6,15 +6,12 @@ from src.shared.models.news import NewsItem
 NOW = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
 
 
-def make_item(
-    title: str, hours_ago: float, source: str = "HLN", points: int | None = None
-) -> NewsItem:
+def make_item(title: str, hours_ago: float, source: str = "HLN") -> NewsItem:
     return NewsItem(
         title=title,
         source=source,
         link=f"https://news.example/{title}",
         published=NOW - timedelta(hours=hours_ago),
-        points=points,
     )
 
 
@@ -37,19 +34,6 @@ def test_keeps_feed_order_and_takes_top_three():
 def test_fewer_than_three_items_is_fine():
     assert [item.title for item in select_top_news([make_item("only", 1)], NOW)] == ["only"]
     assert select_top_news([], NOW) == []
-
-
-def test_ranks_by_points_when_present():
-    items = [
-        make_item("low", 1, "Hacker News", points=40),
-        make_item("top", 3, "Hacker News", points=900),
-        make_item("mid", 2, "Hacker News", points=300),
-        make_item("tiny", 2, "Hacker News", points=5),
-    ]
-
-    titles = [item.title for item in select_top_news(items, NOW)]
-
-    assert titles == ["top", "mid", "low"]
 
 
 def test_strips_source_suffix_from_title():

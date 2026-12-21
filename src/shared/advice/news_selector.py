@@ -10,10 +10,9 @@ SOURCE_SEPARATOR = " - "
 
 
 def select_top_news(items: list[NewsItem], now: datetime) -> list[NewsItem]:
-    """Recent items, highest points first; items without points keep their feed order."""
+    """Recent items in their feed order; the feeds already put the top headlines first."""
     recent_items = [item for item in items if now - item.published <= NEWS_WINDOW]
-    ranked_items = sorted(recent_items, key=lambda item: -(item.points or 0))
-    return [_without_source_suffix(item) for item in ranked_items[:TOP_NEWS_COUNT]]
+    return [_without_source_suffix(item) for item in recent_items[:TOP_NEWS_COUNT]]
 
 
 def _without_source_suffix(item: NewsItem) -> NewsItem:
