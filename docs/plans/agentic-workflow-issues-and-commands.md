@@ -27,7 +27,7 @@ Issue: none
 5. [x] **End command** — add `.agents/commands/end.md`: push the current issue branch and open one pull request into `main` (`Closes #<n>`), never merge, never push `main`, no AI attribution.
 6. [x] **Claude pointers** — add `.claude/commands/start.md`, `.claude/commands/end.md` and `.claude/skills/project-skills/SKILL.md`, each pointing to `.agents/`.
 7. [ ] **Skills lock** — add the `issue-making` entry to `.agents/skills-lock.json`.
-8. [ ] **AGENTS.md** — add `issue-making` to the skills table, and a "Workflow" section: GitHub issues and project, branch naming, `/start`, `/end`; state that writes to GitHub (issues, project items, PRs) need explicit permission, and that `/end` is that permission for one push and one PR.
+8. [x] **AGENTS.md** — add `issue-making` to the skills table, and a "Workflow" section: GitHub issues and project, branch naming, `/start`, `/end`; state that writes to GitHub (issues, project items, PRs) need explicit permission, and that `/end` is that permission for one push and one PR.
 9. [ ] **Verify** — read every new file once, check the links between them resolve, and check `/start` and `/end` show up as commands.
 
 ## Definition of done

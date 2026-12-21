@@ -34,6 +34,7 @@ The fetching and formatting code exists and runs locally; Azure triggers, Blob S
 - Stay within the scope defined in the Scope section: write only Python code for the fetcher, sender, and shared components. Never deploy, publish, or provision anything. Never create or modify Azure resource, infrastructure-as-code, or hosting files, including `*.bicep`, Terraform (`*.tf`), ARM templates, `host.json`, `local.settings.json`, CI/CD pipelines, or deployment scripts.
 - Never hardcode credentials, connection strings, or API tokens. Load all secrets from environment variables, Azure Key Vault, or App Configuration.
 - Commits are in the name of r1046031, not in the name of the agent.
+- Never write to GitHub (create, update, comment on, close, or delete issues, project items, pull requests, branches, or any other data) without the user's explicit permission. Reading is allowed. Never edit existing issues unless the user asks for that specific edit.
 
 ## Scope
 
@@ -71,6 +72,18 @@ Integrated sources:
 
 Destination (not integrated yet): Microsoft Teams (Adaptive Card webhook) and/or email (Outlook / Microsoft Graph / SMTP).
 
+## Workflow
+
+Work is tracked with GitHub issues only, in [r1046031/Eindopdracht-IT-Integration](https://github.com/r1046031/Eindopdracht-IT-Integration/issues), and every new issue is added to the repository's GitHub project.
+
+1. **Issue.** When asked to make an issue, follow the [issue-making skill](.agents/skills/issue-making/SKILL.md).
+2. **Branch.** Work for an issue happens on a branch named `<issue number>-<short-slug>`, for example `12-teams-channel`. Creating or switching a branch needs explicit permission.
+3. **`/start`.** Reads this file and plans the branch's issue with the project-planning skill ([.agents/commands/start.md](.agents/commands/start.md)).
+4. **Implement.** Follow the approved plan; every change goes through the committing skill.
+5. **`/end`.** Pushes the issue branch and opens one pull request into `main` that closes the issue ([.agents/commands/end.md](.agents/commands/end.md)). Typing `/end` is permission for exactly that push and that pull request. The user merges it.
+
+Commands live in `.agents/commands`; the files in `.claude/commands` only point to them.
+
 ## Naming conventions
 
 | Kind             | Convention                               | Example                  |
@@ -92,6 +105,7 @@ Agent skills live in `.agents/skills` and are pinned by `.agents/skills-lock.jso
 | `grilling`               | Inspecting the codebase, tracing data flow, auditing architecture and secret handling |
 | `grill-me`               | Requirement discovery and design decisions before implementation                      |
 | `project-planning`       | Concise implementation plans and approval-gated work                                  |
+| `issue-making`           | Drafting and creating a GitHub issue and adding it to the GitHub project              |
 | `committing`             | Commit approval gate for every added, deleted, or significantly changed file          |
 | `clean-code`             | Uncle Bob clean code and SOLID practices for Python code and documentation            |
 | `azure-functions-python` | Function App v2 triggers, `function_app.py`, bindings, and app-setting names          |
