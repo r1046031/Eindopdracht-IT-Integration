@@ -6,18 +6,6 @@ Project: IT Integration Eindopdracht
 - Platform: Microsoft Azure
 - Goal: an automated integration system that gathers external public data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing to a specific e-mail address each morning at 07:00.
 
-## Current status
-
-The fetching and formatting code exists and runs locally; Azure triggers, Blob Storage, Service Bus, and sending do not exist yet.
-
-- `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
-- `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
-- `src/shared/advice/`: pure domain logic (clothing, rain, commute, calendar merge, daylight, news selection, set release reminders, card availability).
-- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
-- `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
-- `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
-- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing and writes it to `output/`.
-
 ## Hard rules
 
 - Never read, search, print, or otherwise access the contents of `.env` files or `local.settings.json`. Never create or modify them. `.env.example` is the safe placeholder file.
@@ -35,6 +23,18 @@ The fetching and formatting code exists and runs locally; Azure triggers, Blob S
 - Never hardcode credentials, connection strings, or API tokens. Load all secrets from environment variables, Azure Key Vault, or App Configuration.
 - Commits are in the name of r1046031, not in the name of the agent.
 - Never write to GitHub (create, update, comment on, close, or delete issues, project items, pull requests, branches, or any other data) without the user's explicit permission. Reading is allowed. Never edit existing issues unless the user asks for that specific edit.
+
+## Current status
+
+The fetching and formatting code exists and runs locally; Azure triggers, Blob Storage, Service Bus, and sending do not exist yet.
+
+- `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
+- `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
+- `src/shared/advice/`: pure domain logic (clothing, rain, commute, calendar merge, daylight, news selection, set release reminders, card availability).
+- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
+- `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
+- `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
+- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing and writes it to `output/`.
 
 ## Scope
 
