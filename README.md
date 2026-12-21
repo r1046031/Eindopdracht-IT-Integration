@@ -38,7 +38,6 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Channel | Options |
 |---|---|
 | E-mail | Outlook through Microsoft Graph, or SMTP |
-| Teams | Adaptive Card through an incoming webhook |
 
 ## Target data flow
 
