@@ -64,6 +64,7 @@ Integrated sources:
 - Commute: [iRail NMBS API](https://docs.irail.be/) connections, plus the disturbances feed (`/disturbances/`, no key); only disruptions that name Brugge or Kortrijk are shown.
 - Belgian news: Google News RSS, Belgium front page in Dutch.
 - Tech news: [Tweakers](https://tweakers.net/) news RSS feed (`https://tweakers.net/feeds/nieuws.xml`, free, no key); only `tweakers.net` article links are kept.
+- Theme park news: [Looopings](https://www.looopings.nl/) RSS feed (`https://www.looopings.nl/rss/`, trailing slash required, free, no key); one article: the newest editors' pick (`looopings:editorialTip`) from the last 24 hours, else the newest item.
 - Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
 - Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.
