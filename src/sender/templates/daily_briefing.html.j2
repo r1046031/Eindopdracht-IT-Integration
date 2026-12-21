@@ -17,9 +17,6 @@
 {% macro delay_badge(train) %}
 <span class="delay{% if train.departure.delay.total_seconds() > 0 %} delay--late{% endif %}">{{ train.departure.delay | delay }}</span>
 {% endmacro %}
-{% macro story_source(item) %}
-{%- if item.points is not none %}{{ item.points }} points{% else %}{{ item.source }}{% endif -%}
-{% endmacro %}
 {% set section = namespace(number=0) %}
 <!DOCTYPE html>
 <html lang="en">
@@ -202,7 +199,7 @@
   {% elif items %}
   <ul class="story-list">
     {% for item in items %}
-    <li><a href="{{ item.link }}">{{ item.title }}</a> <span class="small muted">· {{ story_source(item) }}</span></li>
+    <li><a href="{{ item.link }}">{{ item.title }}</a> <span class="small muted">· {{ item.source }}</span></li>
     {% endfor %}
   </ul>
   {% else %}
