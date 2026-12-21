@@ -110,5 +110,3 @@ The calendar links are secret capability URLs and are never logged. Never commit
 ## Scope
 
 This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, deployment, publishing, and cloud configuration, so the repository contains no infrastructure-as-code, hosting configuration, CI/CD pipelines, or deployment scripts.
-
-Work is tracked with [GitHub issues](https://github.com/r1046031/Eindopdracht-IT-Integration/issues). See `AGENTS.md` for the full rules and workflow.
