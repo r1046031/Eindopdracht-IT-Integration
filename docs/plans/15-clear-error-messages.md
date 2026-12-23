@@ -32,7 +32,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/15
 4. [x] **Show failures in their own section** — update the template and stylesheet with one shared error macro, and update the formatter tests. Goes in the same commit as step 3 if the tests cannot pass separately.
 5. [x] **Add the fallback e-mail** — `FallbackEmailFormatter` in `src/sender/formatters/fallback_email_formatter.py`, built in plain Python with escaped text: no Jinja, stylesheet file or logo. Add tests.
 6. [x] **Keep secrets out of the logs** — add a small redactor in `src/shared/` that removes the API key and calendar links, including their URL-encoded and `https://` forms, from a logged traceback. Add tests.
-7. [ ] **Use the fallback in the preview** — in `src/preview_briefing.py`, guard reading the settings, gathering the data and creating the e-mail (including loading the logo). On an error, log the redacted traceback and write the fallback HTML to `output/`. Add tests for a missing setting, a failing build and a failing render.
+7. [x] **Use the fallback in the preview** — in `src/preview_briefing.py`, guard reading the settings, gathering the data and creating the e-mail (including loading the logo). On an error, log the redacted traceback and write the fallback HTML to `output/`. Add tests for a missing setting, a failing build and a failing render.
 8. [ ] **Update `AGENTS.md`** — describe the failure messages and the fallback formatter under "Current status".
 9. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`. Also render one briefing with every source failing and one fallback e-mail from fake data, and check both in light and dark mode.
 
