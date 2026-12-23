@@ -72,6 +72,7 @@
 <!-- Weather -->
 <section class="section">
   {{ section_header(section, "🌤️", "Weather") }}
+  <div class="section-body">
   {% if briefing.forecast %}
   {% set forecast = briefing.forecast %}
   <h3 class="headline">{{ forecast.condition }}</h3>
@@ -119,21 +120,25 @@
   {% else %}
   <p>No weather data available.</p>
   {% endif %}
+  </div>
 </section>
 
 {% if briefing.clothing %}
 <!-- Clothing -->
 <section class="section">
   {{ section_header(section, "👕", "What to wear") }}
+  <div class="section-body">
   <h3 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h3>
   <p class="subheading">When running</p>
   <p>{{ briefing.clothing.running.items | join(" · ") }}</p>
+  </div>
 </section>
 {% endif %}
 
 <!-- Calendar -->
 <section class="section">
   {{ section_header(section, "📅", "Today") }}
+  <div class="section-body">
   {% set event_count = briefing.calendar.events | length %}
   {% if event_count %}
   <h3 class="headline">{{ event_count }} {{ "thing" if event_count == 1 else "things" }} planned</h3>
@@ -152,12 +157,14 @@
   {% for calendar in briefing.calendar.unavailable_calendars %}
   <p class="small error">{{ calendar.value }} calendar unavailable</p>
   {% endfor %}
+  </div>
 </section>
 
 {% if briefing.commute or (not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars) %}
 <!-- Commute -->
 <section class="section">
   {{ section_header(section, "🚆", "Commute") }}
+  <div class="section-body">
   {% if not briefing.commute %}
   <h3 class="headline">No commute needed today.</h3>
   {% elif briefing.commute.trains %}
@@ -198,6 +205,7 @@
     {% endfor %}
   </ul>
   {% endif %}
+  </div>
 </section>
 {% endif %}
 
@@ -205,6 +213,7 @@
 <section class="section">
 <div class="news-card">
   {{ section_header(section, "📰", "News") }}
+  <div class="section-body">
   <h3 class="headline">What's happening</h3>
   {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news), ("🎢 Theme parks", briefing.theme_park_news)] %}
   <p class="subheading">{{ heading }}</p>
@@ -220,6 +229,7 @@
   <p class="small muted">No news from the last 24 hours.</p>
   {% endif %}
   {% endfor %}
+  </div>
 </div>
 </section>
 
@@ -227,6 +237,7 @@
 <!-- Pokémon sets -->
 <section class="section">
   {{ section_header(section, "🃏", "Pokémon sets") }}
+  <div class="section-body">
   {% if briefing.set_notices is none %}
   <p class="small error">Pokémon sets unavailable</p>
   {% else %}
@@ -241,6 +252,7 @@
     {% endfor %}
   </ul>
   {% endif %}
+  </div>
 </section>
 {% endif %}
 
@@ -250,8 +262,10 @@
 {% set cat_scale = [1, 520 / cat.width, 420 / cat.height] | min %}
 <section class="section">
   {{ section_header(section, "🐱", "Cat of the day") }}
+  <div class="section-body">
   <h3 class="headline">Say hi to today's cat 🐱</h3>
   <img src="{{ cat.url }}" width="{{ (cat.width * cat_scale) | round | int }}" height="{{ (cat.height * cat_scale) | round | int }}" alt="Cat of the day" class="cat-picture">
+  </div>
 </section>
 {% endif %}
 

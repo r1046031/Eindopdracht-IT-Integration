@@ -40,8 +40,13 @@ body,
   background-color: #ffffff;
 }
 
+/* The section side padding plus the band padding equals the 40px of the masthead and footer. */
 .section {
-  padding: 0 40px 48px;
+  padding: 0 22px 48px;
+}
+
+.section-body {
+  padding: 0 18px;
 }
 
 a {
@@ -354,7 +359,7 @@ p {
 /* ---------- News card in Lotad's body blue ---------- */
 
 .news-card {
-  padding: 20px 22px 14px;
+  padding: 18px 18px 14px;
   border-radius: 20px;
   background-color: #317394;
   color: #ffffff;
@@ -635,10 +640,27 @@ p {
   }
 
   .masthead,
-  .section,
   .footer {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  .section {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .section-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .section-name-cell {
+    padding-left: 12px;
+  }
+
+  .section-number {
+    padding-right: 12px;
   }
 
   .masthead-logo {
@@ -661,7 +683,7 @@ p {
   }
 
   .news-card {
-    padding: 16px 16px 10px;
+    padding: 12px 12px 10px;
   }
 
   .rows .time-cell {
