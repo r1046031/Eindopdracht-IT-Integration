@@ -93,11 +93,11 @@ p {
 .masthead-date {
   display: inline-block;
   margin: 16px 0 0;
-  padding: 10px 24px;
+  padding: 8px 20px;
   border-radius: 999px;
   background-color: #ffe48a;
   color: #4a3600;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -649,7 +649,7 @@ p {
 
   .masthead-date {
     padding: 8px 16px;
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .masthead-title {
