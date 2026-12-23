@@ -25,14 +25,17 @@ Project: IT Integration Eindopdracht
 The fetching and formatting code exists and runs locally; Azure triggers, Blob Storage, Service Bus, and sending do not exist yet.
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
-- `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only removes or marks its own section.
+- `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only marks its own section, with its reason in `DailyBriefing.failures`.
 - `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, line disruption filter, calendar merge, daylight, news selection, set release reminders, card availability).
 - `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
+- `src/shared/errors.py`: the exceptions. Only `public_reason` may be shown in an e-mail; the exception text is for the logs.
 - `src/shared/settings.py`: loads the secret settings from environment variables.
+- `src/shared/redacting_formatter.py`: log formatter that replaces the secret settings with `[redacted]`.
 - `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
 - `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
 - `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
-- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing and writes it to `output/`.
+- `src/sender/formatters/fallback_email_formatter.py`: renders a simple e-mail when the whole briefing fails; it uses no template, stylesheet or image file.
+- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing, or the fallback e-mail when that fails, and writes it to `output/`.
 
 ## Scope
 
