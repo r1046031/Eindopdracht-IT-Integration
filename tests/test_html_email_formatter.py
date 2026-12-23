@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
@@ -490,13 +491,20 @@ def test_template_has_no_inline_styles():
     assert "style=" not in render(card_availability=make_card(is_in_stock=True), warnings=["Something failed."])
 
 
-def test_sections_are_numbered_without_gaps():
-    html = render(clothing=None, set_notices=[])
+def find_section_headers(html: str) -> list[tuple[str, str]]:
+    """The name and number of every section header, in mail order."""
+    return re.findall(r'<h2 class="section-name">(.+?)</h2></td>\s*<td class="section-number">(\d+)</td>', html)
 
-    assert "01<span class=\"kicker-divider\">|</span>Weather" in html
-    assert "02<span class=\"kicker-divider\">|</span>Today" in html
-    assert "03<span class=\"kicker-divider\">|</span>Commute" in html
-    assert "04<span class=\"kicker-divider\">|</span>News" in html
+
+def test_sections_are_numbered_without_gaps():
+    html = render(clothing=None, set_notices=[], cat_of_the_day=None)
+
+    assert find_section_headers(html) == [
+        ("🌤️ Weather", "01"),
+        ("📅 Today", "02"),
+        ("🚆 Commute", "03"),
+        ("📰 News", "04"),
+    ]
 
 
 def test_calendar_events_get_a_chip_per_calendar():
@@ -514,7 +522,7 @@ def test_cat_of_the_day_is_the_last_section():
 
     assert '<img src="https://cdn2.thecatapi.com/images/dsc.jpg"' in html
     assert 'alt="Cat of the day" class="cat-picture"' in html
-    assert html.index("News</p>") < html.index("Cat of the day</p>") < html.index("</main>")
+    assert html.index("News</h2>") < html.index("Cat of the day</h2>") < html.index("</main>")
 
 
 def test_cat_picture_is_scaled_to_fit_the_mail():
@@ -529,4 +537,4 @@ def test_missing_cat_hides_the_section():
     html = render(cat_of_the_day=None)
 
     assert 'class="cat-picture"' not in html
-    assert "Cat of the day</p>" not in html
+    assert "Cat of the day</h2>" not in html
