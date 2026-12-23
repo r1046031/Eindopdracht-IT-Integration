@@ -1,19 +1,13 @@
-variable "project" {
-  type        = string
-  description = "Short project name; keep it short, Key Vault names allow 24 characters in total"
-  default     = "brief"
-}
-
-variable "owner" {
+variable "firstName" {
   type        = string
   description = "Student number, makes the names globally unique"
-  default     = "r1046031"
+  default     = "Ilona"
 }
 
-variable "environment" {
+variable "lastName" {
   type        = string
-  description = "Environment name, at most 6 characters with the default project and owner"
-  default     = "dev"
+  description = "Student number, makes the names globally unique"
+  default     = "Defevere"
 }
 
 variable "location" {
