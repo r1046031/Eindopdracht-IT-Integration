@@ -13,19 +13,19 @@ variable "lastName" {
 variable "resource_group_name" {
   type        = string
   description = "Name of the resource group where all resources are located"
-  default     = "rg-Ilona-Defevere"
+  default     = "rg-ilona-defevere"
 }
 
 variable "service_bus_namespace_name" {
   type        = string
   description = "Name of the Service Bus namespace"
-  default     = "sb-Ilona-Defevere"
+  default     = "sb-ilona-defevere"
 }
 
 variable "keyvault_name" {
   type        = string
   description = "Name of the Key Vault"
-  default     = "kv-Ilona-Defevere"
+  default     = "kv-ilona-defevere"
 }
 
 variable "location" {
