@@ -8,13 +8,8 @@ resource "azurerm_resource_group" "resource_group" {
 
 # Storage
 
-resource "azurerm_storage_account" "storage_account" {
-  name                            = local.storage_account_name
-  resource_group_name             = azurerm_resource_group.resource_group.name
-  location                        = var.location
-  account_tier                    = "Standard"
-  account_replication_type        = "LRS"
-  allow_nested_items_to_be_public = false
+data "azurerm_resource_group" "resource_group" {
+  name = var.resource_group_name
 }
 
 resource "azurerm_storage_container" "payloads" {
@@ -35,11 +30,9 @@ resource "azurerm_storage_container" "sender_code" {
 
 # Service Bus
 
-resource "azurerm_servicebus_namespace" "service_bus_namespace" {
+data "azurerm_servicebus_namespace" "service_bus_namespace" {
   name                = local.service_bus_namespace_name
   resource_group_name = azurerm_resource_group.resource_group.name
-  location            = var.location
-  sku                 = "Basic"
 }
 
 resource "azurerm_servicebus_queue" "service_bus_queue" {
