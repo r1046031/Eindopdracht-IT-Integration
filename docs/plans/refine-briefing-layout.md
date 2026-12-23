@@ -12,7 +12,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/9
 ## Implementation plan
 
 1. [x] **Make the date a bit smaller**: from 20 to 17 px (16 px on narrow screens), with slightly less padding.
-2. [ ] **Make the section number bigger**: from 13 to 18 px.
+2. [x] **Make the section number bigger**: from 13 to 18 px.
 3. [ ] **Make the section bands longer**: widen each band by 18 px on both sides and wrap the section content in a `section-body` block, so the content lines up with the icon in the band. The news card widens with the bands.
 4. [ ] **Verify**: run `pytest` and `python -m src.preview_briefing`, then check light mode, dark mode and phone width.
 
