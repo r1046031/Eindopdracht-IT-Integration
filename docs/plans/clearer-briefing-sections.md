@@ -19,7 +19,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/9
 3. [x] **Make the section headers clearer**: replace the small 13 px pill with a full-width light blue band holding an icon and the section name in 22 px bold, with the section number kept small at the right. Icons: 🌤️ Weather, 👕 What to wear, 📅 Today, 🚆 Commute, 📰 News, 🃏 Pokémon sets, 🐱 Cat of the day. Mark the section name up as `h2` and the line below it as `h3`, reduced from 26 to 20 px so it does not compete with the header.
 4. [x] **Separate the sections**: increase the space between sections so each band clearly starts a new block. The news card keeps its blue background with a darker blue band.
 5. [x] **Fix the disruption links**: `.story-list a` is white everywhere, so the commute disruption links are unreadable on the white background in light mode. Limit the white links to the news card.
-6. [ ] **Update the tests**: adapt the assertions that match the old section header markup, and cover Lotad above the title, the icon in each section header, and numbering without gaps.
+6. [x] **Update the tests**: adapt the assertions that match the old section header markup, and cover Lotad above the title, the icon in each section header, and numbering without gaps.
 7. [ ] **Verify**: run `pytest` and `python -m src.preview_briefing`, then check the output in light mode, dark mode and at phone width.
 
 ## Definition of done

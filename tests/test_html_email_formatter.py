@@ -446,6 +446,12 @@ def test_title_shows_name_and_lotad_sprite():
     assert 'alt="Lotad"' in html
 
 
+def test_lotad_stands_above_the_title():
+    html = render()
+
+    assert html.index('alt="Lotad"') < html.index('<h1 class="masthead-title">')
+
+
 def test_body_is_split_into_header_main_and_footer():
     html = render()
 
@@ -505,6 +511,29 @@ def test_sections_are_numbered_without_gaps():
         ("🚆 Commute", "03"),
         ("📰 News", "04"),
     ]
+
+
+def test_every_section_header_has_an_icon():
+    cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
+
+    html = render(set_notices=None, cat_of_the_day=cat)
+
+    assert [name for name, _ in find_section_headers(html)] == [
+        "🌤️ Weather",
+        "👕 What to wear",
+        "📅 Today",
+        "🚆 Commute",
+        "📰 News",
+        "🃏 Pokémon sets",
+        "🐱 Cat of the day",
+    ]
+
+
+def test_links_are_only_white_inside_the_news_card():
+    html = render()
+
+    assert ".news-card a {\n  color: #ffffff;" in html
+    assert ".story-list a {\n  text-decoration: none;\n}" in html
 
 
 def test_calendar_events_get_a_chip_per_calendar():
