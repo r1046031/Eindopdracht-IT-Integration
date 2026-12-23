@@ -81,11 +81,12 @@ p {
   line-height: 1.1;
 }
 
+/* The sprite has wide transparent edges; the negative margins trim them above and below. */
 .masthead-logo {
   display: block;
-  width: 144px;
-  height: 144px;
-  margin: 0 auto;
+  width: 256px;
+  height: 256px;
+  margin: -64px auto -56px;
   image-rendering: pixelated;
 }
 
@@ -638,8 +639,14 @@ p {
   }
 
   .masthead-logo {
-    width: 112px;
-    height: 112px;
+    width: 208px;
+    height: 208px;
+    margin: -52px auto -46px;
+  }
+
+  .masthead-date {
+    padding: 8px 16px;
+    font-size: 17px;
   }
 
   .masthead-title {
