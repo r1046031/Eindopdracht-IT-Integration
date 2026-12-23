@@ -5,7 +5,6 @@ locals {
   service_bus_queue_name       = "briefing-ready"
   log_analytics_workspace_name = "law-${local.suffix}"
   application_insights_name    = "ai-${local.suffix}"
-  key_vault_name               = "kv-${local.suffix}"
 
   fetcher_service_plan_name = "sp-fetcher-${local.suffix}"
   sender_service_plan_name  = "sp-sender-${local.suffix}"

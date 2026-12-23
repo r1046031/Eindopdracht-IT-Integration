@@ -22,6 +22,12 @@ variable "service_bus_namespace_name" {
   default     = "sb-Ilona-Defevere"
 }
 
+variable "keyvault_name" {
+  type        = string
+  description = "Name of the Key Vault"
+  default     = "kv-Ilona-Defevere"
+}
+
 variable "location" {
   type        = string
   description = "Azure region for all resources"
