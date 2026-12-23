@@ -69,13 +69,13 @@ resource "azurerm_function_app" "function_app" {
   version                    = "~4"
 }
 
-resource "managed_identity" "managed_identity" {
+resource "azurerm_managed_identity" "managed_identity" {
   name                = local.managed_identity_name
   resource_group_name = local.resource_group_name
   location            = var.location
 }
 
-resource "role_assignment" "role_assignments" {
+resource "azurerm_role_assignment" "role_assignments" {
   name               = local.role_assignments_name
   # not sure what these below are as well
   scope              = azurerm_resource_group.resource_group.id
