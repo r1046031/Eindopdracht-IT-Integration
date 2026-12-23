@@ -31,6 +31,7 @@ def send_with_retry(
 ) -> httpx.Response:
     """Send a request, retrying only timeouts, connection errors, 429 and 5xx.
 
+    Every other failed request, such as too many redirects, fails at once.
     Log messages name the operation only, never the URL, because URLs can carry secrets.
     """
     for attempt in range(1, policy.max_attempts + 1):
@@ -43,6 +44,8 @@ def send_with_retry(
                 raise ExternalServiceError(operation, reason, attempt) from error
             _wait_before_retry(operation, reason, attempt, policy)
             continue
+        except (httpx.RequestError, httpx.InvalidURL) as error:
+            raise ExternalServiceError(operation, type(error).__name__, attempt) from error
 
         if response.status_code == HTTP_OK:
             return response

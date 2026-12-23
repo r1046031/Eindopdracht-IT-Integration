@@ -8,6 +8,7 @@ from src.shared.models.cat import CatPicture
 from src.shared.models.card import CardAvailability
 from src.shared.models.commute import CommutePlan
 from src.shared.models.news import NewsItem
+from src.shared.models.source import SourceName
 from src.shared.models.tcg import SetReleaseNotice
 from src.shared.models.weather import Daylight, HourlyStrip, WeatherForecast
 
@@ -15,7 +16,7 @@ from src.shared.models.weather import Daylight, HourlyStrip, WeatherForecast
 class DailyBriefing(BaseModel):
     """Everything the morning mail shows. A section is None when its source failed.
 
-    The calendar lists failed feeds itself, so one failing feed never hides the others.
+    Failures holds the reason per failed source, in wording that is safe to show in the mail.
     The weather is for home; school weather only appears as notices where it differs.
     """
 
@@ -38,4 +39,4 @@ class DailyBriefing(BaseModel):
     set_notices: list[SetReleaseNotice] | None
     card_availability: CardAvailability | None
     cat_of_the_day: CatPicture | None
-    warnings: list[str]
+    failures: dict[SourceName, str]

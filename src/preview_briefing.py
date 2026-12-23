@@ -1,5 +1,7 @@
 """Build today's briefing and write it to an HTML file for previewing.
 
+When the briefing cannot be made, the file holds the fallback e-mail instead.
+
 Usage: python -m src.preview_briefing [--date YYYY-MM-DD]
 """
 
@@ -25,12 +27,18 @@ from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
 from src.fetcher.clients.tcgdex_client import TcgdexClient, TcgdexClientSettings
 from src.fetcher.clients.tweakers_client import TweakersClient, TweakersClientSettings
 from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
+from src.sender.formatters.fallback_email_formatter import BriefingStep, FallbackEmailFormatter
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.constants.timezone import LOCAL_TIMEZONE
+from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarLabel
+from src.shared.redacting_formatter import RedactingFormatter
 from src.shared.set_snapshot_store import JsonFileSetSnapshotStore
 from src.shared.settings import Settings
 
+logger = logging.getLogger(__name__)
+
+LOG_FORMAT = "%(levelname)s %(name)s: %(message)s"
 OUTPUT_DIRECTORY = Path("output")
 SET_SNAPSHOT_PATH = OUTPUT_DIRECTORY / "state" / "tcg_sets.json"
 USER_AGENT = "daily-briefing/0.1 (school project)"
@@ -41,22 +49,41 @@ def main() -> None:
     _configure_logging()
     day = _parse_day()
     load_dotenv()
-    settings = Settings.from_environment()
-
-    with httpx.Client(
-        timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True
-    ) as http_client:
-        builder = BriefingBuilder(_create_sources(http_client, settings), LOTAD_WATCH)
-        briefing = builder.build(day)
-
-    output_path = _write_html(HtmlEmailFormatter().format(briefing), day)
+    output_path = _write_html(make_email(day), day)
     print(f"Briefing written to {output_path.resolve()}")
 
 
+def make_email(day: date) -> str:
+    """The briefing as HTML, or the fallback e-mail when any step fails unexpectedly."""
+    current_step = BriefingStep.READING_SETTINGS
+    try:
+        settings = Settings.from_environment()
+        _hide_secrets_in_logs(settings.list_secrets())
+        current_step = BriefingStep.GATHERING_DATA
+        briefing = _gather_briefing(settings, day)
+        current_step = BriefingStep.CREATING_EMAIL
+        return HtmlEmailFormatter().format(briefing)
+    except Exception as error:
+        logger.exception("The briefing failed while %s", current_step.value)
+        return FallbackEmailFormatter().format(day, error, current_step)
+
+
+def _gather_briefing(settings: Settings, day: date) -> DailyBriefing:
+    with httpx.Client(
+        timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT}, follow_redirects=True
+    ) as http_client:
+        return BriefingBuilder(_create_sources(http_client, settings), LOTAD_WATCH).build(day)
+
+
 def _configure_logging() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
     # httpx logs full request URLs at INFO level, and those carry the API key and calendar links.
     logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
+def _hide_secrets_in_logs(secrets: list[str]) -> None:
+    for handler in logging.getLogger().handlers:
+        handler.setFormatter(RedactingFormatter(LOG_FORMAT, secrets))
 
 
 def _parse_day() -> date:

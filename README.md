@@ -7,9 +7,10 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Part | Status |
 |---|---|
 | Fetching every source | Done, runs locally |
-| Aggregating into one `DailyBriefing` | Done; a failing source only removes or marks its own section |
+| Aggregating into one `DailyBriefing` | Done; a failing source only marks its own section, with the reason |
 | Advice logic (clothing, rain, weather alerts, school weather comparison, hourly strip, commute, daylight, news, sets, card) | Done |
 | HTML e-mail formatting | Done (Jinja2 template, light and dark mode) |
+| Fallback e-mail when the whole briefing fails | Done, used by the local preview |
 | Local preview | Done: `python -m src.preview_briefing` |
 | Azure timer and Service Bus triggers | Not yet |
 | Raw payload storage in Blob Storage | Not yet (the set snapshot is a local JSON file for now) |
@@ -67,7 +68,7 @@ python -m src.preview_briefing                    # today
 python -m src.preview_briefing --date 2026-12-22  # a specific day
 ```
 
-The briefing is written to `output/briefing-<date>.html`. Run the tests with:
+The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead. Run the tests with:
 
 ```powershell
 pytest
@@ -99,8 +100,9 @@ The calendar links are secret capability URLs and are never logged. Never commit
 | `src/shared/models/` | Pydantic payload models |
 | `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`) |
 | `src/shared/settings.py` | Loads secrets from environment variables |
+| `src/shared/redacting_formatter.py` | Log formatter that replaces secrets with `[redacted]` |
 | `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs |
-| `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML |
+| `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML, and `FallbackEmailFormatter`, which renders a simple e-mail when the briefing fails |
 | `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
 | `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
 | `tests/` | Pytest suite with JSON and ICS fixtures |

@@ -47,7 +47,9 @@ class TcgdexClient:
         except ValidationError as error:
             raise PayloadValidationError(OPERATION, str(error)) from error
         if payload.errors:
-            raise ExternalServiceError(OPERATION, f"GraphQL error: {payload.errors[0].message}")
+            raise ExternalServiceError(
+                OPERATION, "GraphQL error", log_details=payload.errors[0].message
+            )
         if payload.data is None:
             raise PayloadValidationError(OPERATION, "the response has no data")
         return [_to_tcg_set(raw_set) for raw_set in payload.data.sets]

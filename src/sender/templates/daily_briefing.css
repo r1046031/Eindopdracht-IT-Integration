@@ -250,10 +250,6 @@ p {
   font-size: 15px;
 }
 
-.banner--warning {
-  background-color: #fff1c2;
-}
-
 .banner p {
   font-size: 15px;
 }
@@ -546,10 +542,6 @@ p {
 
   .banner {
     background-color: #1c3550;
-  }
-
-  .banner--warning {
-    background-color: #3a3112;
   }
 
   .button {

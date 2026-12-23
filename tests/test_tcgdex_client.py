@@ -56,8 +56,9 @@ def test_graphql_errors_in_ok_response_are_a_failure(no_wait_retry_policy):
         lambda _request: httpx.Response(200, json=error_response), no_wait_retry_policy
     )
 
-    with pytest.raises(ExternalServiceError, match="GraphQL error"):
+    with pytest.raises(ExternalServiceError, match="GraphQL error: Cannot query") as raised:
         client.list_sets()
+    assert raised.value.public_reason == "GraphQL error after 1 attempt"
 
 
 def test_list_sets_rejects_unexpected_payload(no_wait_retry_policy):

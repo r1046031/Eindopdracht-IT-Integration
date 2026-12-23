@@ -3,12 +3,13 @@ from datetime import date, datetime, timedelta, timezone
 
 from src.fetcher.briefing_builder import BriefingBuilder, BriefingSources
 from src.fetcher.clients.cardmarket_client import LOTAD_WATCH
-from src.shared.errors import ExternalServiceError
+from src.shared.errors import BriefingError, ExternalServiceError
 from src.shared.models.calendar import CalendarEvent, CalendarLabel
 from src.shared.models.card import PriceGuideEntry
 from src.shared.models.cat import CatPicture
 from src.shared.models.commute import DisturbanceKind, TrainConnection, TrainDisturbance
 from src.shared.models.news import NewsItem
+from src.shared.models.source import SourceName
 from src.shared.models.tcg import TcgSet
 from src.shared.models.weather import WeatherAlert, WeatherForecast
 from tests.conftest import (
@@ -205,7 +206,7 @@ def test_full_briefing_contains_every_section():
     assert trains.requested_arrivals == [local_time(8, 15)]
     assert briefing.commute.trains[0].arrival.scheduled_time == local_time(8, 0)
     assert briefing.is_commute_needed
-    assert briefing.warnings == []
+    assert briefing.failures == {}
 
 
 def test_day_without_school_events_has_no_commute():
@@ -238,9 +239,8 @@ def test_failing_calendar_keeps_other_calendars_and_weather():
     briefing = build(calendars=calendars)
 
     assert [event.title for event in briefing.calendar.events] == ["IT Integration", "Dinner"]
-    assert briefing.calendar.unavailable_calendars == [CalendarLabel.SCHOOL_EXTRA]
     assert briefing.forecast is not None
-    assert briefing.warnings == []
+    assert briefing.failures == {SourceName.SCHOOL_EXTRA_CALENDAR: "HTTP 404 after 1 attempt"}
 
 
 def test_failing_school_timetable_skips_commute():
@@ -249,10 +249,10 @@ def test_failing_school_timetable_skips_commute():
     briefing = build(calendars=calendars)
 
     assert briefing.commute is None
-    assert briefing.calendar.unavailable_calendars == [CalendarLabel.SCHOOL]
+    assert list(briefing.failures) == [SourceName.SCHOOL_CALENDAR]
 
 
-def test_failing_trains_adds_warning():
+def test_failing_trains_are_recorded():
     class FailingTrains:
         def fetch_connections_arriving_by(self, origin, destination, arrive_by):
             raise ExternalServiceError("iRail", "HTTP 503")
@@ -263,7 +263,7 @@ def test_failing_trains_adds_warning():
 
     assert briefing.commute is None
     assert briefing.is_commute_needed
-    assert briefing.warnings == ["Train connections are unavailable right now."]
+    assert briefing.failures == {SourceName.TRAIN_CONNECTIONS: "HTTP 503 after 1 attempt"}
 
 
 def test_commute_keeps_only_disturbances_on_the_commute_line():
@@ -286,8 +286,8 @@ def test_failing_disturbance_feed_keeps_commute_plan(caplog):
 
     assert briefing.commute.trains[0].arrival.scheduled_time == local_time(8, 0)
     assert briefing.commute.disturbances == []
-    assert briefing.warnings == []
-    assert "Train disturbances unavailable" in caplog.text
+    assert list(briefing.failures) == [SourceName.TRAIN_DISTURBANCES]
+    assert "Train disturbances could not be loaded" in caplog.text
 
 
 def test_failing_home_weather_removes_weather_and_skips_school():
@@ -302,7 +302,7 @@ def test_failing_home_weather_removes_weather_and_skips_school():
     assert briefing.clothing is None
     assert briefing.daylight is None
     assert weather.requested_locations == ["Brugge"]
-    assert briefing.warnings == ["Weather for Brugge is unavailable right now."]
+    assert briefing.failures == {SourceName.HOME_WEATHER: "HTTP 503 after 1 attempt"}
 
 
 def test_failing_school_weather_only_removes_notices():
@@ -310,7 +310,7 @@ def test_failing_school_weather_only_removes_notices():
 
     assert briefing.forecast.location == "Brugge"
     assert briefing.school_weather_notices == []
-    assert briefing.warnings == []
+    assert list(briefing.failures) == [SourceName.SCHOOL_WEATHER]
 
 
 def test_different_school_weather_adds_notice():
@@ -347,6 +347,7 @@ def test_failing_belgian_news_only_removes_its_list():
     )
 
     assert briefing.belgian_news is None
+    assert list(briefing.failures) == [SourceName.BELGIAN_NEWS]
     assert len(briefing.tech_news) == 1
 
 
@@ -357,6 +358,7 @@ def test_failing_tech_news_only_removes_its_list():
     )
 
     assert briefing.tech_news is None
+    assert list(briefing.failures) == [SourceName.TECH_NEWS]
     assert len(briefing.belgian_news) == 1
 
 
@@ -376,6 +378,7 @@ def test_failing_theme_park_news_only_removes_its_block():
     )
 
     assert briefing.theme_park_news is None
+    assert list(briefing.failures) == [SourceName.THEME_PARK_NEWS]
     assert len(briefing.tech_news) == 1
 
 
@@ -395,6 +398,7 @@ def test_failing_tcgdex_keeps_snapshot():
     briefing = build(tcg_sets=FakeTcgSets(is_failing=True), set_snapshots=snapshots)
 
     assert briefing.set_notices is None
+    assert list(briefing.failures) == [SourceName.POKEMON_SETS]
     assert snapshots.saved == []
 
 
@@ -409,7 +413,7 @@ def test_failing_cardmarket_check_is_not_reported_as_out_of_stock():
     briefing = build(price_guide=FakePriceGuide(is_failing=True))
 
     assert briefing.card_availability is None
-    assert briefing.warnings == []
+    assert list(briefing.failures) == [SourceName.CARD_PRICES]
 
 
 def test_cat_of_the_day_is_included():
@@ -423,4 +427,25 @@ def test_failing_cat_source_only_removes_the_cat():
 
     assert briefing.cat_of_the_day is None
     assert briefing.forecast is not None
-    assert briefing.warnings == []
+    assert list(briefing.failures) == [SourceName.CAT_OF_THE_DAY]
+
+
+def test_unwritable_snapshot_only_removes_the_sets():
+    class UnwritableSnapshots(FakeSnapshots):
+        def save_seen_set_ids(self, set_ids: frozenset[str]) -> None:
+            raise PermissionError("C:/private/path")
+
+    briefing = build(set_snapshots=UnwritableSnapshots())
+
+    assert briefing.failures == {SourceName.POKEMON_SETS: "PermissionError"}
+
+
+def test_raw_error_text_is_logged_but_never_recorded(caplog):
+    class LeakingCat:
+        def fetch_random_picture(self) -> CatPicture:
+            raise BriefingError("raw response text")
+
+    briefing = build(cat=LeakingCat())
+
+    assert "raw response text" in caplog.text
+    assert "raw response text" not in str(briefing.failures)

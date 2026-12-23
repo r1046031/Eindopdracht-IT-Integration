@@ -26,9 +26,8 @@ class CalendarEvent(BaseModel):
 
 
 class CalendarDay(BaseModel):
-    """Today's events from every feed that loaded, plus the feeds that did not."""
+    """Today's events from every feed that loaded."""
 
     model_config = ConfigDict(frozen=True)
 
     events: list[CalendarEvent]
-    unavailable_calendars: list[CalendarLabel]

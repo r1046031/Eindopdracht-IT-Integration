@@ -36,7 +36,7 @@ def test_merges_three_feeds_sorted_with_all_day_events_first():
         PRIVATE: [make_event(18, "Dentist", PRIVATE)],
     }
 
-    calendar_day = merge_calendar_feeds(feeds, [])
+    calendar_day = merge_calendar_feeds(feeds)
 
     assert [event.title for event in calendar_day.events] == [
         "Exam week",
@@ -44,7 +44,6 @@ def test_merges_three_feeds_sorted_with_all_day_events_first():
         "Networks",
         "Dentist",
     ]
-    assert calendar_day.unavailable_calendars == []
 
 
 def test_same_start_and_title_in_two_feeds_is_shown_once():
@@ -53,7 +52,7 @@ def test_same_start_and_title_in_two_feeds_is_shown_once():
         PRIVATE: [make_event(9, "IT Integration", PRIVATE), make_event(9, "Coffee", PRIVATE)],
     }
 
-    calendar_day = merge_calendar_feeds(feeds, [])
+    calendar_day = merge_calendar_feeds(feeds)
 
     assert [(event.title, event.calendar) for event in calendar_day.events] == [
         ("Coffee", PRIVATE),
@@ -61,22 +60,14 @@ def test_same_start_and_title_in_two_feeds_is_shown_once():
     ]
 
 
-def test_failed_feeds_are_listed_and_others_still_shown():
-    calendar_day = merge_calendar_feeds({PRIVATE: [make_event(18, "Dentist", PRIVATE)]}, [SCHOOL, SCHOOL_EXTRA])
-
-    assert [event.title for event in calendar_day.events] == ["Dentist"]
-    assert calendar_day.unavailable_calendars == [SCHOOL, SCHOOL_EXTRA]
-
-
-def test_all_feeds_failing_gives_empty_list():
-    calendar_day = merge_calendar_feeds({}, [SCHOOL, SCHOOL_EXTRA, PRIVATE])
+def test_no_loaded_feeds_gives_empty_list():
+    calendar_day = merge_calendar_feeds({})
 
     assert calendar_day.events == []
-    assert len(calendar_day.unavailable_calendars) == 3
 
 
 def test_events_without_location_are_kept():
-    calendar_day = merge_calendar_feeds({PRIVATE: [make_event(18, "Call mum", PRIVATE)]}, [])
+    calendar_day = merge_calendar_feeds({PRIVATE: [make_event(18, "Call mum", PRIVATE)]})
 
     assert calendar_day.events[0].location == ""
 
@@ -90,7 +81,7 @@ def test_commute_event_is_first_timed_school_event_with_location():
         ]
     }
 
-    commute_event = find_commute_event(merge_calendar_feeds(feeds, []), TEST_DAY)
+    commute_event = find_commute_event(merge_calendar_feeds(feeds), TEST_DAY)
 
     assert commute_event.title == "IT Integration"
 
@@ -102,7 +93,7 @@ def test_earlier_extra_school_or_private_event_does_not_set_commute():
         PRIVATE: [make_event(7, "Gym", PRIVATE, location="Brugge")],
     }
 
-    commute_event = find_commute_event(merge_calendar_feeds(feeds, []), TEST_DAY)
+    commute_event = find_commute_event(merge_calendar_feeds(feeds), TEST_DAY)
 
     assert commute_event.title == "Networks"
 
@@ -110,21 +101,21 @@ def test_earlier_extra_school_or_private_event_does_not_set_commute():
 def test_no_commute_event_without_school_location():
     feeds = {SCHOOL: [make_event(9, "Online lecture")], PRIVATE: [make_event(8, "Gym", PRIVATE, "Gym")]}
 
-    assert find_commute_event(merge_calendar_feeds(feeds, []), TEST_DAY) is None
+    assert find_commute_event(merge_calendar_feeds(feeds), TEST_DAY) is None
 
 
 def test_no_commute_event_with_only_all_day_events():
     feeds = {SCHOOL: [make_all_day_event("Study day")]}
 
-    assert find_commute_event(merge_calendar_feeds(feeds, []), TEST_DAY) is None
+    assert find_commute_event(merge_calendar_feeds(feeds), TEST_DAY) is None
 
 
 def test_no_commute_event_without_events():
-    assert find_commute_event(merge_calendar_feeds({SCHOOL: []}, []), TEST_DAY) is None
+    assert find_commute_event(merge_calendar_feeds({SCHOOL: []}), TEST_DAY) is None
 
 
 def test_school_event_from_previous_day_does_not_set_commute():
     yesterday = TEST_DAY - timedelta(days=1)
     feeds = {SCHOOL: [make_event(23, "Night lab", location="Lab", day=yesterday)]}
 
-    assert find_commute_event(merge_calendar_feeds(feeds, []), TEST_DAY) is None
+    assert find_commute_event(merge_calendar_feeds(feeds), TEST_DAY) is None

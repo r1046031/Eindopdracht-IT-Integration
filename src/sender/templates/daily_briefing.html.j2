@@ -22,6 +22,11 @@
 {% macro delay_badge(train) %}
 <span class="delay{% if train.departure.delay.total_seconds() > 0 %} delay--late{% endif %}">{{ train.departure.delay | delay }}</span>
 {% endmacro %}
+{% macro failure_message(source) %}
+{% if source in briefing.failures %}
+<p class="small error">{{ source.value }} could not be loaded. Got this error: {{ briefing.failures[source] }}.</p>
+{% endif %}
+{% endmacro %}
 {% set section = namespace(number=0) %}
 <!DOCTYPE html>
 <html lang="en">
@@ -49,22 +54,13 @@
 
 <main>
 
-{% if (briefing.card_availability and briefing.card_availability.is_in_stock) or briefing.warnings %}
-<!-- Alerts -->
+{% if briefing.card_availability and briefing.card_availability.is_in_stock %}
+<!-- Card alert -->
 <section class="section">
-  {% if briefing.card_availability and briefing.card_availability.is_in_stock %}
   <div class="banner">
     <p>🔔 <strong>{{ briefing.card_availability.name }}</strong> is available on Cardmarket from <strong>{{ briefing.card_availability.lowest_price_eur | euro }}</strong>.</p>
     {{ button(briefing.card_availability.link, "View offer", "solid") }}
   </div>
-  {% endif %}
-  {% if briefing.warnings %}
-  <div class="banner banner--warning">
-    {% for warning in briefing.warnings %}
-    <p>{{ warning }}</p>
-    {% endfor %}
-  </div>
-  {% endif %}
 </section>
 {% endif %}
 
@@ -85,6 +81,7 @@
     {% for notice in briefing.school_weather_notices %}
     <p class="weather-notice">📍 {{ notice }}</p>
     {% endfor %}
+    {{ failure_message(sources.SCHOOL_WEATHER) }}
   </div>
   {% if briefing.hourly_strip %}
   {% set strip = briefing.hourly_strip %}
@@ -117,19 +114,23 @@
   </p>
   {% endif %}
   {% else %}
-  <p>No weather data available.</p>
+  {{ failure_message(sources.HOME_WEATHER) }}
   {% endif %}
   </div>
 </section>
 
-{% if briefing.clothing %}
+{% if briefing.clothing or sources.HOME_WEATHER in briefing.failures %}
 <!-- Clothing -->
 <section class="section">
   {{ section_header(section, "👕", "What to wear") }}
   <div class="section-body">
+  {% if briefing.clothing %}
   <h3 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h3>
   <p class="subheading">When running</p>
   <p>{{ briefing.clothing.running.items | join(" · ") }}</p>
+  {% else %}
+  <p class="small error">No clothing advice, because the weather could not be loaded.</p>
+  {% endif %}
   </div>
 </section>
 {% endif %}
@@ -150,21 +151,24 @@
     </tr>
     {% endfor %}
   </table>
-  {% elif not briefing.calendar.unavailable_calendars %}
+  {% elif not calendar_sources | select("in", briefing.failures) | list %}
   <h3 class="headline">Nothing planned today 🎉</h3>
   {% endif %}
-  {% for calendar in briefing.calendar.unavailable_calendars %}
-  <p class="small error">{{ calendar.value }} calendar unavailable</p>
+  {% for calendar_source in calendar_sources %}
+  {{ failure_message(calendar_source) }}
   {% endfor %}
   </div>
 </section>
 
-{% if briefing.commute or (not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars) %}
 <!-- Commute -->
 <section class="section">
   {{ section_header(section, "🚆", "Commute") }}
   <div class="section-body">
-  {% if not briefing.commute %}
+  {% if sources.SCHOOL_CALENDAR in briefing.failures %}
+  <p class="small error">No train advice, because the school calendar could not be loaded.</p>
+  {% elif sources.TRAIN_CONNECTIONS in briefing.failures %}
+  {{ failure_message(sources.TRAIN_CONNECTIONS) }}
+  {% elif not briefing.is_commute_needed %}
   <h3 class="headline">No commute needed today.</h3>
   {% elif briefing.commute.trains %}
   {% set train = briefing.commute.trains[0] %}
@@ -204,9 +208,9 @@
     {% endfor %}
   </ul>
   {% endif %}
+  {{ failure_message(sources.TRAIN_DISTURBANCES) }}
   </div>
 </section>
-{% endif %}
 
 <!-- News -->
 <section class="section">
@@ -214,10 +218,14 @@
   {{ section_header(section, "📰", "News") }}
   <div class="section-body">
   <h3 class="headline">What's happening</h3>
-  {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news), ("🎢 Theme parks", briefing.theme_park_news)] %}
+  {% for heading, items, source in [
+    ("🇧🇪 Belgium", briefing.belgian_news, sources.BELGIAN_NEWS),
+    ("💻 Tech", briefing.tech_news, sources.TECH_NEWS),
+    ("🎢 Theme parks", briefing.theme_park_news, sources.THEME_PARK_NEWS),
+  ] %}
   <p class="subheading">{{ heading }}</p>
   {% if items is none %}
-  <p class="small error">Unavailable</p>
+  {{ failure_message(source) }}
   {% elif items %}
   <ul class="story-list">
     {% for item in items %}
@@ -238,7 +246,7 @@
   {{ section_header(section, "🃏", "Pokémon sets") }}
   <div class="section-body">
   {% if briefing.set_notices is none %}
-  <p class="small error">Pokémon sets unavailable</p>
+  {{ failure_message(sources.POKEMON_SETS) }}
   {% else %}
   <h3 class="headline">Release radar</h3>
   <ul class="story-list">
@@ -255,15 +263,18 @@
 </section>
 {% endif %}
 
-{% if briefing.cat_of_the_day %}
+{% if briefing.cat_of_the_day or sources.CAT_OF_THE_DAY in briefing.failures %}
 <!-- Cat of the day -->
-{% set cat = briefing.cat_of_the_day %}
-{% set cat_scale = [1, 520 / cat.width, 420 / cat.height] | min %}
 <section class="section">
   {{ section_header(section, "🐱", "Cat of the day") }}
   <div class="section-body">
+  {% if briefing.cat_of_the_day %}
+  {% set cat = briefing.cat_of_the_day %}
+  {% set cat_scale = [1, 520 / cat.width, 420 / cat.height] | min %}
   <h3 class="headline">Say hi to today's cat!</h3>
   <img src="{{ cat.url }}" width="{{ (cat.width * cat_scale) | round | int }}" height="{{ (cat.height * cat_scale) | round | int }}" alt="Cat of the day" class="cat-picture">
+  {% endif %}
+  {{ failure_message(sources.CAT_OF_THE_DAY) }}
   </div>
 </section>
 {% endif %}
@@ -273,8 +284,8 @@
 <footer class="footer">
   <p class="footer-text">
     Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, Looopings, TCGdex, Cardmarket, TheCatAPI.
-    {% if briefing.card_availability is none %}<br>Cardmarket check unavailable.{% endif %}
   </p>
+  {{ failure_message(sources.CARD_PRICES) }}
 </footer>
 
 </td></tr>

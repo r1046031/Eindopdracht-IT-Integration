@@ -1,8 +1,16 @@
-"""Domain exceptions shared by the fetcher and the sender."""
+"""Domain exceptions shared by the fetcher and the sender.
+
+The exception text is meant for the logs and can quote response data. The public reason uses
+fixed wording only, so it is safe to show in an e-mail.
+"""
 
 
 class BriefingError(Exception):
     """Base class for every error raised by the briefing system."""
+
+    @property
+    def public_reason(self) -> str:
+        return "something unexpected went wrong"
 
 
 class MissingSettingError(BriefingError):
@@ -12,14 +20,30 @@ class MissingSettingError(BriefingError):
         super().__init__(f"Required environment variable '{variable_name}' is not set")
         self.variable_name = variable_name
 
+    @property
+    def public_reason(self) -> str:
+        return f"the setting {self.variable_name} is missing"
+
 
 class ExternalServiceError(BriefingError):
-    """An external API could not deliver a usable response."""
+    """An external API could not deliver a usable response.
 
-    def __init__(self, operation: str, reason: str, attempts: int = 1) -> None:
-        super().__init__(f"{operation} failed after {attempts} attempt(s): {reason}")
+    The reason is shown in the e-mail; text written by the service belongs in log_details.
+    """
+
+    def __init__(
+        self, operation: str, reason: str, attempts: int = 1, log_details: str = ""
+    ) -> None:
+        logged_reason = f"{reason}: {log_details}" if log_details else reason
+        super().__init__(f"{operation} failed after {attempts} attempt(s): {logged_reason}")
         self.operation = operation
+        self.reason = reason
         self.attempts = attempts
+
+    @property
+    def public_reason(self) -> str:
+        attempt_noun = "attempt" if self.attempts == 1 else "attempts"
+        return f"{self.reason} after {self.attempts} {attempt_noun}"
 
 
 class PayloadValidationError(BriefingError):
@@ -28,3 +52,7 @@ class PayloadValidationError(BriefingError):
     def __init__(self, operation: str, reason: str) -> None:
         super().__init__(f"{operation} returned an unexpected payload: {reason}")
         self.operation = operation
+
+    @property
+    def public_reason(self) -> str:
+        return "the service sent an unexpected answer"
