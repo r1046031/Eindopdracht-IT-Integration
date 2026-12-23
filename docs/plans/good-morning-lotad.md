@@ -13,7 +13,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/9
 ## Implementation plan
 
 1. [x] **Add the image**: save the cropped 480 px version, without metadata, as `src/sender/templates/assets/lotad_good_morning.webp`.
-2. [ ] **Use the image and remove the greeting**: point `LOGO_PATH` to the new file, show it 240 px wide above the title, drop the margins that trimmed the old sprite, remove the greeting line with its CSS, and update the tests.
+2. [x] **Use the image and remove the greeting**: point `LOGO_PATH` to the new file, show it 240 px wide above the title, drop the margins that trimmed the old sprite, remove the greeting line with its CSS, and update the tests.
 3. [ ] **Remove the old sprite**: delete `src/sender/templates/assets/lotad.webp`, which is then unused.
 4. [ ] **Verify**: run `pytest` and `python -m src.preview_briefing`, then check light mode, dark mode and phone width.
 

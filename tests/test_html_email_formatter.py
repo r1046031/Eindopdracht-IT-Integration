@@ -443,13 +443,20 @@ def test_title_shows_name_and_lotad_sprite():
 
     assert "Ilona's News Letter</h1>" in html
     assert '<img src="data:image/webp;base64,' in html
-    assert 'alt="Lotad"' in html
+    assert 'alt="Lotad saying good morning"' in html
 
 
 def test_lotad_stands_above_the_title():
     html = render()
 
-    assert html.index('alt="Lotad"') < html.index('<h1 class="masthead-title">')
+    assert html.index('alt="Lotad saying good morning"') < html.index('<h1 class="masthead-title">')
+
+
+def test_only_lotad_says_good_morning():
+    html = render()
+
+    assert "Good morning!" not in html
+    assert 'class="greeting"' not in html
 
 
 def test_body_is_split_into_header_main_and_footer():

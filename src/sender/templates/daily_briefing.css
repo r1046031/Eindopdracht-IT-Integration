@@ -86,13 +86,11 @@ p {
   line-height: 1.1;
 }
 
-/* The sprite has wide transparent edges; the negative margins trim them above and below. */
 .masthead-logo {
   display: block;
-  width: 256px;
-  height: 256px;
-  margin: -64px auto -56px;
-  image-rendering: pixelated;
+  width: 240px;
+  height: 245px;
+  margin: 0 auto 16px;
 }
 
 .masthead-date {
@@ -104,11 +102,6 @@ p {
   color: #4a3600;
   font-size: 17px;
   font-weight: 700;
-}
-
-.greeting {
-  margin: 18px 0 0;
-  font-size: 20px;
 }
 
 /* ---------- Section headers and headlines ---------- */
@@ -665,8 +658,7 @@ p {
 
   .masthead-logo {
     width: 208px;
-    height: 208px;
-    margin: -52px auto -46px;
+    height: 212px;
   }
 
   .masthead-date {
