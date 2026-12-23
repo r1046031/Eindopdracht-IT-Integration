@@ -9,7 +9,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 from src.shared.constants.commute import CYCLING_BUFFER, SCHOOL_STATION
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.models.briefing import DailyBriefing
-from src.shared.models.calendar import CalendarLabel
+from src.shared.models.source import CALENDAR_SOURCES, SourceName
 
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_NAME = "daily_briefing.html.j2"
@@ -43,7 +43,8 @@ class HtmlEmailFormatter:
             briefing=briefing,
             logo_data_uri=self._logo_data_uri,
             school_station=SCHOOL_STATION,
-            school_calendar=CalendarLabel.SCHOOL,
+            sources=SourceName,
+            calendar_sources=list(CALENDAR_SOURCES.values()),
             cycling_buffer_minutes=int(CYCLING_BUFFER.total_seconds() // SECONDS_PER_MINUTE),
         )
 

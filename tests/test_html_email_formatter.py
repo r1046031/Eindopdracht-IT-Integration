@@ -20,6 +20,7 @@ from src.shared.models.card import CardAvailability
 from src.shared.models.cat import CatPicture
 from src.shared.models.commute import DisturbanceKind, TrainDisturbance
 from src.shared.models.news import NewsItem
+from src.shared.models.source import SourceName
 from src.shared.models.tcg import SetReleaseNotice, TcgSet
 from src.shared.models.weather import Daylight, HourlyStrip, HourSlot
 from tests.conftest import (
@@ -31,11 +32,12 @@ from tests.conftest import (
     make_train,
 )
 
+REASON = "HTTP 503 after 3 attempts"
 PUBLISHED = datetime(2026, 11, 30, 5, 0, tzinfo=timezone.utc)
 
 
-def make_calendar_day(*events: CalendarEvent, unavailable=()) -> CalendarDay:
-    return CalendarDay(events=list(events), unavailable_calendars=list(unavailable))
+def make_calendar_day(*events: CalendarEvent) -> CalendarDay:
+    return CalendarDay(events=list(events))
 
 
 def make_card(is_in_stock: bool) -> CardAvailability:
@@ -99,13 +101,23 @@ def make_briefing(**overrides) -> DailyBriefing:
         "set_notices": [],
         "card_availability": make_card(is_in_stock=False),
         "cat_of_the_day": None,
-        "warnings": [],
+        "failures": {},
     }
     return DailyBriefing(**{**values, **overrides})
 
 
 def render(**overrides) -> str:
     return HtmlEmailFormatter().format(make_briefing(**overrides))
+
+
+def failure_text(source_name: str) -> str:
+    return f"{source_name} could not be loaded. Got this error: {REASON}."
+
+
+def find_section(html: str, name: str) -> str:
+    """The part of the mail from this section's comment up to the next one or the footer."""
+    start = html.index(f"<!-- {name} -->")
+    return re.split(r"<!-- |</main>", html[start + 1 :])[0]
 
 
 def test_full_briefing_shows_every_section():
@@ -181,10 +193,18 @@ def test_no_weather_notices_without_differences():
     assert 'class="weather-notice"' not in render()
 
 
-def test_missing_forecast_says_no_weather_data():
-    html = render(forecast=None, hourly_strip=None, rain_periods=[], daylight=None)
+def test_failed_home_weather_is_explained_under_weather_and_clothing():
+    html = render(
+        forecast=None,
+        hourly_strip=None,
+        rain_periods=[],
+        clothing=None,
+        daylight=None,
+        failures={SourceName.HOME_WEATHER: REASON},
+    )
 
-    assert "No weather data available." in html
+    assert failure_text("Weather for Brugge") in find_section(html, "Weather")
+    assert "because the weather could not be loaded" in find_section(html, "Clothing")
     assert 'class="forecast-location"' not in html
 
 
@@ -225,9 +245,9 @@ def test_event_without_location_shows_no_empty_details():
 
 
 def test_unavailable_calendar_is_named():
-    html = render(calendar=make_calendar_day(unavailable=[CalendarLabel.PRIVATE]))
+    html = render(calendar=make_calendar_day(), failures={SourceName.PRIVATE_CALENDAR: REASON})
 
-    assert "Private calendar unavailable" in html
+    assert failure_text("Private calendar") in find_section(html, "Calendar")
     assert "Nothing planned today" not in html
 
 
@@ -238,19 +258,43 @@ def test_day_without_events_says_so_and_needs_no_commute():
     assert "No commute needed today." in html
 
 
-def test_no_commute_line_when_school_timetable_failed():
-    calendar_day = make_calendar_day(unavailable=[CalendarLabel.SCHOOL])
-
-    html = render(calendar=calendar_day, is_commute_needed=False, commute=None)
+def test_failed_school_timetable_is_explained_under_calendar_and_commute():
+    html = render(
+        calendar=make_calendar_day(),
+        is_commute_needed=False,
+        commute=None,
+        failures={SourceName.SCHOOL_CALENDAR: REASON},
+    )
 
     assert "No commute needed today." not in html
-    assert "School calendar unavailable" in html
+    assert failure_text("School calendar") in find_section(html, "Calendar")
+    assert "because the school calendar could not be loaded" in find_section(html, "Commute")
 
 
-def test_failed_sources_show_warnings():
-    html = render(commute=None, warnings=["Train connections are unavailable right now."])
+@pytest.mark.parametrize(
+    ("source", "section", "missing_values"),
+    [
+        (SourceName.SCHOOL_WEATHER, "Weather", {}),
+        (SourceName.SCHOOL_EXTRA_CALENDAR, "Calendar", {}),
+        (SourceName.TRAIN_CONNECTIONS, "Commute", {"commute": None}),
+        (SourceName.TRAIN_DISTURBANCES, "Commute", {}),
+        (SourceName.BELGIAN_NEWS, "News", {"belgian_news": None}),
+        (SourceName.TECH_NEWS, "News", {"tech_news": None}),
+        (SourceName.THEME_PARK_NEWS, "News", {"theme_park_news": None}),
+        (SourceName.POKEMON_SETS, "Pokémon sets", {"set_notices": None}),
+        (SourceName.CAT_OF_THE_DAY, "Cat of the day", {}),
+    ],
+)
+def test_failed_source_is_explained_once_in_its_own_section(source, section, missing_values):
+    html = render(**missing_values, failures={source: REASON})
 
-    assert "Train connections are unavailable right now." in html
+    assert failure_text(source.value) in find_section(html, section)
+    assert html.count("Got this error") == 1
+
+
+def test_briefing_without_failures_shows_no_errors():
+    assert "Got this error" not in render()
+    assert 'class="small error"' not in render()
 
 
 def test_no_train_in_time_shows_hint():
@@ -283,10 +327,9 @@ def test_every_news_item_gets_the_same_list_style():
     assert '<li><a href="https://vrt.example">Treinen rijden weer</a> <span class="small muted">· VRT</span></li>' in html
 
 
-def test_failed_news_source_only_marks_its_list_unavailable():
-    html = render(belgian_news=None)
+def test_failed_news_source_keeps_the_other_lists():
+    html = render(belgian_news=None, failures={SourceName.BELGIAN_NEWS: REASON})
 
-    assert '<p class="small error">Unavailable</p>' in html
     assert "Nieuwe Python-versie uitgebracht" in html
 
 
@@ -299,13 +342,6 @@ def test_theme_park_block_shows_one_article_with_title_and_link():
         "Plopsaland laat bezoekers zelf taal van pretparkshow kiezen</a>"
         ' <span class="small muted">· Looopings</span></li>'
     ) in html
-
-
-def test_failed_theme_park_news_only_marks_its_block_unavailable():
-    html = render(theme_park_news=None)
-
-    assert '<p class="small error">Unavailable</p>' in html
-    assert "Nieuwe Python-versie uitgebracht" in html
 
 
 def test_theme_park_block_without_recent_article_says_so():
@@ -339,10 +375,6 @@ def test_set_section_shows_new_sets_and_reminders():
     assert "New set announced: <strong>Mystery Set</strong> (no release date yet)" in html
 
 
-def test_failed_set_check_says_unavailable():
-    assert "Pokémon sets unavailable" in render(set_notices=None)
-
-
 def test_card_alert_is_shown_at_top_when_in_stock():
     html = render(card_availability=make_card(is_in_stock=True))
 
@@ -357,20 +389,19 @@ def test_card_alert_is_hidden_when_not_in_stock():
     html = render(card_availability=make_card(is_in_stock=False))
 
     assert "🔔" not in html
-    assert "Cardmarket check unavailable" not in html
 
 
 def test_failed_card_check_is_noted_in_footer():
-    html = render(card_availability=None)
+    html = render(card_availability=None, failures={SourceName.CARD_PRICES: REASON})
 
     assert "🔔" not in html
-    assert "Cardmarket check unavailable" in html
+    assert failure_text("Cardmarket prices") in html[html.index("<footer") :]
 
 
 def test_text_from_sources_is_escaped():
     event = make_school_event(9, title="<script>x</script>")
 
-    html = render(calendar=make_calendar_day(event), commute=None)
+    html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
 
     assert "<script>" not in html
     assert "&lt;script&gt;" in html
@@ -501,7 +532,7 @@ def test_stylesheet_is_pulled_into_one_style_tag():
 
 
 def test_template_has_no_inline_styles():
-    assert "style=" not in render(card_availability=make_card(is_in_stock=True), warnings=["Something failed."])
+    assert "style=" not in render(card_availability=make_card(is_in_stock=True), failures={SourceName.CAT_OF_THE_DAY: REASON})
 
 
 def find_section_headers(html: str) -> list[tuple[str, str]]:

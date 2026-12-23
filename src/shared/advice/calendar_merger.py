@@ -10,17 +10,13 @@ COMMUTE_CALENDAR = CalendarLabel.SCHOOL
 
 def merge_calendar_feeds(
     events_by_calendar: Mapping[CalendarLabel, list[CalendarEvent]],
-    unavailable_calendars: list[CalendarLabel],
 ) -> CalendarDay:
     """All-day events first, then by start. An event seen twice keeps its first feed's copy."""
     unique_events: dict[tuple, CalendarEvent] = {}
     for events in events_by_calendar.values():
         for event in events:
             unique_events.setdefault(_duplicate_key(event), event)
-    return CalendarDay(
-        events=sorted(unique_events.values(), key=_display_order),
-        unavailable_calendars=unavailable_calendars,
-    )
+    return CalendarDay(events=sorted(unique_events.values(), key=_display_order))
 
 
 def find_commute_event(calendar_day: CalendarDay, day: date) -> CalendarEvent | None:
