@@ -224,3 +224,10 @@ __marimo__/
 
 # Generated briefing previews
 output/
+
+# OpenTofu / Terraform (state and variable files can contain secrets; keep .terraform.lock.hcl)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
