@@ -1,12 +1,12 @@
 variable "firstName" {
   type        = string
-  description = "Student number, makes the names globally unique"
+  description = "First name, used in the resource names"
   default     = "Ilona"
 }
 
 variable "lastName" {
   type        = string
-  description = "Student number, makes the names globally unique"
+  description = "Last name, used in the resource names"
   default     = "Defevere"
 }
 
