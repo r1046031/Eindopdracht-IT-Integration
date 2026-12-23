@@ -31,5 +31,5 @@ variable "keyvault_name" {
 variable "location" {
   type        = string
   description = "Azure region for all resources"
-  default     = "westeurope"
+  default     = "northeurope"
 }
