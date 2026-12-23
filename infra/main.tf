@@ -6,7 +6,7 @@ resource "azurerm_resource_group" "resource_group" {
   location = var.location
 }
 
-# --- Storage ---
+# Storage
 
 resource "azurerm_storage_account" "storage_account" {
   name                            = local.storage_account_name
@@ -33,7 +33,7 @@ resource "azurerm_storage_container" "sender_code" {
   storage_account_id = azurerm_storage_account.storage_account.id
 }
 
-# --- Service Bus ---
+# Service Bus
 
 resource "azurerm_servicebus_namespace" "service_bus_namespace" {
   name                = local.service_bus_namespace_name
@@ -47,7 +47,7 @@ resource "azurerm_servicebus_queue" "service_bus_queue" {
   namespace_id = azurerm_servicebus_namespace.service_bus_namespace.id
 }
 
-# --- Monitoring ---
+# Monitoring
 
 resource "azurerm_log_analytics_workspace" "log_analytics_workspace" {
   name                = local.log_analytics_workspace_name
@@ -64,7 +64,7 @@ resource "azurerm_application_insights" "application_insights" {
   application_type    = "web"
 }
 
-# --- Key Vault ---
+# Key Vault
 
 resource "azurerm_key_vault" "key_vault" {
   name                       = local.key_vault_name
@@ -76,7 +76,7 @@ resource "azurerm_key_vault" "key_vault" {
   soft_delete_retention_days = 7
 }
 
-# --- Function Apps (Flex Consumption allows one app per plan) ---
+# Function Apps (Flex Consumption allows one app per plan)
 
 resource "azurerm_service_plan" "fetcher" {
   name                = local.fetcher_service_plan_name
@@ -144,7 +144,7 @@ resource "azurerm_function_app_flex_consumption" "sender" {
   }
 }
 
-# --- Role assignments: who (principal_id) may do what (role) and where (scope) ---
+# Role assignments: who (principal_id) may do what (role) and where (scope)
 
 # The Functions runtime needs Blob Data Owner on its storage account. This also covers the payloads.
 resource "azurerm_role_assignment" "fetcher_storage" {
