@@ -25,12 +25,10 @@ locals {
     setting => "@Microsoft.KeyVault(VaultName=${var.keyvault_name};SecretName=${replace(setting, "_", "-")})"
   }
 
-  # Settings both Function Apps need. They hold names and addresses only, no secrets.
+  # Settings both Function Apps need.
   shared_app_settings = {
-    AzureWebJobsStorage__accountName     = azurerm_storage_account.storage_account.name
-    SERVICE_BUS__fullyQualifiedNamespace = "${data.azurerm_servicebus_namespace.service_bus_namespace.name}.servicebus.windows.net"
-    SERVICE_BUS_QUEUE_NAME               = azurerm_servicebus_queue.service_bus_queue.name
-    PAYLOAD_STORAGE_URL                  = azurerm_storage_account.storage_account.primary_blob_endpoint
-    PAYLOAD_CONTAINER_NAME               = azurerm_storage_container.payloads.name
+    SERVICE_BUS_QUEUE_NAME            = azurerm_servicebus_queue.service_bus_queue.name
+    PAYLOAD_STORAGE_CONNECTION_STRING = azurerm_storage_account.storage_account.primary_connection_string
+    PAYLOAD_CONTAINER_NAME            = azurerm_storage_container.payloads.name
   }
 }

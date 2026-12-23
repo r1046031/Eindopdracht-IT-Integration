@@ -24,7 +24,7 @@ variable "service_bus_namespace_name" {
 
 variable "keyvault_name" {
   type        = string
-  description = "Name of the Key Vault"
+  description = "Name of the new Key Vault, at most 24 characters"
   default     = "kv-ilona-defevere"
 }
 
