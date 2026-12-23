@@ -27,7 +27,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/15
 ## Implementation plan
 
 1. [x] **Give errors a safe public reason** — in `src/shared/errors.py`, add a `public_reason` to `BriefingError` and its subclasses. In `tcgdex_client.py`, keep the GraphQL server's own text out of that reason. Add tests.
-2. [ ] **Turn all HTTP request failures into source failures** — in `src/shared/http_retry.py`, also convert non-retryable `httpx` errors (too many redirects, unreadable response, invalid URL) to `ExternalServiceError`, without retrying or naming the URL. Add tests.
+2. [x] **Turn all HTTP request failures into source failures** — in `src/shared/http_retry.py`, also convert non-retryable `httpx` errors (too many redirects, unreadable response, invalid URL) to `ExternalServiceError`, without retrying or naming the URL. Add tests.
 3. [ ] **Record failures per source** — add a source enum and a failure model in `src/shared/models/`. In `DailyBriefing`, replace `warnings` with these failures. `BriefingBuilder` records one for every source, including the cat, train disturbances and school weather, which now fail silently. Update the builder tests.
 4. [ ] **Show failures in their own section** — update the template and stylesheet with one shared error macro, and update the formatter tests. Goes in the same commit as step 3 if the tests cannot pass separately.
 5. [ ] **Add the fallback e-mail** — `FallbackEmailFormatter` in `src/sender/formatters/fallback_email_formatter.py`, built in plain Python with escaped text: no Jinja, stylesheet file or logo. Add tests.
