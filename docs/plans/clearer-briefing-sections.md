@@ -15,7 +15,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/9
 ## Implementation plan
 
 1. [x] **Rework the masthead**: put Lotad centred on its own line, enlarged from 88 to 144 px (112 px on narrow screens), with the title below it instead of beside it. Remove the negative margins on the image that only served the side-by-side layout.
-2. [ ] **Make the date clearer**: keep the yellow pill below the title, but raise the text from 14 to 20 px, add padding and a 📅 icon, and use a stronger text contrast in both light and dark mode.
+2. [x] **Make the date clearer**: keep the yellow pill below the title, but raise the text from 14 to 20 px, add padding and a 📅 icon, and use a stronger text contrast in both light and dark mode.
 3. [ ] **Make the section headers clearer**: replace the small 13 px pill with a full-width light blue band holding an icon and the section name in 22 px bold, with the section number kept small at the right. Icons: 🌤️ Weather, 👕 What to wear, 📅 Today, 🚆 Commute, 📰 News, 🃏 Pokémon sets, 🐱 Cat of the day. Mark the section name up as `h2` and the line below it as `h3`, reduced from 26 to 20 px so it does not compete with the header.
 4. [ ] **Separate the sections**: increase the space between sections so each band clearly starts a new block. The news card keeps its blue background with a darker blue band.
 5. [ ] **Fix the disruption links**: `.story-list a` is white everywhere, so the commute disruption links are unreadable on the white background in light mode. Limit the white links to the news card.

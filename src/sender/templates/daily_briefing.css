@@ -92,11 +92,11 @@ p {
 .masthead-date {
   display: inline-block;
   margin: 16px 0 0;
-  padding: 6px 16px;
+  padding: 10px 24px;
   border-radius: 999px;
-  background-color: #fff1c2;
-  color: #7a5a00;
-  font-size: 14px;
+  background-color: #ffe48a;
+  color: #4a3600;
+  font-size: 20px;
   font-weight: 700;
 }
 
@@ -498,8 +498,8 @@ p {
   }
 
   .masthead-date {
-    background-color: #3a3112;
-    color: #ffe08a;
+    background-color: #4d4010;
+    color: #fff1c2;
   }
 
   .kicker {
