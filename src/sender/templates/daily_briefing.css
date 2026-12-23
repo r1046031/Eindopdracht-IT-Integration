@@ -348,7 +348,6 @@ p {
 }
 
 .story-list a {
-  color: #ffffff;
   text-decoration: none;
 }
 
@@ -358,6 +357,10 @@ p {
   padding: 20px 22px 14px;
   border-radius: 20px;
   background-color: #317394;
+  color: #ffffff;
+}
+
+.news-card a {
   color: #ffffff;
 }
 
