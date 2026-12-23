@@ -11,7 +11,7 @@ locals {
   fetcher_function_app_name = "func-fetcher-${local.suffix}"
   sender_function_app_name  = "func-sender-${local.suffix}"
 
-  # Settings whose values are added to the Key Vault by hand.
+  # Settings whose values come from the Key Vault (see secrets.tf).
   fetcher_secret_settings = [
     "WEATHERAPI_KEY",
     "SCHEDULE_ICS_URL",
@@ -22,13 +22,13 @@ locals {
   # Key Vault names can't contain underscores: WEATHERAPI_KEY is stored as WEATHERAPI-KEY.
   fetcher_secret_references = {
     for setting in local.fetcher_secret_settings :
-    setting => "@Microsoft.KeyVault(VaultName=${local.key_vault_name};SecretName=${replace(setting, "_", "-")})"
+    setting => "@Microsoft.KeyVault(VaultName=${var.keyvault_name};SecretName=${replace(setting, "_", "-")})"
   }
 
   # Settings both Function Apps need. They hold names and addresses only, no secrets.
   shared_app_settings = {
     AzureWebJobsStorage__accountName     = azurerm_storage_account.storage_account.name
-    SERVICE_BUS__fullyQualifiedNamespace = "${azurerm_servicebus_namespace.service_bus_namespace.name}.servicebus.windows.net"
+    SERVICE_BUS__fullyQualifiedNamespace = "${data.azurerm_servicebus_namespace.service_bus_namespace.name}.servicebus.windows.net"
     SERVICE_BUS_QUEUE_NAME               = azurerm_servicebus_queue.service_bus_queue.name
     PAYLOAD_STORAGE_URL                  = azurerm_storage_account.storage_account.primary_blob_endpoint
     PAYLOAD_CONTAINER_NAME               = azurerm_storage_container.payloads.name
