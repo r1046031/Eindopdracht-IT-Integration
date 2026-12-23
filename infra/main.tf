@@ -1,15 +1,19 @@
 # The account that runs OpenTofu.
 data "azurerm_client_config" "current" {}
 
-resource "azurerm_resource_group" "resource_group" {
-  name     = local.resource_group_name
-  location = var.location
-}
-
 # Storage
 
 data "azurerm_resource_group" "resource_group" {
   name = var.resource_group_name
+}
+
+resource "azurerm_storage_account" "storage_account" {
+  name                            = local.storage_account_name
+  resource_group_name             = data.azurerm_resource_group.resource_group.name
+  location                        = var.location
+  account_tier                    = "Standard"
+  account_replication_type        = "LRS"
+  allow_nested_items_to_be_public = false
 }
 
 resource "azurerm_storage_container" "payloads" {
@@ -31,27 +35,27 @@ resource "azurerm_storage_container" "sender_code" {
 # Service Bus
 
 data "azurerm_servicebus_namespace" "service_bus_namespace" {
-  name                = local.service_bus_namespace_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  name                = var.service_bus_namespace_name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
 }
 
 resource "azurerm_servicebus_queue" "service_bus_queue" {
   name         = local.service_bus_queue_name
-  namespace_id = azurerm_servicebus_namespace.service_bus_namespace.id
+  namespace_id = data.azurerm_servicebus_namespace.service_bus_namespace.id
 }
 
 # Monitoring
 
 resource "azurerm_log_analytics_workspace" "log_analytics_workspace" {
   name                = local.log_analytics_workspace_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   sku                 = "PerGB2018"
 }
 
 resource "azurerm_application_insights" "application_insights" {
   name                = local.application_insights_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   workspace_id        = azurerm_log_analytics_workspace.log_analytics_workspace.id
   application_type    = "web"
@@ -61,14 +65,14 @@ resource "azurerm_application_insights" "application_insights" {
 
 data "azurerm_key_vault" "key_vault" {
   name                = var.keyvault_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
 }
 
 # Function Apps (Flex Consumption allows one app per plan)
 
 resource "azurerm_service_plan" "fetcher" {
   name                = local.fetcher_service_plan_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   os_type             = "Linux"
   sku_name            = "FC1"
@@ -76,7 +80,7 @@ resource "azurerm_service_plan" "fetcher" {
 
 resource "azurerm_service_plan" "sender" {
   name                = local.sender_service_plan_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   os_type             = "Linux"
   sku_name            = "FC1"
@@ -84,7 +88,7 @@ resource "azurerm_service_plan" "sender" {
 
 resource "azurerm_function_app_flex_consumption" "fetcher" {
   name                = local.fetcher_function_app_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   service_plan_id     = azurerm_service_plan.fetcher.id
   https_only          = true
@@ -109,7 +113,7 @@ resource "azurerm_function_app_flex_consumption" "fetcher" {
 
 resource "azurerm_function_app_flex_consumption" "sender" {
   name                = local.sender_function_app_name
-  resource_group_name = azurerm_resource_group.resource_group.name
+  resource_group_name = data.azurerm_resource_group.resource_group.name
   location            = var.location
   service_plan_id     = azurerm_service_plan.sender.id
   https_only          = true
@@ -160,21 +164,21 @@ resource "azurerm_role_assignment" "sender_queue" {
 }
 
 resource "azurerm_role_assignment" "fetcher_key_vault" {
-  scope                = azurerm_key_vault.key_vault.id
+  scope                = data.azurerm_key_vault.key_vault.id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_function_app_flex_consumption.fetcher.identity[0].principal_id
 }
 
 # For the mail password, which is added in the mail issue.
 resource "azurerm_role_assignment" "sender_key_vault" {
-  scope                = azurerm_key_vault.key_vault.id
+  scope                = data.azurerm_key_vault.key_vault.id
   role_definition_name = "Key Vault Secrets User"
   principal_id         = azurerm_function_app_flex_consumption.sender.identity[0].principal_id
 }
 
-# Lets the person who deploys add the secret values by hand.
+# Lets the person who deploys add the secret values, which secrets.tf does.
 resource "azurerm_role_assignment" "deployer_key_vault" {
-  scope                = azurerm_key_vault.key_vault.id
+  scope                = data.azurerm_key_vault.key_vault.id
   role_definition_name = "Key Vault Secrets Officer"
   principal_id         = data.azurerm_client_config.current.object_id
 }
