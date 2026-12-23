@@ -33,6 +33,15 @@ class Settings:
             private_calendar_url=_read_required(environment, PRIVATE_CALENDAR_URL_VARIABLE),
         )
 
+    def list_secrets(self) -> list[str]:
+        """Every value that must never reach the logs or an e-mail."""
+        return [
+            self.weatherapi_key,
+            self.schedule_ics_url,
+            self.school_extra_calendar_url,
+            self.private_calendar_url,
+        ]
+
 
 def _read_required(environment: Mapping[str, str], variable_name: str) -> str:
     value = environment.get(variable_name, "").strip()
