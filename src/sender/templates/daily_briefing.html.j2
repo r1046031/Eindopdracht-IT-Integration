@@ -1,6 +1,11 @@
-{% macro kicker(counter, label) %}
+{% macro section_header(counter, icon, name) %}
 {% set counter.number = counter.number + 1 %}
-<p class="kicker">{{ "%02d" | format(counter.number) }}<span class="kicker-divider">|</span>{{ label }}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="section-header">
+  <tr>
+    <td class="section-name-cell"><h2 class="section-name">{{ icon }} {{ name }}</h2></td>
+    <td class="section-number">{{ "%02d" | format(counter.number) }}</td>
+  </tr>
+</table>
 {% endmacro %}
 {% macro button(link, label, style) %}
 <table role="presentation" cellpadding="0" cellspacing="0" class="button-table">
@@ -37,9 +42,9 @@
 <tr><td>
 
 <header class="masthead">
-  <h1 class="masthead-title"><img src="{{ logo_data_uri }}" width="88" height="88" alt="Lotad" class="masthead-logo"> Ilona's News Letter</h1>
-  <p class="masthead-date">{{ briefing.day.strftime("%A %d %B %Y") }}</p>
-  <p class="greeting">Good morning! Here's what today looks like ☀️</p>
+  <img src="{{ logo_data_uri }}" width="200" height="205" alt="Lotad saying good morning" class="masthead-logo">
+  <h1 class="masthead-title">Ilona's News Letter</h1>
+  <p class="masthead-date">📅 {{ briefing.day.strftime("%A %d %B %Y") }}</p>
 </header>
 
 <main>
@@ -65,10 +70,11 @@
 
 <!-- Weather -->
 <section class="section">
-  {{ kicker(section, "Weather") }}
+  {{ section_header(section, "🌤️", "Weather") }}
+  <div class="section-body">
   {% if briefing.forecast %}
   {% set forecast = briefing.forecast %}
-  <h2 class="headline">{{ forecast.condition }}</h2>
+  <h3 class="headline">{{ forecast.condition }}</h3>
   <div class="forecast">
     <p class="forecast-location">{{ forecast.location }}</p>
     <p class="forecast-temperature">{{ forecast.min_temperature_c | round | int }}°–{{ forecast.max_temperature_c | round | int }}°</p>
@@ -113,24 +119,28 @@
   {% else %}
   <p>No weather data available.</p>
   {% endif %}
+  </div>
 </section>
 
 {% if briefing.clothing %}
 <!-- Clothing -->
 <section class="section">
-  {{ kicker(section, "What to wear") }}
-  <h2 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h2>
+  {{ section_header(section, "👕", "What to wear") }}
+  <div class="section-body">
+  <h3 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h3>
   <p class="subheading">When running</p>
   <p>{{ briefing.clothing.running.items | join(" · ") }}</p>
+  </div>
 </section>
 {% endif %}
 
 <!-- Calendar -->
 <section class="section">
-  {{ kicker(section, "Today") }}
+  {{ section_header(section, "📅", "Today") }}
+  <div class="section-body">
   {% set event_count = briefing.calendar.events | length %}
   {% if event_count %}
-  <h2 class="headline">{{ event_count }} {{ "thing" if event_count == 1 else "things" }} planned</h2>
+  <h3 class="headline">{{ event_count }} {{ "thing" if event_count == 1 else "things" }} planned</h3>
   <table role="presentation" cellpadding="0" cellspacing="0" class="rows">
     {% for event in briefing.calendar.events %}
     <tr>
@@ -141,22 +151,24 @@
     {% endfor %}
   </table>
   {% elif not briefing.calendar.unavailable_calendars %}
-  <h2 class="headline">Nothing planned today 🎉</h2>
+  <h3 class="headline">Nothing planned today 🎉</h3>
   {% endif %}
   {% for calendar in briefing.calendar.unavailable_calendars %}
   <p class="small error">{{ calendar.value }} calendar unavailable</p>
   {% endfor %}
+  </div>
 </section>
 
 {% if briefing.commute or (not briefing.is_commute_needed and school_calendar not in briefing.calendar.unavailable_calendars) %}
 <!-- Commute -->
 <section class="section">
-  {{ kicker(section, "Commute") }}
+  {{ section_header(section, "🚆", "Commute") }}
+  <div class="section-body">
   {% if not briefing.commute %}
-  <h2 class="headline">No commute needed today.</h2>
+  <h3 class="headline">No commute needed today.</h3>
   {% elif briefing.commute.trains %}
   {% set train = briefing.commute.trains[0] %}
-  <h2 class="headline">Take the {{ train.departure.scheduled_time | clock }}</h2>
+  <h3 class="headline">Take the {{ train.departure.scheduled_time | clock }}</h3>
   <p>
     First class at <strong>{{ briefing.commute.first_lesson_start | clock }}</strong>,
     so be in {{ school_station }} by <strong>{{ briefing.commute.target_arrival | clock }}</strong>
@@ -181,7 +193,7 @@
   </table>
   {% endif %}
   {% else %}
-  <h2 class="headline">No train in time</h2>
+  <h3 class="headline">No train in time</h3>
   <p class="error">No train arrives in time. Check the NMBS app.</p>
   {% endif %}
   {% if briefing.commute and briefing.commute.disturbances %}
@@ -192,14 +204,16 @@
     {% endfor %}
   </ul>
   {% endif %}
+  </div>
 </section>
 {% endif %}
 
 <!-- News -->
 <section class="section">
 <div class="news-card">
-  {{ kicker(section, "News") }}
-  <h2 class="headline">What's happening</h2>
+  {{ section_header(section, "📰", "News") }}
+  <div class="section-body">
+  <h3 class="headline">What's happening</h3>
   {% for heading, items in [("🇧🇪 Belgium", briefing.belgian_news), ("💻 Tech", briefing.tech_news), ("🎢 Theme parks", briefing.theme_park_news)] %}
   <p class="subheading">{{ heading }}</p>
   {% if items is none %}
@@ -214,17 +228,19 @@
   <p class="small muted">No news from the last 24 hours.</p>
   {% endif %}
   {% endfor %}
+  </div>
 </div>
 </section>
 
 {% if briefing.set_notices is none or briefing.set_notices %}
 <!-- Pokémon sets -->
 <section class="section">
-  {{ kicker(section, "Pokémon sets") }}
+  {{ section_header(section, "🃏", "Pokémon sets") }}
+  <div class="section-body">
   {% if briefing.set_notices is none %}
   <p class="small error">Pokémon sets unavailable</p>
   {% else %}
-  <h2 class="headline">Release radar</h2>
+  <h3 class="headline">Release radar</h3>
   <ul class="story-list">
     {% for notice in briefing.set_notices %}
     {% set release = notice.tcg_set.release_date %}
@@ -235,6 +251,7 @@
     {% endfor %}
   </ul>
   {% endif %}
+  </div>
 </section>
 {% endif %}
 
@@ -243,9 +260,11 @@
 {% set cat = briefing.cat_of_the_day %}
 {% set cat_scale = [1, 520 / cat.width, 420 / cat.height] | min %}
 <section class="section">
-  {{ kicker(section, "Cat of the day") }}
-  <h2 class="headline">Say hi to today's cat 🐱</h2>
+  {{ section_header(section, "🐱", "Cat of the day") }}
+  <div class="section-body">
+  <h3 class="headline">Say hi to today's cat!</h3>
   <img src="{{ cat.url }}" width="{{ (cat.width * cat_scale) | round | int }}" height="{{ (cat.height * cat_scale) | round | int }}" alt="Cat of the day" class="cat-picture">
+  </div>
 </section>
 {% endif %}
 

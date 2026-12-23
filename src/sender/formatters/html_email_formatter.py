@@ -13,7 +13,7 @@ from src.shared.models.calendar import CalendarLabel
 
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_NAME = "daily_briefing.html.j2"
-LOGO_PATH = TEMPLATES_DIRECTORY / "assets" / "lotad.webp"
+LOGO_PATH = TEMPLATES_DIRECTORY / "assets" / "lotad_good_morning.webp"
 LOGO_MEDIA_TYPE = "image/webp"
 SECONDS_PER_MINUTE = 60
 MINUTES_PER_HOUR = 60

@@ -40,8 +40,13 @@ body,
   background-color: #ffffff;
 }
 
+/* The section side padding plus the band padding equals the 40px of the masthead and footer. */
 .section {
-  padding: 0 40px 32px;
+  padding: 0 22px 48px;
+}
+
+.section-body {
+  padding: 0 18px;
 }
 
 a {
@@ -82,52 +87,57 @@ p {
 }
 
 .masthead-logo {
-  width: 88px;
-  height: 88px;
-  margin: -16px -12px -16px -20px;
-  vertical-align: middle;
-  image-rendering: pixelated;
+  display: block;
+  width: 200px;
+  height: 205px;
+  margin: 0 auto 16px;
 }
 
 .masthead-date {
   display: inline-block;
   margin: 16px 0 0;
-  padding: 6px 16px;
+  padding: 8px 20px;
   border-radius: 999px;
-  background-color: #fff1c2;
-  color: #7a5a00;
-  font-size: 14px;
+  background-color: #ffe48a;
+  color: #4a3600;
+  font-size: 17px;
   font-weight: 700;
 }
 
-.greeting {
-  margin: 18px 0 0;
-  font-size: 20px;
+/* ---------- Section headers and headlines ---------- */
+
+.section-header {
+  width: 100%;
+  margin: 0 0 18px;
+  border-collapse: separate;
+  border-radius: 14px;
+  background-color: #cfe5f1;
+  color: #1d4a61;
 }
 
-/* ---------- Section kicker and headlines ---------- */
+.section-name-cell {
+  padding: 12px 18px;
+}
 
-.kicker {
-  display: inline-block;
-  margin: 0 0 14px;
-  padding: 4px 14px;
-  border-radius: 999px;
-  background-color: #e4eff5;
-  color: #317394;
-  font-size: 13px;
+.section-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.section-number {
+  padding: 12px 18px 12px 0;
+  text-align: right;
+  font-size: 18px;
   font-weight: 700;
-}
-
-.kicker-divider {
-  padding: 0 6px;
-  color: #8fb4c8;
 }
 
 .headline {
   margin: 0 0 16px;
   overflow-wrap: break-word;
   color: #1f4d2b;
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -336,26 +346,25 @@ p {
 }
 
 .story-list a {
-  color: #ffffff;
   text-decoration: none;
 }
 
 /* ---------- News card in Lotad's body blue ---------- */
 
 .news-card {
-  padding: 20px 22px 14px;
+  padding: 18px 18px 14px;
   border-radius: 20px;
   background-color: #317394;
   color: #ffffff;
 }
 
-.news-card .kicker {
-  background-color: #285f7a;
+.news-card a {
   color: #ffffff;
 }
 
-.news-card .kicker-divider {
-  color: #94b4de;
+.news-card .section-header {
+  background-color: #1f4d63;
+  color: #ffffff;
 }
 
 .news-card .headline {
@@ -498,17 +507,13 @@ p {
   }
 
   .masthead-date {
-    background-color: #3a3112;
-    color: #ffe08a;
+    background-color: #4d4010;
+    color: #fff1c2;
   }
 
-  .kicker {
-    background-color: #24394a;
-    color: #b8daf5;
-  }
-
-  .kicker-divider {
-    color: #6f93ad;
+  .section-header {
+    background-color: #2a4a61;
+    color: #e4f2fc;
   }
 
   .rows td,
@@ -588,8 +593,8 @@ p {
     color: #b8daf5;
   }
 
-  .news-card .kicker {
-    background-color: #285f7a;
+  .news-card .section-header {
+    background-color: #1f4d63;
     color: #ffffff;
   }
 
@@ -628,10 +633,32 @@ p {
   }
 
   .masthead,
-  .section,
   .footer {
     padding-left: 20px;
     padding-right: 20px;
+  }
+
+  .section {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .section-body {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .section-name-cell {
+    padding-left: 12px;
+  }
+
+  .section-number {
+    padding-right: 12px;
+  }
+
+  .masthead-date {
+    padding: 8px 16px;
+    font-size: 16px;
   }
 
   .masthead-title {
@@ -639,11 +666,11 @@ p {
   }
 
   .headline {
-    font-size: 22px;
+    font-size: 19px;
   }
 
   .news-card {
-    padding: 16px 16px 10px;
+    padding: 12px 12px 10px;
   }
 
   .rows .time-cell {
