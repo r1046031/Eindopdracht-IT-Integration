@@ -5,12 +5,12 @@ variable "project" {
 
 variable "firstName" {
   type        = string
-  description = "Ilona"
+  default = "Ilona"
 }
 
 variable "lastName" {
   type        = string
-  description = "Defevere"
+  default = "Defevere"
 }
 
 variable "environment" {
