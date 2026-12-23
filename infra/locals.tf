@@ -1,9 +1,7 @@
 locals {
   suffix = "${var.firstName}-${var.lastName}"
 
-  resource_group_name          = "rg-${local.suffix}"
   storage_account_name         = lower(replace("sa-${local.suffix}", "-", "")) # only lowercase letters and numbers allowed
-  service_bus_namespace_name   = "sb-${local.suffix}"
   service_bus_queue_name       = "briefing-ready"
   log_analytics_workspace_name = "law-${local.suffix}"
   application_insights_name    = "ai-${local.suffix}"
