@@ -22,7 +22,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/21
 
 1. [x] **Add the Azure packages** — `azure-functions`, `azure-storage-blob` and `azure-servicebus` in `requirements.txt`; install them in the virtual environment.
 2. [x] **Read the Azure settings** — `AzureSettings` in `src/shared/settings.py` for the four existing variables, with the connection strings (and the keys inside them) kept out of `repr()` and redacted; quiet the Azure SDK request logs in `log_setup.py`. Extend the settings and log tests.
-3. [ ] **Store payloads in Blob Storage** — `src/shared/payload_store.py` saves and loads a `DailyBriefing` and saves the rendered HTML; storage errors become a `BriefingError`. Test with a fake container, including a full JSON round trip.
+3. [x] **Store payloads in Blob Storage** — `src/shared/payload_store.py` saves and loads a `DailyBriefing` and saves the rendered HTML; storage errors become a `BriefingError`. Test with a fake container, including a full JSON round trip.
 4. [ ] **Keep the seen sets in Blob Storage** — a blob version of `SetSnapshotStore`; the preview keeps the JSON file.
 5. [ ] **Define the queue message** — a `BriefingMessage` model in `src/shared/models/`, and a small publisher in `src/fetcher/`. Test that the message holds no calendar data or secrets.
 6. [ ] **Let the fallback e-mail work from a message** — move `BriefingStep` to `src/shared`, and let `FallbackEmailFormatter` take a public reason instead of an exception.
