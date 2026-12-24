@@ -12,6 +12,8 @@ from azure.storage.blob import ContainerClient, ContentSettings
 from src.shared.errors import ExternalServiceError
 
 ENCODING = "utf-8"
+JSON_MEDIA_TYPE = "application/json"
+HTML_MEDIA_TYPE = "text/html"
 
 
 class BlobStorage:

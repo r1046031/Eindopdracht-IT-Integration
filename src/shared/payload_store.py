@@ -4,13 +4,11 @@ from datetime import date, datetime, timezone
 
 from pydantic import ValidationError
 
-from src.shared.blob_storage import BlobStorage
+from src.shared.blob_storage import HTML_MEDIA_TYPE, JSON_MEDIA_TYPE, BlobStorage
 from src.shared.errors import PayloadValidationError
 from src.shared.models.briefing import DailyBriefing
 
 READ_OPERATION = "Reading the stored briefing"
-JSON_MEDIA_TYPE = "application/json"
-HTML_MEDIA_TYPE = "text/html"
 
 
 class PayloadStore:
