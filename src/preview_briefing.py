@@ -6,6 +6,7 @@ Usage: python -m src.preview_briefing [--date YYYY-MM-DD]
 """
 
 import argparse
+import base64
 import logging
 from datetime import date, datetime
 from pathlib import Path
@@ -32,6 +33,7 @@ from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarLabel
+from src.shared.models.email import EmailContent
 from src.shared.redacting_formatter import RedactingFormatter
 from src.shared.set_snapshot_store import JsonFileSetSnapshotStore
 from src.shared.settings import Settings
@@ -49,12 +51,12 @@ def main() -> None:
     _configure_logging()
     day = _parse_day()
     load_dotenv()
-    output_path = _write_html(make_email(day), day)
+    output_path = _write_html(embed_images(make_email(day)), day)
     print(f"Briefing written to {output_path.resolve()}")
 
 
-def make_email(day: date) -> str:
-    """The briefing as HTML, or the fallback e-mail when any step fails unexpectedly."""
+def make_email(day: date) -> EmailContent:
+    """The briefing mail, or the fallback e-mail when any step fails unexpectedly."""
     current_step = BriefingStep.READING_SETTINGS
     try:
         settings = Settings.from_environment()
@@ -66,6 +68,15 @@ def make_email(day: date) -> str:
     except Exception as error:
         logger.exception("The briefing failed while %s", current_step.value)
         return FallbackEmailFormatter().format(day, error, current_step)
+
+
+def embed_images(email: EmailContent) -> str:
+    """The mail's HTML with its images inside, so the preview file works on its own."""
+    html = email.html
+    for image in email.inline_images:
+        encoded = base64.b64encode(image.data).decode("ascii")
+        html = html.replace(f"cid:{image.content_id}", f"data:{image.media_type};base64,{encoded}")
+    return html
 
 
 def _gather_briefing(settings: Settings, day: date) -> DailyBriefing:

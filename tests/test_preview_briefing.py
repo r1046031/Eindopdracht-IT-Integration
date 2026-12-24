@@ -53,7 +53,7 @@ def use_builder(monkeypatch, build) -> None:
 def test_working_briefing_gives_the_normal_email(monkeypatch):
     use_builder(monkeypatch, make_briefing)
 
-    html = preview_briefing.make_email(TEST_DAY)
+    html = preview_briefing.make_email(TEST_DAY).html
 
     assert "<!-- Weather -->" in html
     assert "could not be made" not in html
@@ -62,7 +62,7 @@ def test_working_briefing_gives_the_normal_email(monkeypatch):
 def test_missing_setting_gives_the_fallback_email(monkeypatch):
     monkeypatch.delenv(WEATHERAPI_KEY_VARIABLE)
 
-    html = preview_briefing.make_email(TEST_DAY)
+    html = preview_briefing.make_email(TEST_DAY).html
 
     assert "Got this error: MissingSettingError while reading the settings." in html
 
@@ -73,7 +73,7 @@ def test_failing_build_gives_the_fallback_email_without_secrets(monkeypatch, cap
 
     use_builder(monkeypatch, fail)
 
-    html = preview_briefing.make_email(TEST_DAY)
+    html = preview_briefing.make_email(TEST_DAY).html
 
     assert "Got this error: RuntimeError while gathering the data." in html
     assert "Traceback" in caplog.text
@@ -90,7 +90,7 @@ def test_broken_template_gives_the_fallback_email(monkeypatch, tmp_path):
         partial(HtmlEmailFormatter, templates_directory=tmp_path),
     )
 
-    html = preview_briefing.make_email(TEST_DAY)
+    html = preview_briefing.make_email(TEST_DAY).html
 
     assert "Got this error: TemplateSyntaxError while creating the e-mail." in html
 
@@ -103,6 +103,15 @@ def test_missing_logo_gives_the_fallback_email(monkeypatch, tmp_path):
         partial(HtmlEmailFormatter, logo_path=tmp_path / "missing.webp"),
     )
 
-    html = preview_briefing.make_email(TEST_DAY)
+    html = preview_briefing.make_email(TEST_DAY).html
 
     assert "Got this error: FileNotFoundError while creating the e-mail." in html
+
+
+def test_preview_shows_the_logo_without_a_separate_file(monkeypatch):
+    use_builder(monkeypatch, make_briefing)
+
+    html = preview_briefing.embed_images(preview_briefing.make_email(TEST_DAY))
+
+    assert '<img src="data:image/webp;base64,' in html
+    assert "cid:" not in html

@@ -1,20 +1,22 @@
-"""Render a DailyBriefing as e-mail-safe HTML."""
+"""Render a DailyBriefing as an e-mail with e-mail-safe HTML."""
 
-import base64
 from datetime import datetime, time, timedelta
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 
 from src.shared.constants.commute import CYCLING_BUFFER, SCHOOL_STATION
+from src.shared.constants.email import DAY_FORMAT, NEWSLETTER_NAME
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.models.briefing import DailyBriefing
+from src.shared.models.email import EmailContent, InlineImage
 from src.shared.models.source import CALENDAR_SOURCES, SourceName
 
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_NAME = "daily_briefing.html.j2"
 LOGO_PATH = TEMPLATES_DIRECTORY / "assets" / "lotad_good_morning.webp"
 LOGO_MEDIA_TYPE = "image/webp"
+LOGO_CONTENT_ID = "lotad-logo"
 SECONDS_PER_MINUTE = 60
 MINUTES_PER_HOUR = 60
 CLOCK_FORMAT = "%H:%M"
@@ -22,7 +24,9 @@ CLOCK_FORMAT = "%H:%M"
 
 class HtmlEmailFormatter:
     def __init__(self, templates_directory: Path = TEMPLATES_DIRECTORY, logo_path: Path = LOGO_PATH) -> None:
-        self._logo_data_uri = encode_data_uri(logo_path, LOGO_MEDIA_TYPE)
+        self._logo = InlineImage(
+            content_id=LOGO_CONTENT_ID, media_type=LOGO_MEDIA_TYPE, data=logo_path.read_bytes()
+        )
         self._environment = Environment(
             loader=FileSystemLoader(templates_directory),
             autoescape=select_autoescape(["html", "j2"]),
@@ -37,22 +41,25 @@ class HtmlEmailFormatter:
         self._environment.filters["countdown"] = format_release_countdown
         self._environment.filters["euro"] = format_euro
 
-    def format(self, briefing: DailyBriefing) -> str:
+    def format(self, briefing: DailyBriefing) -> EmailContent:
+        title = f"{NEWSLETTER_NAME} · {briefing.day.strftime(DAY_FORMAT)}"
+        return EmailContent(
+            subject=title,
+            html=self._render_html(briefing),
+            plain_text=f"{title}\n\nOpen this mail in an app that shows HTML to read the briefing.\n",
+            inline_images=(self._logo,),
+        )
+
+    def _render_html(self, briefing: DailyBriefing) -> str:
         template = self._environment.get_template(TEMPLATE_NAME)
         return template.render(
             briefing=briefing,
-            logo_data_uri=self._logo_data_uri,
+            logo_content_id=self._logo.content_id,
             school_station=SCHOOL_STATION,
             sources=SourceName,
             calendar_sources=list(CALENDAR_SOURCES.values()),
             cycling_buffer_minutes=int(CYCLING_BUFFER.total_seconds() // SECONDS_PER_MINUTE),
         )
-
-
-def encode_data_uri(path: Path, media_type: str) -> str:
-    """Inline a small image so the preview shows it without a separate file."""
-    encoded = base64.b64encode(path.read_bytes()).decode("ascii")
-    return f"data:{media_type};base64,{encoded}"
 
 
 def format_clock_time(moment: datetime) -> str:

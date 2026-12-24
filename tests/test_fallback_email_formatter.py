@@ -6,11 +6,16 @@ from src.sender.formatters.fallback_email_formatter import (
     BriefingStep,
     FallbackEmailFormatter,
 )
+from src.shared.models.email import EmailContent
 from tests.conftest import TEST_DAY
 
 
-def render(error: Exception = KeyError("dummy-secret")) -> str:
+def make_email(error: Exception = KeyError("dummy-secret")) -> EmailContent:
     return FallbackEmailFormatter().format(TEST_DAY, error, BriefingStep.GATHERING_DATA)
+
+
+def render() -> str:
+    return make_email().html
 
 
 def test_fallback_says_what_failed_and_when():
@@ -23,7 +28,7 @@ def test_fallback_says_what_failed_and_when():
 
 
 def test_fallback_never_shows_the_error_text():
-    assert "dummy-secret" not in render()
+    assert "dummy-secret" not in make_email().model_dump_json()
 
 
 def test_fallback_links_to_sites_to_check():
@@ -45,3 +50,11 @@ def test_fallback_supports_dark_mode_without_green_backgrounds_or_capitals():
     assert "prefers-color-scheme: dark" in STYLES
     assert backgrounds == {"#eef2f5", "#ffffff", "#0f1418", "#1a2127"}
     assert "uppercase" not in STYLES
+
+
+def test_fallback_subject_and_plain_text_say_what_happened():
+    email = make_email()
+
+    assert email.subject == "Ilona's News Letter · Monday 30 November 2026 could not be made"
+    assert "Got this error: KeyError while gathering the data." in email.plain_text
+    assert all(link in email.plain_text for _, link in FALLBACK_LINKS)
