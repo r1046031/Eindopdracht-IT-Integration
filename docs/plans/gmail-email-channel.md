@@ -22,7 +22,7 @@ Issue: [#19](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/19)
 ## Implementation plan
 
 1. [x] **Add the e-mail settings** — `EmailSettings` in `src/shared/settings.py` with `from_environment()` and `list_secrets()`, both fields hidden from `repr()`; add the empty placeholders to `.env.example`; test missing values, `repr()`, and the secrets list.
-2. [ ] **Add the e-mail model** — `src/shared/models/email.py` with `EmailContent` (subject, HTML, plain text, inline images) and `InlineImage` (content ID, media type, bytes).
+2. [x] **Add the e-mail model** — `src/shared/models/email.py` with `EmailContent` (subject, HTML, plain text, inline images) and `InlineImage` (content ID, media type, bytes).
 3. [ ] **Return `EmailContent` from both formatters** — `HtmlEmailFormatter` points the logo to `cid:` and includes the image; `FallbackEmailFormatter` has no images. Both add a subject and a short plain-text alternative. In the same step, the preview replaces each `cid:` with a `data:` URI, so its file still works on its own. Update the tests.
 4. [ ] **Share the briefing creation** — move `make_email` and its helpers from `src/preview_briefing.py` to `src/briefing_email.py`, so the preview and the send command use the same code, including the fallback. Log redaction must also cover the Gmail credentials, even when reading the other settings fails.
 5. [ ] **Share the retry wait** — make the backoff function in `src/shared/http_retry.py` public, so the channel uses the same `RetryPolicy` and delays.
