@@ -56,3 +56,8 @@ class PayloadValidationError(BriefingError):
     @property
     def public_reason(self) -> str:
         return "the service sent an unexpected answer"
+
+
+def describe_for_reader(error: Exception) -> str:
+    """What the e-mail may say about an error: never its text, because that can hold secrets."""
+    return error.public_reason if isinstance(error, BriefingError) else type(error).__name__

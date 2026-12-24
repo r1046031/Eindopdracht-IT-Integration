@@ -65,7 +65,7 @@ def test_missing_setting_gives_the_fallback_email(monkeypatch):
 
     html = briefing_email.make_email(TEST_DAY).html
 
-    assert "Got this error: MissingSettingError while reading the settings." in html
+    assert "Got this error: the setting WEATHERAPI_KEY is missing while reading the settings." in html
 
 
 def test_failing_build_gives_the_fallback_email_without_secrets(monkeypatch, caplog):

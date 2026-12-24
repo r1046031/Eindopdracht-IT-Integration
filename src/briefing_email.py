@@ -25,11 +25,12 @@ from src.fetcher.clients.tweakers_client import TweakersClient, TweakersClientSe
 from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
 from src.sender.formatters.fallback_email_formatter import FallbackEmailFormatter
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
+from src.shared.errors import describe_for_reader
 from src.shared.log_setup import hide_secrets_in_logs
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarLabel
 from src.shared.models.email import EmailContent
-from src.shared.models.message import BriefingStep
+from src.shared.models.message import BriefingFailure, BriefingStep
 from src.shared.set_snapshot_store import JsonFileSetSnapshotStore
 from src.shared.settings import Settings
 
@@ -52,7 +53,8 @@ def make_email(day: date) -> EmailContent:
         return HtmlEmailFormatter().format(briefing)
     except Exception as error:
         logger.exception("The briefing failed while %s", current_step.value)
-        return FallbackEmailFormatter().format(day, error, current_step)
+        failure = BriefingFailure(step=current_step, reason=describe_for_reader(error))
+        return FallbackEmailFormatter().format(day, failure)
 
 
 def _gather_briefing(settings: Settings, day: date) -> DailyBriefing:

@@ -5,6 +5,7 @@ from src.shared.errors import (
     ExternalServiceError,
     MissingSettingError,
     PayloadValidationError,
+    describe_for_reader,
 )
 
 
@@ -33,3 +34,11 @@ def test_public_reason_is_short_and_clear(error, expected):
 def test_raw_details_reach_the_logs_but_not_the_public_reason(error):
     assert "dummy-secret" in str(error)
     assert "dummy-secret" not in error.public_reason
+
+
+def test_reader_sees_the_public_reason_of_our_own_errors():
+    assert describe_for_reader(MissingSettingError("KEY")) == "the setting KEY is missing"
+
+
+def test_reader_sees_only_the_type_of_other_errors():
+    assert describe_for_reader(KeyError("dummy-secret")) == "KeyError"
