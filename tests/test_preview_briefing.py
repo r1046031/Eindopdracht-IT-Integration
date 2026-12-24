@@ -1,4 +1,4 @@
-from src.preview_briefing import embed_images
+from src.sender.formatters.image_embedder import embed_images
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from tests.test_html_email_formatter import make_briefing
 
