@@ -1,4 +1,4 @@
-"""One bounded retry policy for every outgoing HTTP call."""
+"""One bounded retry policy for every outgoing call, and the HTTP helper that uses it."""
 
 import logging
 import random
@@ -42,7 +42,7 @@ def send_with_retry(
             reason = type(error).__name__
             if is_last_attempt:
                 raise ExternalServiceError(operation, reason, attempt) from error
-            _wait_before_retry(operation, reason, attempt, policy)
+            wait_before_retry(operation, reason, attempt, policy)
             continue
         except (httpx.RequestError, httpx.InvalidURL) as error:
             raise ExternalServiceError(operation, type(error).__name__, attempt) from error
@@ -53,7 +53,7 @@ def send_with_retry(
         if not _is_transient(response.status_code) or is_last_attempt:
             logger.error("%s failed with %s on attempt %d", operation, reason, attempt)
             raise ExternalServiceError(operation, reason, attempt)
-        _wait_before_retry(operation, reason, attempt, policy, _retry_after_seconds(response))
+        wait_before_retry(operation, reason, attempt, policy, _retry_after_seconds(response))
 
     raise ExternalServiceError(operation, "no attempts were made", 0)
 
@@ -67,13 +67,14 @@ def _retry_after_seconds(response: httpx.Response) -> float | None:
     return float(header_value) if header_value.isdigit() else None
 
 
-def _wait_before_retry(
+def wait_before_retry(
     operation: str,
     reason: str,
     attempt: int,
     policy: RetryPolicy,
     retry_after_seconds: float | None = None,
 ) -> None:
+    """Log the failed attempt, then wait: as long as the server asks, else a growing delay."""
     backoff_seconds = policy.base_delay_seconds * 2 ** (attempt - 1)
     jitter_seconds = random.uniform(0, policy.base_delay_seconds)
     delay_seconds = retry_after_seconds or backoff_seconds + jitter_seconds

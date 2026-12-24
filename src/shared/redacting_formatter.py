@@ -13,9 +13,13 @@ class RedactingFormatter(logging.Formatter):
 
     def __init__(self, log_format: str, secrets: Iterable[str]) -> None:
         super().__init__(log_format)
-        forms = {form for secret in secrets for form in _list_written_forms(secret)}
+        self._secret_forms: list[str] = []
+        self.add_secrets(secrets)
+
+    def add_secrets(self, secrets: Iterable[str]) -> None:
+        new_forms = {form for secret in secrets for form in _list_written_forms(secret)}
         # The longest form goes first, so a full link is replaced before a part of it.
-        self._secret_forms = sorted(forms, key=len, reverse=True)
+        self._secret_forms = sorted(new_forms.union(self._secret_forms), key=len, reverse=True)
 
     def format(self, record: logging.LogRecord) -> str:
         text = super().format(record)

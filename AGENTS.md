@@ -22,20 +22,24 @@ Project: IT Integration Eindopdracht
 
 ## Current status
 
-The fetching and formatting code exists and runs locally; Azure triggers, Blob Storage, Service Bus, and sending do not exist yet.
+The fetching, formatting and sending code exists and runs locally; Azure triggers, Blob Storage, and Service Bus do not exist yet.
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
 - `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only marks its own section, with its reason in `DailyBriefing.failures`.
 - `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, line disruption filter, calendar merge, daylight, news selection, set release reminders, card availability).
 - `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
 - `src/shared/errors.py`: the exceptions. Only `public_reason` may be shown in an e-mail; the exception text is for the logs.
-- `src/shared/settings.py`: loads the secret settings from environment variables.
-- `src/shared/redacting_formatter.py`: log formatter that replaces the secret settings with `[redacted]`.
-- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`). Source-specific constants live at the top of their client module.
+- `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources and `EmailSettings` for the Gmail account, so making a briefing does not need the Gmail credentials.
+- `src/shared/log_setup.py` with `src/shared/redacting_formatter.py`: logging that replaces the secret settings with `[redacted]`.
+- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`, `email`). Source-specific constants live at the top of their client module.
 - `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
 - `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
 - `src/sender/formatters/fallback_email_formatter.py`: renders a simple e-mail when the whole briefing fails; it uses no template, stylesheet or image file.
-- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing, or the fallback e-mail when that fails, and writes it to `output/`.
+- Both formatters return an `EmailContent` (`src/shared/models/email.py`): subject, HTML, plain text, and inline images. The HTML refers to an image with `cid:`, because Gmail does not show `data:` URIs.
+- `src/sender/channels/email_channel.py`: sends an `EmailContent` through Gmail SMTP. SMTP errors can quote addresses, so only their type or status code may be logged.
+- `src/briefing_email.py`: makes the e-mail for a day, or the fallback e-mail when that fails; both commands below use it.
+- `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing, or the fallback e-mail when that fails, and writes it to `output/` with its images embedded.
+- `python -m src.send_briefing [--date YYYY-MM-DD]`: sends that same e-mail, for now to the Gmail account itself.
 
 ## Scope
 
@@ -72,7 +76,7 @@ Integrated sources:
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
 - Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.
 
-Destination (not integrated yet): Microsoft Teams (Adaptive Card webhook) and/or email (Outlook / Microsoft Graph / SMTP).
+Destination: e-mail through Gmail SMTP (`GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`), from a Google account used only for the briefing.
 
 ## Workflow
 

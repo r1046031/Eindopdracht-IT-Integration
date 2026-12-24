@@ -7,6 +7,9 @@ from datetime import date
 from enum import Enum
 from html import escape
 
+from src.shared.constants.email import DAY_FORMAT, NEWSLETTER_NAME
+from src.shared.models.email import EmailContent
+
 FALLBACK_LINKS = (
     ("🚆 Trains on NMBS", "https://www.belgiantrain.be/nl"),
     ("🌤️ Weather on KMI", "https://www.meteo.be/nl/brugge"),
@@ -45,23 +48,31 @@ class BriefingStep(str, Enum):
 
 
 class FallbackEmailFormatter:
-    def format(self, day: date, error: Exception, failed_step: BriefingStep) -> str:
+    def format(self, day: date, error: Exception, failed_step: BriefingStep) -> EmailContent:
         """Name only the error type, because the error text can contain secrets."""
         reason = f"{type(error).__name__} while {failed_step.value}"
-        return f"""<!DOCTYPE html>
+        return EmailContent(
+            subject=f"{NEWSLETTER_NAME} · {day.strftime(DAY_FORMAT)} could not be made",
+            html=_render_html(day, reason),
+            plain_text=_render_plain_text(day, reason),
+        )
+
+
+def _render_html(day: date, reason: str) -> str:
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Ilona's News Letter · {day:%A %d %B %Y}</title>
+<title>{NEWSLETTER_NAME} · {day:{DAY_FORMAT}}</title>
 <style>{STYLES}</style>
 </head>
 <body>
 <main class="card">
-<h1>Ilona's News Letter</h1>
-<p>📅 {day:%A %d %B %Y}</p>
+<h1>{NEWSLETTER_NAME}</h1>
+<p>📅 {day:{DAY_FORMAT}}</p>
 <p><strong>Today's briefing could not be made.</strong></p>
 <p class="error">Got this error: {escape(reason)}.</p>
 <p>The details are in the logs. You can check these yourself for now:</p>
@@ -72,6 +83,15 @@ class FallbackEmailFormatter:
 </body>
 </html>
 """
+
+
+def _render_plain_text(day: date, reason: str) -> str:
+    links = "\n".join(f"{label}: {link}" for label, link in FALLBACK_LINKS)
+    return (
+        f"{NEWSLETTER_NAME} · {day.strftime(DAY_FORMAT)}\n\n"
+        f"Today's briefing could not be made. Got this error: {reason}.\n\n"
+        f"The details are in the logs. You can check these yourself for now:\n{links}\n"
+    )
 
 
 def _render_links() -> str:

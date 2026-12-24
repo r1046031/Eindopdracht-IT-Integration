@@ -4,6 +4,8 @@ from datetime import date, datetime, time, timedelta, timezone
 import pytest
 
 from src.sender.formatters.html_email_formatter import (
+    LOGO_CONTENT_ID,
+    LOGO_PATH,
     HtmlEmailFormatter,
     format_clock_time,
     format_day_length,
@@ -107,7 +109,7 @@ def make_briefing(**overrides) -> DailyBriefing:
 
 
 def render(**overrides) -> str:
-    return HtmlEmailFormatter().format(make_briefing(**overrides))
+    return HtmlEmailFormatter().format(make_briefing(**overrides)).html
 
 
 def failure_text(source_name: str) -> str:
@@ -473,7 +475,7 @@ def test_title_shows_name_and_lotad_sprite():
     html = render()
 
     assert "Ilona's News Letter</h1>" in html
-    assert '<img src="data:image/webp;base64,' in html
+    assert f'<img src="cid:{LOGO_CONTENT_ID}"' in html
     assert 'alt="Lotad saying good morning"' in html
 
 
@@ -605,3 +607,14 @@ def test_missing_cat_hides_the_section():
 
     assert 'class="cat-picture"' not in html
     assert "Cat of the day</h2>" not in html
+
+
+def test_email_carries_the_logo_a_subject_and_plain_text():
+    email = HtmlEmailFormatter().format(make_briefing())
+
+    assert email.subject == "Ilona's News Letter · Monday 30 November 2026"
+    assert "Monday 30 November 2026" in email.plain_text
+    assert "<" not in email.plain_text
+    assert [(image.content_id, image.data) for image in email.inline_images] == [
+        (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
+    ]
