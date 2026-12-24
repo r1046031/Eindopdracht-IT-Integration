@@ -4,11 +4,11 @@ It needs no template, stylesheet or image file, so it still works when those are
 """
 
 from datetime import date
-from enum import Enum
 from html import escape
 
 from src.shared.constants.email import DAY_FORMAT, NEWSLETTER_NAME
 from src.shared.models.email import EmailContent
+from src.shared.models.message import BriefingFailure
 
 FALLBACK_LINKS = (
     ("🚆 Trains on NMBS", "https://www.belgiantrain.be/nl"),
@@ -39,18 +39,9 @@ a { color: #2f6f9f; }
 """
 
 
-class BriefingStep(str, Enum):
-    """The step that was running when the briefing failed."""
-
-    READING_SETTINGS = "reading the settings"
-    GATHERING_DATA = "gathering the data"
-    CREATING_EMAIL = "creating the e-mail"
-
-
 class FallbackEmailFormatter:
-    def format(self, day: date, error: Exception, failed_step: BriefingStep) -> EmailContent:
-        """Name only the error type, because the error text can contain secrets."""
-        reason = f"{type(error).__name__} while {failed_step.value}"
+    def format(self, day: date, failure: BriefingFailure) -> EmailContent:
+        reason = f"{failure.reason} while {failure.step.value}"
         return EmailContent(
             subject=f"{NEWSLETTER_NAME} · {day.strftime(DAY_FORMAT)} could not be made",
             html=_render_html(day, reason),

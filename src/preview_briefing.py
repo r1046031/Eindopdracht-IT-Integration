@@ -5,7 +5,6 @@ When the briefing cannot be made, the file holds the fallback e-mail instead.
 Usage: python -m src.preview_briefing [--date YYYY-MM-DD]
 """
 
-import base64
 from datetime import date
 from pathlib import Path
 
@@ -13,8 +12,8 @@ from dotenv import load_dotenv
 
 from src.briefing_email import make_email
 from src.command_line import parse_day
+from src.sender.formatters.image_embedder import embed_images
 from src.shared.log_setup import configure_logging
-from src.shared.models.email import EmailContent
 
 OUTPUT_DIRECTORY = Path("output")
 
@@ -25,15 +24,6 @@ def main() -> None:
     load_dotenv()
     output_path = _write_html(embed_images(make_email(day)), day)
     print(f"Briefing written to {output_path.resolve()}")
-
-
-def embed_images(email: EmailContent) -> str:
-    """The mail's HTML with its images inside, so the preview file works on its own."""
-    html = email.html
-    for image in email.inline_images:
-        encoded = base64.b64encode(image.data).decode("ascii")
-        html = html.replace(f"cid:{image.content_id}", f"data:{image.media_type};base64,{encoded}")
-    return html
 
 
 def _write_html(html: str, day: date) -> Path:

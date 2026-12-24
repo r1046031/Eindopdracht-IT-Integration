@@ -4,6 +4,7 @@ from functools import partial
 import pytest
 
 from src import briefing_email
+from src.fetcher import briefing_gatherer
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.log_setup import hide_secrets_in_logs
 from src.shared.settings import (
@@ -48,7 +49,7 @@ def use_builder(monkeypatch, build) -> None:
         def build(self, day):
             return build()
 
-    monkeypatch.setattr(briefing_email, "BriefingBuilder", FakeBuilder)
+    monkeypatch.setattr(briefing_gatherer, "BriefingBuilder", FakeBuilder)
 
 
 def test_working_briefing_gives_the_normal_email(monkeypatch):
@@ -65,7 +66,7 @@ def test_missing_setting_gives_the_fallback_email(monkeypatch):
 
     html = briefing_email.make_email(TEST_DAY).html
 
-    assert "Got this error: MissingSettingError while reading the settings." in html
+    assert "Got this error: the setting WEATHERAPI_KEY is missing while reading the settings." in html
 
 
 def test_failing_build_gives_the_fallback_email_without_secrets(monkeypatch, caplog):

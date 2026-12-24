@@ -1,0 +1,16 @@
+# Never publish secrets
+.env
+.env.*
+local.settings.json
+infra
+
+# Not needed in Azure
+.git
+.venv
+.agents
+.claude
+.pytest_cache
+__pycache__
+output
+tests
+docs

@@ -7,11 +7,15 @@ from src.shared.redacting_formatter import RedactingFormatter
 
 LOG_FORMAT = "%(levelname)s %(name)s: %(message)s"
 
+# httpx logs full request URLs at INFO level, and those carry the API key and calendar links.
+# The Azure packages log every request and its headers, which only hides our own messages.
+NOISY_LOGGERS = ("httpx", "azure")
+
 
 def configure_logging() -> None:
     logging.basicConfig(level=logging.INFO, format=LOG_FORMAT)
-    # httpx logs full request URLs at INFO level, and those carry the API key and calendar links.
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    for name in NOISY_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
 
 
 def hide_secrets_in_logs(secrets: Iterable[str]) -> None:

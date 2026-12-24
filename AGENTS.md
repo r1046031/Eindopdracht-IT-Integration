@@ -22,17 +22,24 @@ Project: IT Integration Eindopdracht
 
 ## Current status
 
-The fetching, formatting and sending code exists and runs locally; Azure triggers, Blob Storage, and Service Bus do not exist yet.
+The fetching, formatting and sending code exists and runs locally. The Azure triggers, Blob Storage and Service Bus code exists and is tested without Azure, but is not published yet.
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
 - `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only marks its own section, with its reason in `DailyBriefing.failures`.
+- `src/fetcher/briefing_gatherer.py`: connects the builder to the real sources; shared by the fetcher and the local commands.
+- `function_app.py`: where Azure starts. Both Function Apps get the same code; `FUNCTION_APP_ROLE` (`fetcher` or `sender`) decides which blueprint is registered.
+- `src/fetcher/timer_trigger.py` with `src/fetcher/briefing_fetcher.py`: the 06:45 timer and one fetcher run. A failing run still puts a message on the queue, with the failed step and public reason.
+- `src/fetcher/message_publisher.py`: puts a `BriefingMessage` (`src/shared/models/message.py`) on the queue, scheduled for 07:00 Belgian time. The message never holds calendar data.
+- `src/sender/queue_trigger.py` with `src/sender/briefing_sender.py`: the Service Bus trigger and one sender run. The stored copy of the mail shows that a message was already handled.
+- `src/shared/blob_storage.py` with `src/shared/payload_store.py`: the files in the `payloads` container.
+- `src/shared/azure_errors.py` and `src/shared/safe_errors.py`: no Azure error text or secret may leave a trigger, because Azure logs that error without redaction.
 - `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, line disruption filter, calendar merge, daylight, news selection, set release reminders, card availability).
 - `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
 - `src/shared/errors.py`: the exceptions. Only `public_reason` may be shown in an e-mail; the exception text is for the logs.
-- `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources and `EmailSettings` for the Gmail account, so making a briefing does not need the Gmail credentials.
+- `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources, `EmailSettings` for the Gmail account and `AzureSettings` for storage and the queue, so making a briefing locally needs only the first.
 - `src/shared/log_setup.py` with `src/shared/redacting_formatter.py`: logging that replaces the secret settings with `[redacted]`.
-- `src/shared/constants/`: non-secret constants per topic (`timezone`, `commute`, `weather`, `email`). Source-specific constants live at the top of their client module.
-- `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs (local JSON file for now).
+- `src/shared/constants/`: non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`). Source-specific constants live at the top of their client module.
+- `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs, in a local JSON file for the local commands and in Blob Storage for the fetcher.
 - `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
 - `src/sender/formatters/fallback_email_formatter.py`: renders a simple e-mail when the whole briefing fails; it uses no template, stylesheet or image file.
 - Both formatters return an `EmailContent` (`src/shared/models/email.py`): subject, HTML, plain text, and inline images. The HTML refers to an image with `cid:`, because Gmail does not show `data:` URIs.
@@ -54,7 +61,7 @@ Not allowed (the owner does these):
 
 If a task needs something outside the allowed list, stop and tell the owner what is needed instead of doing it.
 
-## Target data flow (not yet implemented)
+## Target data flow (implemented, not yet published)
 
 1. The fetcher's timer trigger fires each morning.
 2. The fetcher queries the source APIs and aggregates the results.

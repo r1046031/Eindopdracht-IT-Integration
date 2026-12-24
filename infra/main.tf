@@ -103,7 +103,7 @@ resource "azurerm_key_vault_access_policy" "fetcher" {
   secret_permissions = ["Get"]
 }
 
-# For the mail password, which is added in the mail issue.
+# For the Gmail address and app password.
 resource "azurerm_key_vault_access_policy" "sender" {
   key_vault_id       = azurerm_key_vault.key_vault.id
   tenant_id          = data.azurerm_client_config.current.tenant_id
@@ -145,6 +145,7 @@ resource "azurerm_function_app_flex_consumption" "fetcher" {
   storage_access_key          = azurerm_storage_account.storage_account.primary_access_key
 
   app_settings = merge(local.shared_app_settings, local.fetcher_secret_references, {
+    FUNCTION_APP_ROLE             = "fetcher"
     SERVICE_BUS_CONNECTION_STRING = azurerm_servicebus_queue_authorization_rule.fetcher.primary_connection_string
   })
 
@@ -172,7 +173,8 @@ resource "azurerm_function_app_flex_consumption" "sender" {
   storage_authentication_type = "StorageAccountConnectionString"
   storage_access_key          = azurerm_storage_account.storage_account.primary_access_key
 
-  app_settings = merge(local.shared_app_settings, {
+  app_settings = merge(local.shared_app_settings, local.sender_secret_references, {
+    FUNCTION_APP_ROLE             = "sender"
     SERVICE_BUS_CONNECTION_STRING = azurerm_servicebus_queue_authorization_rule.sender.primary_connection_string
   })
 

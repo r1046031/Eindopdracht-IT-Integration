@@ -21,7 +21,7 @@ from src.shared.advice.set_release_tracker import collect_set_ids, find_set_noti
 from src.shared.advice.weather_alerts import describe_alerts
 from src.shared.constants.commute import COMMUTE_STATION_NAMES, HOME_STATION, SCHOOL_STATION
 from src.shared.constants.weather import HOME_LOCATION, SCHOOL_LOCATION
-from src.shared.errors import BriefingError
+from src.shared.errors import BriefingError, describe_for_reader
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability, CardWatch, PriceGuideEntry
@@ -219,9 +219,5 @@ def _load_or_record_failure(
         return load()
     except (BriefingError, OSError) as error:
         logger.error("%s could not be loaded: %s", source.value, error)
-        failures[source] = _describe_for_reader(error)
+        failures[source] = describe_for_reader(error)
         return None
-
-
-def _describe_for_reader(error: BriefingError | OSError) -> str:
-    return error.public_reason if isinstance(error, BriefingError) else type(error).__name__

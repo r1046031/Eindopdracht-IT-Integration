@@ -3,15 +3,16 @@ import re
 from src.sender.formatters.fallback_email_formatter import (
     FALLBACK_LINKS,
     STYLES,
-    BriefingStep,
     FallbackEmailFormatter,
 )
 from src.shared.models.email import EmailContent
+from src.shared.models.message import BriefingFailure, BriefingStep
 from tests.conftest import TEST_DAY
 
 
-def make_email(error: Exception = KeyError("dummy-secret")) -> EmailContent:
-    return FallbackEmailFormatter().format(TEST_DAY, error, BriefingStep.GATHERING_DATA)
+def make_email(reason: str = "KeyError") -> EmailContent:
+    failure = BriefingFailure(step=BriefingStep.GATHERING_DATA, reason=reason)
+    return FallbackEmailFormatter().format(TEST_DAY, failure)
 
 
 def render() -> str:
@@ -27,8 +28,8 @@ def test_fallback_says_what_failed_and_when():
     assert "The details are in the logs." in html
 
 
-def test_fallback_never_shows_the_error_text():
-    assert "dummy-secret" not in make_email().model_dump_json()
+def test_fallback_escapes_the_reason():
+    assert "&lt;b&gt; while" in make_email(reason="<b>").html
 
 
 def test_fallback_links_to_sites_to_check():
