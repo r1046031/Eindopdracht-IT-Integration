@@ -20,6 +20,12 @@ def test_email_settings_are_read_from_the_environment():
     assert settings.gmail_app_password == "dummy-app-password"
 
 
+def test_spaces_in_a_copied_app_password_are_removed():
+    environment = ENVIRONMENT | {GMAIL_APP_PASSWORD_VARIABLE: "abcd efgh\u00a0ijkl mnop"}
+
+    assert EmailSettings.from_environment(environment).gmail_app_password == "abcdefghijklmnop"
+
+
 @pytest.mark.parametrize("variable", [GMAIL_ADDRESS_VARIABLE, GMAIL_APP_PASSWORD_VARIABLE])
 @pytest.mark.parametrize("missing_value", [None, "", "   "])
 def test_missing_email_setting_names_the_variable(variable, missing_value):

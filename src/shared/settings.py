@@ -53,9 +53,11 @@ class EmailSettings:
 
     @classmethod
     def from_environment(cls, environment: Mapping[str, str] = os.environ) -> "EmailSettings":
+        app_password = _read_required(environment, GMAIL_APP_PASSWORD_VARIABLE)
         return cls(
             gmail_address=_read_required(environment, GMAIL_ADDRESS_VARIABLE),
-            gmail_app_password=_read_required(environment, GMAIL_APP_PASSWORD_VARIABLE),
+            # Google shows the password in groups, and copying it can add (non-breaking) spaces.
+            gmail_app_password="".join(app_password.split()),
         )
 
     def list_secrets(self) -> list[str]:
