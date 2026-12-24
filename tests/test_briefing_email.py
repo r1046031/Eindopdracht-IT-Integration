@@ -4,6 +4,7 @@ from functools import partial
 import pytest
 
 from src import briefing_email
+from src.fetcher import briefing_gatherer
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.log_setup import hide_secrets_in_logs
 from src.shared.settings import (
@@ -48,7 +49,7 @@ def use_builder(monkeypatch, build) -> None:
         def build(self, day):
             return build()
 
-    monkeypatch.setattr(briefing_email, "BriefingBuilder", FakeBuilder)
+    monkeypatch.setattr(briefing_gatherer, "BriefingBuilder", FakeBuilder)
 
 
 def test_working_briefing_gives_the_normal_email(monkeypatch):
