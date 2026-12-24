@@ -10,12 +10,12 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Aggregating into one `DailyBriefing` | Done; a failing source only marks its own section, with the reason |
 | Advice logic (clothing, rain, weather alerts, school weather comparison, hourly strip, commute, daylight, news, sets, card) | Done |
 | HTML e-mail formatting | Done (Jinja2 template, light and dark mode) |
-| Fallback e-mail when the whole briefing fails | Done, used by the local preview |
+| Fallback e-mail when the whole briefing fails | Done, used by the preview and the send command |
 | Local preview | Done: `python -m src.preview_briefing` |
+| Sending the e-mail through Gmail | Done, by hand: `python -m src.send_briefing` |
 | Azure timer and Service Bus triggers | Not yet |
 | Raw payload storage in Blob Storage | Not yet (the set snapshot is a local JSON file for now) |
 | Publishing to and receiving from Service Bus | Not yet |
-| Sending the e-mail and/or Teams message | Not yet |
 
 ## Source and destination systems
 
@@ -35,11 +35,11 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Card alert (Lotad, WCD05 DX 63) | Cardmarket public price guide |
 | Cat of the day | [TheCatAPI](https://thecatapi.com/) random image |
 
-### Destination (not integrated yet)
+### Destination (integrated)
 
-| Channel | Options |
+| Channel | Service |
 |---|---|
-| E-mail | Outlook through Microsoft Graph, or SMTP |
+| E-mail | Gmail SMTP (`smtp.gmail.com`, port 587, STARTTLS), from a Google account used only for the briefing |
 
 ## Target data flow
 
@@ -47,9 +47,9 @@ Repository for the IT Integration final assignment: an automated integration sys
 2. The fetcher queries the source APIs and aggregates the results.
 3. The fetcher saves the aggregated payload to Azure Blob Storage under a timestamped key.
 4. The fetcher publishes an event message to Azure Service Bus.
-5. The sender's Service Bus trigger receives the message, formats the briefing, and dispatches it to e-mail and/or Teams.
+5. The sender's Service Bus trigger receives the message, formats the briefing, and sends it by e-mail.
 
-Steps 2 and the formatting part of step 5 exist today; the rest is still to be built.
+Step 2 and the formatting and sending parts of step 5 exist today and run from a local command; the rest is still to be built.
 
 ## Getting started
 
@@ -68,7 +68,16 @@ python -m src.preview_briefing                    # today
 python -m src.preview_briefing --date 2026-12-22  # a specific day
 ```
 
-The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead. Run the tests with:
+The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
+
+To send the briefing, or the fallback e-mail, set the two Gmail variables and run:
+
+```powershell
+python -m src.send_briefing                       # today
+python -m src.send_briefing --date 2026-12-22     # a specific day
+```
+
+For now the mail goes to the Gmail account itself. When sending fails, the reason is in the log output and the exit code is 1. Run the tests with:
 
 ```powershell
 pytest
@@ -86,6 +95,8 @@ Secrets are only read from environment variables (`src/shared/settings.py`); non
 | `SCHEDULE_ICS_URL` | School timetable ICS link; the only feed that sets the commute |
 | `APPLE_SCHOOL_EXTRA_CALENDAR` | Extra school events ICS link |
 | `APPLE_CALENDAR_PRIVATE` | Private events ICS link |
+| `GMAIL_ADDRESS` | Address of the Gmail account that sends the briefing; the preview does not need it |
+| `GMAIL_APP_PASSWORD` | [App password](https://support.google.com/accounts/answer/185833) of that account (needs 2-Step Verification); the preview does not need it |
 | `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
 
 The calendar links are secret capability URLs and are never logged. Never commit `.env` or `local.settings.json`.
@@ -98,13 +109,17 @@ The calendar links are secret capability URLs and are never logged. Never commit
 | `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
 | `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, line disruption filter, calendar merge, daylight, news selection, set releases, card availability |
 | `src/shared/models/` | Pydantic payload models |
-| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`) |
+| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`, `email`) |
 | `src/shared/settings.py` | Loads secrets from environment variables |
-| `src/shared/redacting_formatter.py` | Log formatter that replaces secrets with `[redacted]` |
+| `src/shared/log_setup.py`, `src/shared/redacting_formatter.py` | Logging that replaces secrets with `[redacted]` |
 | `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs |
 | `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML, and `FallbackEmailFormatter`, which renders a simple e-mail when the briefing fails |
 | `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
+| `src/sender/channels/` | `EmailChannel`, which sends a finished e-mail through Gmail |
+| `src/briefing_email.py` | Makes the e-mail: the briefing, or the fallback when that fails |
 | `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
+| `src/send_briefing.py` | Local entry point that sends the briefing |
+| `src/command_line.py` | The `--date` option both entry points share |
 | `tests/` | Pytest suite with JSON and ICS fixtures |
 | `docs/plans/` | Implementation plans |
 | `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |

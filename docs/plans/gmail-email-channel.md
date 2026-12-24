@@ -28,7 +28,7 @@ Issue: [#19](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/19)
 5. [x] **Share the retry wait** — make the backoff function in `src/shared/http_retry.py` public, so the channel uses the same `RetryPolicy` and delays.
 6. [x] **Add `EmailChannel`** — `src/sender/channels/email_channel.py` sends `EmailContent` to the given recipients through `smtp.gmail.com:587` with verified STARTTLS and a timeout. It retries connection errors, timeouts, and temporary (4xx) SMTP answers; a rejected login and other permanent (5xx) answers fail at once. Failures raise `ExternalServiceError`. One `Message-ID` is kept across attempts, so a retry is recognisable as the same mail. Test the message structure, STARTTLS before login, retries, a rejected login, and that no address or password reaches the logs or errors.
 7. [x] **Add the send command** — `python -m src.send_briefing [--date YYYY-MM-DD]` reads the e-mail settings first, makes the briefing or the fallback, and sends it to `GMAIL_ADDRESS`. A failure is logged and gives a non-zero exit code. Test success, fallback, and missing settings.
-8. [ ] **Update the documentation** — describe the channel, command, and variables in `README.md` and `AGENTS.md`.
+8. [x] **Update the documentation** — describe the channel, command, and variables in `README.md` and `AGENTS.md`.
 9. [ ] **Verify** — run `pytest` and the preview, then, after the owner's go-ahead, send one real mail; the owner checks the layout and logo in Gmail (web and phone). Gmail converts WebP to JPG, so if the transparent logo looks wrong, propose a PNG version.
 
 ## Definition of done
