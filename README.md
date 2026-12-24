@@ -13,9 +13,9 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Fallback e-mail when the whole briefing fails | Done, used by the preview and the send command |
 | Local preview | Done: `python -m src.preview_briefing` |
 | Sending the e-mail through Gmail | Done, by hand: `python -m src.send_briefing` |
-| Azure timer and Service Bus triggers | Not yet |
-| Raw payload storage in Blob Storage | Not yet (the set snapshot is a local JSON file for now) |
-| Publishing to and receiving from Service Bus | Not yet |
+| Azure timer and Service Bus triggers | Code done and tested without Azure; not published yet |
+| Briefing and set snapshot in Blob Storage | Code done and tested without Azure; the local commands keep the set snapshot in a JSON file |
+| Publishing to and receiving from Service Bus | Code done and tested without Azure |
 
 ## Source and destination systems
 
@@ -41,15 +41,33 @@ Repository for the IT Integration final assignment: an automated integration sys
 |---|---|
 | E-mail | Gmail SMTP (`smtp.gmail.com`, port 587, STARTTLS), from a Google account used only for the briefing |
 
-## Target data flow
+## Data flow in Azure
 
-1. The fetcher's timer trigger fires each morning.
+1. The fetcher's timer starts at 06:45 Belgian time.
 2. The fetcher queries the source APIs and aggregates the results.
-3. The fetcher saves the aggregated payload to Azure Blob Storage under a timestamped key.
-4. The fetcher publishes an event message to Azure Service Bus.
-5. The sender's Service Bus trigger receives the message, formats the briefing, and sends it by e-mail.
+3. The fetcher saves the briefing as JSON in the `payloads` container.
+4. The fetcher puts a message on the Service Bus queue. The queue holds it back until 07:00 Belgian time.
+5. The sender's Service Bus trigger receives the message, loads the briefing, formats it, sends it by e-mail, and keeps a copy of the mail in the `payloads` container.
 
-Step 2 and the formatting and sending parts of step 5 exist today and run from a local command; the rest is still to be built.
+Both Function Apps get the same code. `function_app.py` turns on only the trigger that matches the `FUNCTION_APP_ROLE` setting.
+
+**Time zone.** Azure runs the timer in UTC, so it fires at 04:45 and 05:45 UTC. The fetcher only continues when it is between 06:00 and 07:00 in Belgium, which is one of the two in both summer and winter. This also holds for a run that is started by hand.
+
+**Stored files.** The times in the names are in UTC:
+
+| Name in the `payloads` container | Content |
+|---|---|
+| `briefings/<day>/<time>.json` | The briefing |
+| `emails/<day>/<time>.html` | A copy of the mail that was sent |
+| `state/tcg_sets.json` | The Pokémon set IDs that were seen before |
+
+**The message** holds the day, the time of the run, and the name of the stored briefing. It never holds the briefing itself, because that contains calendar data.
+
+**When something fails:**
+
+- When the fetcher cannot make or save the briefing, the message holds the failed step and a reason that is safe to show, and the sender mails the fallback e-mail.
+- When an Azure setting is missing or the queue cannot be reached, no message can be sent, so there is no mail. The reason is in the logs.
+- When the sender fails, Service Bus delivers the message again, until the queue's delivery limit is reached. A mail that was already sent is not sent twice.
 
 ## Getting started
 
@@ -99,20 +117,39 @@ Secrets are only read from environment variables (`src/shared/settings.py`); non
 | `GMAIL_APP_PASSWORD` | [App password](https://support.google.com/accounts/answer/185833) of that account (needs 2-Step Verification); the preview does not need it |
 | `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
 
-The calendar links are secret capability URLs and are never logged. Never commit `.env` or `local.settings.json`.
+These are only needed in Azure; the local commands work without them:
+
+| Variable | Function App | Purpose |
+|---|---|---|
+| `FUNCTION_APP_ROLE` | Both | `fetcher` or `sender`: which trigger this app runs |
+| `PAYLOAD_STORAGE_CONNECTION_STRING` | Both | Connection string of the storage account |
+| `PAYLOAD_CONTAINER_NAME` | Both | Name of the container for the briefings |
+| `SERVICE_BUS_CONNECTION_STRING` | Both | Connection string of the queue; the fetcher may only send, the sender may only receive |
+| `SERVICE_BUS_QUEUE_NAME` | Both | Name of the queue |
+
+In Azure the fetcher also needs the WeatherAPI key and the three calendar links, and the sender needs the two Gmail variables.
+
+The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too. Never commit `.env` or `local.settings.json`.
 
 ## Repository layout
 
 | Path | Purpose |
 |---|---|
+| `function_app.py` | Where Azure starts; turns on the trigger of the fetcher or the sender |
+| `src/fetcher/timer_trigger.py`, `src/fetcher/briefing_fetcher.py` | The fetcher's timer and one run of the fetcher |
+| `src/fetcher/message_publisher.py` | Puts the message on the queue |
 | `src/fetcher/clients/` | One client per source, all using the shared retry helper (`src/shared/http_retry.py`) |
 | `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
+| `src/fetcher/briefing_gatherer.py` | Connects the builder to the real sources |
 | `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, line disruption filter, calendar merge, daylight, news selection, set releases, card availability |
 | `src/shared/models/` | Pydantic payload models |
-| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `commute`, `weather`, `email`) |
-| `src/shared/settings.py` | Loads secrets from environment variables |
+| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`) |
+| `src/shared/settings.py` | Loads the settings from environment variables |
 | `src/shared/log_setup.py`, `src/shared/redacting_formatter.py` | Logging that replaces secrets with `[redacted]` |
-| `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs |
+| `src/shared/blob_storage.py`, `src/shared/payload_store.py` | Reads and writes the files in Blob Storage |
+| `src/shared/azure_errors.py`, `src/shared/safe_errors.py` | Keep secrets out of the errors Azure raises and logs |
+| `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs, in a local file or in Blob Storage |
+| `src/sender/queue_trigger.py`, `src/sender/briefing_sender.py` | The sender's Service Bus trigger and one run of the sender |
 | `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML, and `FallbackEmailFormatter`, which renders a simple e-mail when the briefing fails |
 | `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
 | `src/sender/channels/` | `EmailChannel`, which sends a finished e-mail through Gmail |
@@ -120,6 +157,7 @@ The calendar links are secret capability URLs and are never logged. Never commit
 | `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
 | `src/send_briefing.py` | Local entry point that sends the briefing |
 | `src/command_line.py` | The `--date` option both entry points share |
+| `infra/` | OpenTofu files that describe the Azure resources |
 | `tests/` | Pytest suite with JSON and ICS fixtures |
 | `docs/plans/` | Implementation plans |
 | `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
@@ -127,4 +165,4 @@ The calendar links are secret capability URLs and are never logged. Never commit
 
 ## Scope
 
-This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, deployment, publishing, and cloud configuration, so the repository contains no infrastructure-as-code, hosting configuration, CI/CD pipelines, or deployment scripts.
+This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, deployment, publishing, and cloud configuration, including the files in `infra/`. The repository contains no CI/CD pipelines or deployment scripts yet.
