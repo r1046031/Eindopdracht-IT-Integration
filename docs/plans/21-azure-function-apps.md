@@ -31,7 +31,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/21
 9. [x] **Build the sender** — a service that loads, renders, mails and saves, or renders the fallback e-mail; plus its Service Bus trigger. A failure is logged with redaction and raised again without secrets. Test success, fallback, redelivery and failure.
 10. [x] **Add the root `function_app.py`** — registers the trigger that matches `FUNCTION_APP_ROLE`. Test both roles and a missing setting.
 11. [x] **Update the documentation** — the Azure flow and new settings in `README.md`, the status in `AGENTS.md`, and the outdated README line that says there is no infrastructure-as-code.
-12. [ ] **Verify locally** — run `pytest` and `python -m src.preview_briefing`.
+12. [x] **Verify locally** — run `pytest` and `python -m src.preview_briefing`.
 13. [ ] **Owner: prepare Azure** — add `host.json` with the Service Bus extension bundle; add `FUNCTION_APP_ROLE` to both apps and `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` (through the Key Vault) to the sender; deploy the infrastructure.
 14. [ ] **Owner: publish and test** — publish the code to both apps, start the timer once, and check the result. The 06:00-hour check also applies to a manual start, so test in that hour or wait for the morning run.
 
