@@ -4,11 +4,11 @@ It needs no template, stylesheet or image file, so it still works when those are
 """
 
 from datetime import date
-from enum import Enum
 from html import escape
 
 from src.shared.constants.email import DAY_FORMAT, NEWSLETTER_NAME
 from src.shared.models.email import EmailContent
+from src.shared.models.message import BriefingStep
 
 FALLBACK_LINKS = (
     ("🚆 Trains on NMBS", "https://www.belgiantrain.be/nl"),
@@ -37,14 +37,6 @@ a { color: #2f6f9f; }
   .error { color: #ff9c8a; }
 }
 """
-
-
-class BriefingStep(str, Enum):
-    """The step that was running when the briefing failed."""
-
-    READING_SETTINGS = "reading the settings"
-    GATHERING_DATA = "gathering the data"
-    CREATING_EMAIL = "creating the e-mail"
 
 
 class FallbackEmailFormatter:

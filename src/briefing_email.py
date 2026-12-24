@@ -23,12 +23,13 @@ from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
 from src.fetcher.clients.tcgdex_client import TcgdexClient, TcgdexClientSettings
 from src.fetcher.clients.tweakers_client import TweakersClient, TweakersClientSettings
 from src.fetcher.clients.weather_client import WeatherClient, WeatherClientSettings
-from src.sender.formatters.fallback_email_formatter import BriefingStep, FallbackEmailFormatter
+from src.sender.formatters.fallback_email_formatter import FallbackEmailFormatter
 from src.sender.formatters.html_email_formatter import HtmlEmailFormatter
 from src.shared.log_setup import hide_secrets_in_logs
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarLabel
 from src.shared.models.email import EmailContent
+from src.shared.models.message import BriefingStep
 from src.shared.set_snapshot_store import JsonFileSetSnapshotStore
 from src.shared.settings import Settings
 
