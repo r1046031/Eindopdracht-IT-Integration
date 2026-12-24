@@ -144,3 +144,25 @@ def test_run_fails_when_the_queue_does_not_take_the_message(monkeypatch):
 
     with pytest.raises(ExternalServiceError):
         briefing_fetcher.run_fetcher(RUN_TIME)
+
+
+@pytest.mark.parametrize(
+    ("run_time", "expected_delivery"),
+    [
+        (datetime(2026, 7, 1, 4, 45, tzinfo=timezone.utc), datetime(2026, 7, 1, 5, 0)),
+        (datetime(2026, 12, 24, 5, 45, tzinfo=timezone.utc), datetime(2026, 12, 24, 6, 0)),
+        (datetime(2026, 3, 29, 4, 45, tzinfo=timezone.utc), datetime(2026, 3, 29, 5, 0)),
+        (datetime(2026, 10, 25, 5, 45, tzinfo=timezone.utc), datetime(2026, 10, 25, 6, 0)),
+    ],
+    ids=["summer", "winter", "first summer day", "first winter day"],
+)
+def test_sender_gets_the_message_at_seven_belgian_time(monkeypatch, run_time, expected_delivery):
+    service_bus = FakeServiceBusClient()
+    use_azure(monkeypatch, FakeContainer(), service_bus)
+
+    briefing_fetcher.run_fetcher(run_time)
+
+    [queue_message] = service_bus.sent
+    assert queue_message.scheduled_enqueue_time_utc == expected_delivery.replace(
+        tzinfo=timezone.utc
+    )

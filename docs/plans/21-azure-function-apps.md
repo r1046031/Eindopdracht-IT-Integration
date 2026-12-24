@@ -13,7 +13,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/21
 ### Design choices
 
 - **One code package, two apps.** Azure looks for `function_app.py` in the project root, and both apps get the same code. A new, non-secret setting `FUNCTION_APP_ROLE` (`fetcher` or `sender`) decides which trigger the root file registers, so the timer never runs in the sender.
-- **Timer.** Flex Consumption timers run in UTC. The timer fires at 04:45 and 05:45 UTC (`0 45 4,5 * * *`), and the code only continues when it is the 06:00 hour in Brussels. That is 06:45 local time in both summer and winter.
+- **Timer.** Flex Consumption timers run in UTC. The timer fires at 04:45 and 05:45 UTC (`0 45 4,5 * * *`), and the code only continues when it is the 06:00 hour in Brussels. That is 06:45 local time in both summer and winter. The queue then holds the message back until 07:00 Belgian time (a scheduled Service Bus message), so the sender mails the briefing at 07:00 and not earlier.
 - **Blob keys.** `briefings/<day>/<time>.json` for the payload, `emails/<day>/<time>.html` for the result, and `state/tcg_sets.json` for the seen sets.
 - **Queue message.** It holds the day, the run time, and either the payload key or the failed step with its public reason. Nothing else.
 - **Gmail.** #19 is finished, so the sender mails the briefing to the Gmail account itself (a recipient list is #5) and then saves the HTML. If that HTML already exists, a redelivered message is skipped, so the mail is not sent twice.
@@ -39,6 +39,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/21
 
 - [ ] The fetcher's timer trigger builds the briefing and saves it as JSON in the `payloads` container under a timestamped key.
 - [ ] The timer is set so the briefing is ready by 07:00 Belgian time in both summer and winter.
+- [ ] The sender gets the message at 07:00 Belgian time in both summer and winter.
 - [ ] The fetcher puts a message on the queue that holds no calendar data or secrets.
 - [ ] The sender's Service Bus trigger loads the payload and renders the briefing.
 - [ ] The sender mails the briefing through Gmail, and a redelivered message does not send it again.

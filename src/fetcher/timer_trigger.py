@@ -1,4 +1,4 @@
-"""Start the fetcher every morning at 06:45 Belgian time."""
+"""Start the fetcher every morning at 06:45 Belgian time, so the mail is ready to go at 07:00."""
 
 import logging
 from datetime import datetime, timezone

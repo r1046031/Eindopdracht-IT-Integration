@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 
 import pytest
 from azure.servicebus.exceptions import ServiceBusConnectionError
@@ -6,7 +7,7 @@ from azure.servicebus.exceptions import ServiceBusConnectionError
 from src.fetcher.message_publisher import MessagePublisher
 from src.shared.errors import ExternalServiceError
 from src.shared.models.message import BriefingMessage
-from tests.conftest import TEST_DAY
+from tests.conftest import TEST_DAY, local_time
 from tests.test_message import BRIEFING_KEY, RUN_TIME
 
 MESSAGE = BriefingMessage(day=TEST_DAY, run_time=RUN_TIME, briefing_key=BRIEFING_KEY)
@@ -40,7 +41,7 @@ class FakeServiceBusClient:
 def test_message_on_the_queue_holds_only_the_reference_to_the_briefing():
     client = FakeServiceBusClient()
 
-    MessagePublisher(client, "briefing-ready").publish(MESSAGE)
+    MessagePublisher(client, "briefing-ready").publish(MESSAGE, local_time(7))
 
     [queue_message] = client.sent
     assert client.queue_name == "briefing-ready"
@@ -53,11 +54,22 @@ def test_message_on_the_queue_holds_only_the_reference_to_the_briefing():
     }
 
 
+def test_queue_holds_the_message_back_until_the_given_time_in_utc():
+    client = FakeServiceBusClient()
+
+    MessagePublisher(client, "briefing-ready").publish(MESSAGE, local_time(7))
+
+    [queue_message] = client.sent
+    expected = datetime(2026, 11, 30, 6, 0, tzinfo=timezone.utc)
+    assert queue_message.scheduled_enqueue_time_utc == expected
+    assert queue_message.scheduled_enqueue_time_utc.utcoffset() == expected.utcoffset()
+
+
 def test_service_bus_error_becomes_a_briefing_error_without_its_text():
     client = FakeServiceBusClient(ServiceBusConnectionError(message="dummy-namespace not found"))
 
     with pytest.raises(ExternalServiceError) as raised:
-        MessagePublisher(client, "briefing-ready").publish(MESSAGE)
+        MessagePublisher(client, "briefing-ready").publish(MESSAGE, local_time(7))
 
     assert raised.value.reason == "ServiceBusConnectionError"
     assert "dummy-namespace" not in str(raised.value)

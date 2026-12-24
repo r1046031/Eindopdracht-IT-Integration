@@ -9,6 +9,7 @@ from azure.storage.blob import ContainerClient
 from src.fetcher.briefing_gatherer import gather_briefing
 from src.fetcher.message_publisher import MessagePublisher
 from src.shared.blob_storage import BlobStorage
+from src.shared.constants.schedule import DELIVERY_TIME
 from src.shared.constants.timezone import LOCAL_TIMEZONE
 from src.shared.errors import describe_for_reader
 from src.shared.log_setup import hide_secrets_in_logs
@@ -32,8 +33,9 @@ def run_fetcher(run_time: datetime) -> None:
         ) as service_bus,
     ):
         message = make_message(BlobStorage(container), run_time)
-        MessagePublisher(service_bus, azure_settings.queue_name).publish(message)
-    logger.info("The message for %s is on the queue", message.day)
+        deliver_at = datetime.combine(message.day, DELIVERY_TIME, LOCAL_TIMEZONE)
+        MessagePublisher(service_bus, azure_settings.queue_name).publish(message, deliver_at)
+    logger.info("The message is on the queue, for the mail of %s", deliver_at)
 
 
 def make_message(storage: BlobStorage, run_time: datetime) -> BriefingMessage:
