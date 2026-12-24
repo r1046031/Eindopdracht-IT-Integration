@@ -18,10 +18,19 @@ locals {
     "APPLE_SCHOOL_EXTRA_CALENDAR",
     "APPLE_CALENDAR_PRIVATE",
   ]
+  sender_secret_settings = [
+    "GMAIL_ADDRESS",
+    "GMAIL_APP_PASSWORD",
+  ]
 
   # Key Vault names can't contain underscores: WEATHERAPI_KEY is stored as WEATHERAPI-KEY.
   fetcher_secret_references = {
     for setting in local.fetcher_secret_settings :
+    setting => "@Microsoft.KeyVault(VaultName=${var.keyvault_name};SecretName=${replace(setting, "_", "-")})"
+  }
+
+  sender_secret_references = {
+    for setting in local.sender_secret_settings :
     setting => "@Microsoft.KeyVault(VaultName=${var.keyvault_name};SecretName=${replace(setting, "_", "-")})"
   }
 

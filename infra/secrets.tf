@@ -22,6 +22,18 @@ variable "apple_calendar_private" {
   ephemeral = true
 }
 
+variable "gmail_address" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "gmail_app_password" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "azurerm_key_vault_secret" "weatherapi_key" {
   name             = "WEATHERAPI-KEY"
   key_vault_id     = azurerm_key_vault.key_vault.id
@@ -53,6 +65,24 @@ resource "azurerm_key_vault_secret" "apple_calendar_private" {
   name             = "APPLE-CALENDAR-PRIVATE"
   key_vault_id     = azurerm_key_vault.key_vault.id
   value_wo         = var.apple_calendar_private
+  value_wo_version = 1
+
+  depends_on = [azurerm_key_vault_access_policy.deployer]
+}
+
+resource "azurerm_key_vault_secret" "gmail_address" {
+  name             = "GMAIL-ADDRESS"
+  key_vault_id     = azurerm_key_vault.key_vault.id
+  value_wo         = var.gmail_address
+  value_wo_version = 1
+
+  depends_on = [azurerm_key_vault_access_policy.deployer]
+}
+
+resource "azurerm_key_vault_secret" "gmail_app_password" {
+  name             = "GMAIL-APP-PASSWORD"
+  key_vault_id     = azurerm_key_vault.key_vault.id
+  value_wo         = var.gmail_app_password
   value_wo_version = 1
 
   depends_on = [azurerm_key_vault_access_policy.deployer]
