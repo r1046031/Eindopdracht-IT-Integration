@@ -3,6 +3,7 @@ import pytest
 from src.shared.errors import (
     BriefingError,
     ExternalServiceError,
+    InvalidSettingError,
     MissingSettingError,
     PayloadValidationError,
     describe_for_reader,
@@ -16,6 +17,7 @@ from src.shared.errors import (
         (ExternalServiceError("Weather", "HTTP 404"), "HTTP 404 after 1 attempt"),
         (PayloadValidationError("Weather", "bad"), "the service sent an unexpected answer"),
         (MissingSettingError("WEATHERAPI_KEY"), "the setting WEATHERAPI_KEY is missing"),
+        (InvalidSettingError("ROLE", "a or b"), "the setting ROLE has a wrong value"),
         (BriefingError("raw text"), "something unexpected went wrong"),
     ],
 )

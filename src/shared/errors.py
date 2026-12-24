@@ -25,6 +25,18 @@ class MissingSettingError(BriefingError):
         return f"the setting {self.variable_name} is missing"
 
 
+class InvalidSettingError(BriefingError):
+    """An environment variable is set, but to a value that is not allowed."""
+
+    def __init__(self, variable_name: str, allowed_values: str) -> None:
+        super().__init__(f"Environment variable '{variable_name}' must be {allowed_values}")
+        self.variable_name = variable_name
+
+    @property
+    def public_reason(self) -> str:
+        return f"the setting {self.variable_name} has a wrong value"
+
+
 class ExternalServiceError(BriefingError):
     """An external API could not deliver a usable response.
 

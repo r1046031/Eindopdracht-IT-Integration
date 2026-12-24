@@ -8,8 +8,9 @@ need them.
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from enum import Enum
 
-from src.shared.errors import MissingSettingError
+from src.shared.errors import InvalidSettingError, MissingSettingError
 
 WEATHERAPI_KEY_VARIABLE = "WEATHERAPI_KEY"
 SCHEDULE_ICS_URL_VARIABLE = "SCHEDULE_ICS_URL"
@@ -21,6 +22,7 @@ STORAGE_CONNECTION_STRING_VARIABLE = "PAYLOAD_STORAGE_CONNECTION_STRING"
 CONTAINER_NAME_VARIABLE = "PAYLOAD_CONTAINER_NAME"
 SERVICE_BUS_CONNECTION_STRING_VARIABLE = "SERVICE_BUS_CONNECTION_STRING"
 QUEUE_NAME_VARIABLE = "SERVICE_BUS_QUEUE_NAME"
+FUNCTION_APP_ROLE_VARIABLE = "FUNCTION_APP_ROLE"
 
 # The parts of an Azure connection string that give access on their own.
 CONNECTION_STRING_KEY_NAMES = ("AccountKey", "SharedAccessKey")
@@ -98,6 +100,22 @@ class AzureSettings:
         connection_strings = [self.storage_connection_string, self.service_bus_connection_string]
         keys = [key for text in connection_strings for key in _find_access_keys(text)]
         return connection_strings + keys
+
+
+class FunctionAppRole(str, Enum):
+    """Which of the two Function Apps this code is running in."""
+
+    FETCHER = "fetcher"
+    SENDER = "sender"
+
+
+def read_function_app_role(environment: Mapping[str, str] = os.environ) -> FunctionAppRole:
+    value = _read_required(environment, FUNCTION_APP_ROLE_VARIABLE)
+    try:
+        return FunctionAppRole(value)
+    except ValueError:
+        allowed_values = " or ".join(role.value for role in FunctionAppRole)
+        raise InvalidSettingError(FUNCTION_APP_ROLE_VARIABLE, allowed_values) from None
 
 
 def _find_access_keys(connection_string: str) -> list[str]:
