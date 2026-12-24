@@ -29,22 +29,22 @@ Issue: [#19](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/19)
 6. [x] **Add `EmailChannel`** — `src/sender/channels/email_channel.py` sends `EmailContent` to the given recipients through `smtp.gmail.com:587` with verified STARTTLS and a timeout. It retries connection errors, timeouts, and temporary (4xx) SMTP answers; a rejected login and other permanent (5xx) answers fail at once. Failures raise `ExternalServiceError`. One `Message-ID` is kept across attempts, so a retry is recognisable as the same mail. Test the message structure, STARTTLS before login, retries, a rejected login, and that no address or password reaches the logs or errors.
 7. [x] **Add the send command** — `python -m src.send_briefing [--date YYYY-MM-DD]` reads the e-mail settings first, makes the briefing or the fallback, and sends it to `GMAIL_ADDRESS`. A failure is logged and gives a non-zero exit code. Test success, fallback, and missing settings.
 8. [x] **Update the documentation** — describe the channel, command, and variables in `README.md` and `AGENTS.md`.
-9. [ ] **Verify** — run `pytest` and the preview, then, after the owner's go-ahead, send one real mail; the owner checks the layout and logo in Gmail (web and phone). Gmail converts WebP to JPG, so if the transparent logo looks wrong, propose a PNG version.
+9. [x] **Verify** — run `pytest` and the preview, then, after the owner's go-ahead, send one real mail; the owner checks the layout and logo in Gmail (web and phone). Gmail converts WebP to JPG, so if the transparent logo looks wrong, propose a PNG version.
 
 ## Definition of done
 
-- [ ] Owner: the new Gmail account exists, with 2-Step Verification and an app password.
+- [x] Owner: the new Gmail account exists, with 2-Step Verification and an app password.
 - [ ] Owner: `GMAIL_ADDRESS` and `GMAIL_APP_PASSWORD` are set in the local `.env`, the Key Vault, and the Function App settings.
-- [ ] `EmailChannel` sends the HTML briefing with a plain-text alternative through Gmail SMTP over STARTTLS.
-- [ ] A missing credential fails with a `MissingSettingError` that names the variable.
-- [ ] The credentials and recipients never show up in logs, error messages, or `repr()`.
-- [ ] Temporary connection errors are retried, and a rejected login fails right away with a clear error.
-- [ ] When the briefing cannot be made, the fallback e-mail is sent instead.
-- [ ] A real test mail arrives in Gmail with the Lotad logo visible, and the preview still shows the logo.
-- [ ] `.env.example` has empty `GMAIL_ADDRESS=` and `GMAIL_APP_PASSWORD=` placeholders.
-- [ ] Tests cover sending, retries, a rejected login, and missing settings, without contacting Gmail.
-- [ ] `python -m src.preview_briefing` runs and shows the briefing in `output/`.
-- [ ] `pytest` passes.
-- [ ] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
+- [x] `EmailChannel` sends the HTML briefing with a plain-text alternative through Gmail SMTP over STARTTLS.
+- [x] A missing credential fails with a `MissingSettingError` that names the variable.
+- [x] The credentials and recipients never show up in logs, error messages, or `repr()`.
+- [x] Temporary connection errors are retried, and a rejected login fails right away with a clear error.
+- [x] When the briefing cannot be made, the fallback e-mail is sent instead.
+- [x] A real test mail arrives in Gmail with the Lotad logo visible, and the preview still shows the logo.
+- [x] `.env.example` has empty `GMAIL_ADDRESS=` and `GMAIL_APP_PASSWORD=` placeholders.
+- [x] Tests cover sending, retries, a rejected login, and missing settings, without contacting Gmail.
+- [x] `python -m src.preview_briefing` runs and shows the briefing in `output/`.
+- [x] `pytest` passes.
+- [x] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
 - [ ] Every change is committed after approval, per the committing skill.
 - [ ] The plan file is removed, unless the user asked to keep it.
