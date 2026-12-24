@@ -1,7 +1,8 @@
 """Secret settings, loaded from environment variables only.
 
 The three calendar links are read-only capability URLs, so they are kept out of repr().
-The e-mail credentials are separate, because making a briefing does not need them.
+The e-mail credentials and the Azure settings are separate, because making a briefing does not
+need them.
 """
 
 import os
@@ -16,6 +17,13 @@ SCHOOL_EXTRA_CALENDAR_URL_VARIABLE = "APPLE_SCHOOL_EXTRA_CALENDAR"
 PRIVATE_CALENDAR_URL_VARIABLE = "APPLE_CALENDAR_PRIVATE"
 GMAIL_ADDRESS_VARIABLE = "GMAIL_ADDRESS"
 GMAIL_APP_PASSWORD_VARIABLE = "GMAIL_APP_PASSWORD"
+STORAGE_CONNECTION_STRING_VARIABLE = "PAYLOAD_STORAGE_CONNECTION_STRING"
+CONTAINER_NAME_VARIABLE = "PAYLOAD_CONTAINER_NAME"
+SERVICE_BUS_CONNECTION_STRING_VARIABLE = "SERVICE_BUS_CONNECTION_STRING"
+QUEUE_NAME_VARIABLE = "SERVICE_BUS_QUEUE_NAME"
+
+# The parts of an Azure connection string that give access on their own.
+CONNECTION_STRING_KEY_NAMES = ("AccountKey", "SharedAccessKey")
 
 
 @dataclass(frozen=True)
@@ -63,6 +71,39 @@ class EmailSettings:
     def list_secrets(self) -> list[str]:
         """Every value that must never reach the logs or an e-mail."""
         return [self.gmail_address, self.gmail_app_password]
+
+
+@dataclass(frozen=True)
+class AzureSettings:
+    storage_connection_string: str = field(repr=False)
+    container_name: str
+    service_bus_connection_string: str = field(repr=False)
+    queue_name: str
+
+    @classmethod
+    def from_environment(cls, environment: Mapping[str, str] = os.environ) -> "AzureSettings":
+        return cls(
+            storage_connection_string=_read_required(
+                environment, STORAGE_CONNECTION_STRING_VARIABLE
+            ),
+            container_name=_read_required(environment, CONTAINER_NAME_VARIABLE),
+            service_bus_connection_string=_read_required(
+                environment, SERVICE_BUS_CONNECTION_STRING_VARIABLE
+            ),
+            queue_name=_read_required(environment, QUEUE_NAME_VARIABLE),
+        )
+
+    def list_secrets(self) -> list[str]:
+        """Both connection strings, and their keys, because an error can quote only a key."""
+        connection_strings = [self.storage_connection_string, self.service_bus_connection_string]
+        keys = [key for text in connection_strings for key in _find_access_keys(text)]
+        return connection_strings + keys
+
+
+def _find_access_keys(connection_string: str) -> list[str]:
+    """The key values in a connection string, which looks like "Name=value;Name=value"."""
+    parts = [part.partition("=") for part in connection_string.split(";")]
+    return [value for name, _, value in parts if name in CONNECTION_STRING_KEY_NAMES and value]
 
 
 def _read_required(environment: Mapping[str, str], variable_name: str) -> str:
