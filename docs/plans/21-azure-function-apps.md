@@ -27,7 +27,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/21
 5. [x] **Define the queue message** — a `BriefingMessage` model in `src/shared/models/`, and a small publisher in `src/fetcher/`. Test that the message holds no calendar data or secrets.
 6. [x] **Let the fallback e-mail work from a message** — move `BriefingStep` to `src/shared`, and let `FallbackEmailFormatter` take a public reason instead of an exception.
 7. [x] **Split `src/briefing_email.py`** — move gathering the data into `src/fetcher/`, with the snapshot store passed in, so the fetcher and the local commands share it.
-8. [ ] **Build the fetcher** — a service that builds, saves and publishes, and publishes the failure when a step fails; plus its timer trigger with the 06:00-hour check. Test summer, winter and failures.
+8. [x] **Build the fetcher** — a service that builds, saves and publishes, and publishes the failure when a step fails; plus its timer trigger with the 06:00-hour check. Test summer, winter and failures.
 9. [ ] **Build the sender** — a service that loads, renders, mails and saves, or renders the fallback e-mail; plus its Service Bus trigger. A failure is logged with redaction and raised again without secrets. Test success, fallback, redelivery and failure.
 10. [ ] **Add the root `function_app.py`** — registers the trigger that matches `FUNCTION_APP_ROLE`. Test both roles and a missing setting.
 11. [ ] **Update the documentation** — the Azure flow and new settings in `README.md`, the status in `AGENTS.md`, and the outdated README line that says there is no infrastructure-as-code.
