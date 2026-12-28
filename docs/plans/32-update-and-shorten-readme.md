@@ -31,7 +31,7 @@ New order of the README:
 5. [x] **Shorten "Deployment"** — two or three sentences: `.github/workflows/deploy.yml` runs on every push to `main`, runs the tests, and deploys to both Function Apps when they pass. The GitHub variables, secrets and publish profile text go.
 6. [x] **Remove "Repository layout" and "Scope"** — both whole sections.
 7. [x] **Extend "Image credits"** — add that the Lotad image (`lotad_good_morning.png`) was created by the project owner with ChatGPT. The other credits stay.
-8. [ ] **Verify** — check that "Source and destination systems" and "Data flow in Azure" kept their content, that every link and path in the README works, that the removed sections are gone, and that `pytest` passes.
+8. [x] **Verify** — check that "Source and destination systems" and "Data flow in Azure" kept their content, that every link and path in the README works, that the removed sections are gone, and that `pytest` passes.
 
 ## Definition of done
 

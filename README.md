@@ -1,6 +1,16 @@
 # Lotad's News Letter
 
-This is my final project for the IT Integration course. The assignment is to build an automated system that gathers public data from external sources every day, stores that data, lets its parts communicate asynchronously, and delivers the result as a formatted daily briefing.
+## The assignment
+
+This is my final project for the IT Integration course at Vives. The assignment is to build a system that automatically gathers data from public APIs, formats it, and sends it to a user as a daily update. The requirements are:
+
+- Call at least two external services that are free to use.
+- Deliver the update to a destination that reaches a user, such as e-mail or Teams.
+- Run in Azure, with separate resources for fetching the data and sending it.
+- Let those resources communicate through Azure Service Bus.
+- Save the incoming payload in Azure Blob Storage.
+
+## The newsletter
 
 My version is **Lotad's News Letter**: a personal newsletter that arrives by e-mail every morning at 07:00 Belgian time, for everyone on a configurable list of recipients. It contains:
 
