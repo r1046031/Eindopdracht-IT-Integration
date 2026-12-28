@@ -1,22 +1,94 @@
-# IT Integration Final Project
+# Lotad's News Letter
 
-Repository for the IT Integration final assignment: an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing by e-mail to a configurable list of recipients each morning at 07:00.
+## The assignment
 
-## Current status
+This is my final project for the IT Integration course at Vives. The assignment is to build a system that automatically gathers data from public APIs, formats it, and sends it to a user as a daily update. The requirements are:
 
-| Part | Status |
-|---|---|
-| Fetching every source | Done, runs locally |
-| Aggregating into one `DailyBriefing` | Done; a failing source only marks its own section, with the reason |
-| Advice logic (clothing, rain, weather alerts, school weather comparison, hourly strip, commute, daylight, news, sets, card) | Done |
-| HTML e-mail formatting | Done (Jinja2 template, light and dark mode) |
-| Fallback e-mail when the whole briefing fails | Done, used by the preview and the send command |
-| Local preview | Done: `python -m src.preview_briefing` |
-| Sending the e-mail through Gmail | Done, by hand: `python -m src.send_briefing` |
-| Azure timer and Service Bus triggers | Code done and tested without Azure |
-| Briefing and set snapshot in Blob Storage | Code done and tested without Azure; the local commands keep the set snapshot in a JSON file |
-| Publishing to and receiving from Service Bus | Code done and tested without Azure |
-| Testing and deploying on every push to `main` | Workflow written; see [Deployment](#deployment) |
+- Call at least two external services that are free to use.
+- Deliver the update to a destination that reaches a user, such as e-mail or Teams.
+- Run in Azure, with separate resources for fetching the data and sending it.
+- Let those resources communicate through Azure Service Bus.
+- Save the incoming payload in Azure Blob Storage.
+
+### My newsletter
+
+My version is **Lotad's News Letter**: a personal newsletter made by me for me, that arrives by e-mail every morning at 07:00 Belgian time, for everyone on a configurable list of recipients. The recipients of the E-mail right now contain me and my boyfriend. It contains:
+
+- **Weather:** the forecast for Brugge with an hourly strip, rain periods, weather alerts, and sunrise and sunset. It also says when the weather in Kortrijk is noticeably different.
+- **What to wear:** clothing advice for the day, and for running. This via hard-coded rules.
+- **Today:** the events from my school and private calendars.
+- **Commute:** on school days, which train to take to be on time, with backups and disruptions on the line.
+- **News:** Belgian news from Google News, tech news from Tweakers, and one theme park article from Looopings.
+- **API App task:** whether the API of my other school project, MyMealPlanner, is live.
+- **Pokémon sets:** newly listed sets, and sets that come out within a week. Only shown when there are any.
+- **Cat of the day:** a random cat picture.
+- **Card alert:** a banner at the top when a Lotad card I am looking for is for sale on Cardmarket.
+
+When one source fails, only its own part of the mail shows an error. When the whole briefing fails, a simple fallback e-mail with the reason is sent instead.
+
+## Stack
+
+- **Language:** Python 3.11 or newer
+- **Cloud:** Microsoft Azure, with Azure Functions, Service Bus and Blob Storage
+- **Fetching and checking data:** httpx, feedparser, icalendar and Pydantic
+- **E-mail:** Jinja2 templates, sent through Gmail SMTP
+- **Tests:** pytest
+- **Infrastructure and deployment:** Terraform files with OpenTofu and GitHub Actions
+
+## How the project works
+
+The project has two parts that never call each other directly. They communicate through a Service Bus queue.
+
+- **Fetcher** (`src/fetcher/`): gathers the data from every source, combines it into one briefing, stores it in Blob Storage, and puts a message on the queue.
+- **Sender** (`src/sender/`): receives that message, loads the briefing, turns it into an e-mail, and sends it.
+
+Code that both parts use is in `src/shared/`. The tests in `tests/` cover both parts. They use fixtures and mocked responses, so they need no network access or secrets.
+
+## Getting started
+
+Requires Python 3.11 or newer.
+
+### Install
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Environment variables
+
+The API key, calendar links, Gmail account and recipients are read from a `.env` file. Copy the example file and fill in your own values:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+[`.env.example`](.env.example) lists every variable you need to run the project locally. The preview works without the Gmail account and the recipients. Never commit `.env`, because it holds secrets.
+
+### Preview the briefing
+
+```powershell
+python -m src.preview_briefing                    # today
+python -m src.preview_briefing --date 2026-12-22  # a specific day
+```
+
+The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
+
+### Send the briefing
+
+```powershell
+python -m src.send_briefing                       # today
+python -m src.send_briefing --date 2026-12-22     # a specific day
+```
+
+The mail goes to every recipient in `.env`; they do not see each other's address. The Gmail account itself only gets it when it is on that list. When sending fails, the reason is in the log output and the exit code is 1.
+
+### Run the tests
+
+```powershell
+pytest
+```
 
 ## Source and destination systems
 
@@ -71,119 +143,9 @@ Both Function Apps get the same code. `function_app.py` turns on only the trigge
 - When an Azure setting is missing or the queue cannot be reached, no message can be sent, so there is no mail. The reason is in the logs.
 - When the sender fails, Service Bus delivers the message again, until the queue's delivery limit is reached. A mail that was already sent is not sent twice.
 
-## Getting started
-
-Requires Python 3.11 or newer.
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and fill in the values (see [Configuration](#configuration)). Then build a preview:
-
-```powershell
-python -m src.preview_briefing                    # today
-python -m src.preview_briefing --date 2026-12-22  # a specific day
-```
-
-The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
-
-To send the briefing, or the fallback e-mail, set the two Gmail variables and `BRIEFING_RECIPIENTS`, and run:
-
-```powershell
-python -m src.send_briefing                       # today
-python -m src.send_briefing --date 2026-12-22     # a specific day
-```
-
-The mail goes to every address in `BRIEFING_RECIPIENTS`; the recipients do not see each other's address. The Gmail account itself only gets it when it is on that list. When sending fails, the reason is in the log output and the exit code is 1. Run the tests with:
-
-```powershell
-pytest
-```
-
-The tests use fixtures and mocked HTTP responses; they need no network access or secrets.
-
-## Configuration
-
-Secrets are only read from environment variables (`src/shared/settings.py`); none are hardcoded. Non-secret constants live per topic in `src/shared/constants/` or at the top of their client module.
-
-| Variable | Purpose |
-|---|---|
-| `WEATHERAPI_KEY` | WeatherAPI key |
-| `SCHEDULE_ICS_URL` | School timetable ICS link; the only feed that sets the commute |
-| `APPLE_SCHOOL_EXTRA_CALENDAR` | Extra school events ICS link |
-| `APPLE_CALENDAR_PRIVATE` | Private events ICS link |
-| `GMAIL_ADDRESS` | Address of the Gmail account that sends the briefing; the preview does not need it |
-| `GMAIL_APP_PASSWORD` | [App password](https://support.google.com/accounts/answer/185833) of that account (needs 2-Step Verification); the preview does not need it |
-| `BRIEFING_RECIPIENTS` | One or more e-mail addresses that get the briefing, separated by commas, for example `first@example.com,second@example.com`; the preview does not need it |
-| `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
-
-These are only needed in Azure; the local commands work without them:
-
-| Variable | Function App | Purpose |
-|---|---|---|
-| `FUNCTION_APP_ROLE` | Both | `fetcher` or `sender`: which trigger this app runs |
-| `PAYLOAD_STORAGE_CONNECTION_STRING` | Both | Connection string of the storage account |
-| `PAYLOAD_CONTAINER_NAME` | Both | Name of the container for the briefings |
-| `SERVICE_BUS_CONNECTION_STRING` | Both | Connection string of the queue; the fetcher may only send, the sender may only receive |
-| `SERVICE_BUS_QUEUE_NAME` | Both | Name of the queue |
-
-In Azure the fetcher also needs the WeatherAPI key and the three calendar links, and the sender needs the two Gmail variables and `BRIEFING_RECIPIENTS`.
-
-The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too, and so are the recipients' addresses. Never commit `.env` or `local.settings.json`.
-
 ## Deployment
 
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`, which includes merged pull requests:
-
-1. It installs the dependencies on Python 3.11 and runs `pytest`. When a test fails, nothing is deployed.
-2. It deploys the same code to both Function Apps. Azure installs the packages from `requirements.txt`, and the files in `.funcignore` are left out.
-
-The Function Apps from `infra/` must exist first. The workflow also needs these settings in GitHub, under **Settings > Secrets and variables > Actions**:
-
-| Name | Kind | Value |
-|---|---|---|
-| `FETCHER_FUNCTION_APP_NAME` | Variable | Name of the fetcher's Function App |
-| `SENDER_FUNCTION_APP_NAME` | Variable | Name of the sender's Function App |
-| `FETCHER_PUBLISH_PROFILE` | Secret | Full content of the fetcher's publish profile |
-| `SENDER_PUBLISH_PROFILE` | Secret | Full content of the sender's publish profile |
-
-To get a publish profile, open the Function App in the Azure portal and choose **Get publish profile** on the overview page. This needs **SCM Basic Auth Publishing Credentials** to be on, under **Settings > Configuration**. The file holds a password, so never commit it. After resetting a publish profile, update its GitHub secret too.
-
-## Repository layout
-
-| Path | Purpose |
-|---|---|
-| `function_app.py` | Where Azure starts; turns on the trigger of the fetcher or the sender |
-| `src/fetcher/timer_trigger.py`, `src/fetcher/briefing_fetcher.py` | The fetcher's timer and one run of the fetcher |
-| `src/fetcher/message_publisher.py` | Puts the message on the queue |
-| `src/fetcher/clients/` | One client per source, all using the shared retry helper (`src/shared/http_retry.py`) |
-| `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
-| `src/fetcher/briefing_gatherer.py` | Connects the builder to the real sources |
-| `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, line disruption filter, calendar merge, daylight, news selection, set releases, card availability |
-| `src/shared/models/` | Pydantic payload models |
-| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`) |
-| `src/shared/settings.py` | Loads the settings from environment variables |
-| `src/shared/log_setup.py`, `src/shared/redacting_formatter.py` | Logging that replaces secrets with `[redacted]` |
-| `src/shared/blob_storage.py`, `src/shared/payload_store.py` | Reads and writes the files in Blob Storage |
-| `src/shared/azure_errors.py`, `src/shared/safe_errors.py` | Keep secrets out of the errors Azure raises and logs |
-| `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs, in a local file or in Blob Storage |
-| `src/sender/queue_trigger.py`, `src/sender/briefing_sender.py` | The sender's Service Bus trigger and one run of the sender |
-| `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML, and `FallbackEmailFormatter`, which renders a simple e-mail when the briefing fails |
-| `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
-| `src/sender/channels/` | `EmailChannel`, which sends a finished e-mail through Gmail |
-| `src/briefing_email.py` | Makes the e-mail: the briefing, or the fallback when that fails |
-| `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
-| `src/send_briefing.py` | Local entry point that sends the briefing |
-| `src/command_line.py` | The `--date` option both entry points share |
-| `infra/` | OpenTofu files that describe the Azure resources |
-| `.github/workflows/deploy.yml` | Tests the code and deploys it to both Function Apps |
-| `tests/` | Pytest suite with JSON and ICS fixtures |
-| `docs/plans/` | Implementation plans |
-| `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
-| `.agents/` | Agent skills, commands, and MCP server configuration |
+The CI/CD workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`. It runs the tests first, and when they pass it deploys the code to both Function Apps in Azure.
 
 ## Image credits
 
@@ -194,8 +156,6 @@ The pixel sprites in `src/sender/templates/assets/` are enlarged copies from the
 | Castform, Zeraora, Rotom, Cyclizar, Pelipper, Snorlax, Pikachu, Meowth | [PokeAPI sprites](https://github.com/PokeAPI/sprites) |
 | Sleeping Umbreon | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) |
 
+I created the Lotad image at the top of the mail (`lotad_good_morning.png`) with ChatGPT.
+
 Pokémon and its characters belong to Nintendo, Creatures Inc. and GAME FREAK inc.
-
-## Scope
-
-This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, cloud configuration, the files in `infra/`, and the GitHub settings that the deployment needs.
