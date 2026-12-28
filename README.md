@@ -137,39 +137,6 @@ Both Function Apps get the same code. `function_app.py` turns on only the trigge
 
 The CI/CD workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`. It runs the tests first, and when they pass it deploys the code to both Function Apps in Azure.
 
-## Repository layout
-
-| Path | Purpose |
-|---|---|
-| `function_app.py` | Where Azure starts; turns on the trigger of the fetcher or the sender |
-| `src/fetcher/timer_trigger.py`, `src/fetcher/briefing_fetcher.py` | The fetcher's timer and one run of the fetcher |
-| `src/fetcher/message_publisher.py` | Puts the message on the queue |
-| `src/fetcher/clients/` | One client per source, all using the shared retry helper (`src/shared/http_retry.py`) |
-| `src/fetcher/briefing_builder.py` | Gathers every source into one `DailyBriefing` |
-| `src/fetcher/briefing_gatherer.py` | Connects the builder to the real sources |
-| `src/shared/advice/` | Pure domain logic: clothing, rain, weather alerts, school weather comparison, hourly strip, commute, line disruption filter, calendar merge, daylight, news selection, set releases, card availability |
-| `src/shared/models/` | Pydantic payload models |
-| `src/shared/constants/` | Non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`) |
-| `src/shared/settings.py` | Loads the settings from environment variables |
-| `src/shared/log_setup.py`, `src/shared/redacting_formatter.py` | Logging that replaces secrets with `[redacted]` |
-| `src/shared/blob_storage.py`, `src/shared/payload_store.py` | Reads and writes the files in Blob Storage |
-| `src/shared/azure_errors.py`, `src/shared/safe_errors.py` | Keep secrets out of the errors Azure raises and logs |
-| `src/shared/set_snapshot_store.py` | Remembers seen Pokémon set IDs, in a local file or in Blob Storage |
-| `src/sender/queue_trigger.py`, `src/sender/briefing_sender.py` | The sender's Service Bus trigger and one run of the sender |
-| `src/sender/formatters/` | `HtmlEmailFormatter`, which renders the e-mail HTML, and `FallbackEmailFormatter`, which renders a simple e-mail when the briefing fails |
-| `src/sender/templates/` | Jinja2 template, stylesheet, and image assets |
-| `src/sender/channels/` | `EmailChannel`, which sends a finished e-mail through Gmail |
-| `src/briefing_email.py` | Makes the e-mail: the briefing, or the fallback when that fails |
-| `src/preview_briefing.py` | Local entry point that writes the briefing to `output/` |
-| `src/send_briefing.py` | Local entry point that sends the briefing |
-| `src/command_line.py` | The `--date` option both entry points share |
-| `infra/` | OpenTofu files that describe the Azure resources |
-| `.github/workflows/deploy.yml` | Tests the code and deploys it to both Function Apps |
-| `tests/` | Pytest suite with JSON and ICS fixtures |
-| `docs/plans/` | Implementation plans |
-| `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
-| `.agents/` | Agent skills, commands, and MCP server configuration |
-
 ## Image credits
 
 The pixel sprites in `src/sender/templates/assets/` are enlarged copies from these projects:
@@ -180,7 +147,3 @@ The pixel sprites in `src/sender/templates/assets/` are enlarged copies from the
 | Sleeping Umbreon | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) |
 
 Pokémon and its characters belong to Nintendo, Creatures Inc. and GAME FREAK inc.
-
-## Scope
-
-This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, cloud configuration, the files in `infra/`, and the GitHub settings that the deployment needs.
