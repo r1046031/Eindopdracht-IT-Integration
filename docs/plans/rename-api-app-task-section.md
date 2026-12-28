@@ -17,14 +17,14 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/36
 2. [x] **Update the tests** — use the new name in the five places in `tests/test_html_email_formatter.py`, then run that file.
 3. [x] **Update the template comment** — use the new name in `src/sender/templates/daily_briefing.html.j2`.
 4. [x] **Update the README** — use the new name in the sources table of `README.md`.
-5. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`, check the section name in `output/`, and search the repository for the old name.
+5. [x] **Verify** — run `pytest` and `python -m src.preview_briefing`, check the section name in `output/`, and search the repository for the old name.
 
 ## Definition of done
 
-- [ ] The section is called "API App task" in both the HTML and the plain text of the e-mail.
-- [ ] The template comment, the tests and `README.md` use the new name, and the old name no longer appears in the repository (apart from this plan, until it is removed).
-- [ ] `python -m src.preview_briefing` runs and the output in `output/` shows the change.
-- [ ] `pytest` passes.
-- [ ] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
-- [ ] Every change is committed after approval, per the committing skill.
+- [x] The section is called "API App task" in both the HTML and the plain text of the e-mail.
+- [x] The template comment, the tests and `README.md` use the new name, and the old name no longer appears in the repository (apart from this plan, until it is removed).
+- [x] `python -m src.preview_briefing` runs and the output in `output/` shows the change.
+- [x] `pytest` passes.
+- [x] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
+- [x] Every change is committed after approval, per the committing skill.
 - [ ] The plan file is removed, unless the user asked to keep it.
