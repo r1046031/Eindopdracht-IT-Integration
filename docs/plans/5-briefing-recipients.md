@@ -14,7 +14,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/5
 
 ## Implementation plan
 
-1. [ ] **Read the recipients in `src/shared/settings.py`**
+1. [x] **Read the recipients in `src/shared/settings.py`**
    - Add `BRIEFING_RECIPIENTS_VARIABLE` and `EmailSettings.recipients`, a list that is left out of `repr()`.
    - Split on commas, trim whitespace, skip empty entries, and remove duplicates (ignoring upper and lower case) while keeping the order.
    - Raise `MissingSettingError` when no address is left (also for `" , "`), and `InvalidSettingError` when one is malformed. Neither shows the value. The check is simple: one `@`, a dot in the domain, and no spaces or separators such as `;`.

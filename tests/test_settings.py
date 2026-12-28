@@ -1,7 +1,8 @@
 import pytest
 
-from src.shared.errors import MissingSettingError
+from src.shared.errors import InvalidSettingError, MissingSettingError
 from src.shared.settings import (
+    BRIEFING_RECIPIENTS_VARIABLE,
     CONTAINER_NAME_VARIABLE,
     GMAIL_ADDRESS_VARIABLE,
     GMAIL_APP_PASSWORD_VARIABLE,
@@ -15,7 +16,9 @@ from src.shared.settings import (
 ENVIRONMENT = {
     GMAIL_ADDRESS_VARIABLE: "dummy-sender@example.com",
     GMAIL_APP_PASSWORD_VARIABLE: "dummy-app-password",
+    BRIEFING_RECIPIENTS_VARIABLE: "dummy-one@example.com,dummy-two@example.com",
 }
+RECIPIENTS = ["dummy-one@example.com", "dummy-two@example.com"]
 STORAGE_KEY = "dummy-storage-key=="
 SERVICE_BUS_KEY = "dummy-bus-key="
 AZURE_ENVIRONMENT = {
@@ -36,6 +39,7 @@ def test_email_settings_are_read_from_the_environment():
 
     assert settings.gmail_address == "dummy-sender@example.com"
     assert settings.gmail_app_password == "dummy-app-password"
+    assert settings.recipients == RECIPIENTS
 
 
 def test_spaces_in_a_copied_app_password_are_removed():
@@ -44,7 +48,58 @@ def test_spaces_in_a_copied_app_password_are_removed():
     assert EmailSettings.from_environment(environment).gmail_app_password == "abcdefghijklmnop"
 
 
-@pytest.mark.parametrize("variable", [GMAIL_ADDRESS_VARIABLE, GMAIL_APP_PASSWORD_VARIABLE])
+@pytest.mark.parametrize(
+    ("value", "recipients"),
+    [
+        ("one@example.com", ["one@example.com"]),
+        ("one@example.com,two@school.example.com", ["one@example.com", "two@school.example.com"]),
+        ("  one@example.com ,\ttwo@example.com\n", ["one@example.com", "two@example.com"]),
+        (",one@example.com,, two@example.com,", ["one@example.com", "two@example.com"]),
+        ("two@example.com,one@example.com,two@example.com", ["two@example.com", "one@example.com"]),
+        ("One@example.com,one@Example.com", ["One@example.com"]),
+    ],
+    ids=["one", "several", "whitespace", "empty entries", "duplicates", "duplicates in other case"],
+)
+def test_recipients_are_read_as_a_list(value, recipients):
+    environment = ENVIRONMENT | {BRIEFING_RECIPIENTS_VARIABLE: value}
+
+    assert EmailSettings.from_environment(environment).recipients == recipients
+
+
+def test_recipients_with_only_separators_count_as_missing():
+    with pytest.raises(MissingSettingError) as raised:
+        EmailSettings.from_environment(ENVIRONMENT | {BRIEFING_RECIPIENTS_VARIABLE: " , ,"})
+
+    assert raised.value.variable_name == BRIEFING_RECIPIENTS_VARIABLE
+
+
+@pytest.mark.parametrize(
+    "malformed_address",
+    [
+        "dummy",
+        "dummy@",
+        "@example.com",
+        "dummy@example",
+        "dummy@example.",
+        "dummy@example..com",
+        "dummy@one@example.com",
+        "dummy one@example.com",
+        "dummy-one@example.com;dummy-two@example.com",
+        "Dummy <dummy@example.com>",
+    ],
+)
+def test_malformed_recipient_names_the_variable_but_not_the_value(malformed_address):
+    value = f"valid@example.com,{malformed_address}"
+
+    with pytest.raises(InvalidSettingError) as raised:
+        EmailSettings.from_environment(ENVIRONMENT | {BRIEFING_RECIPIENTS_VARIABLE: value})
+
+    assert raised.value.variable_name == BRIEFING_RECIPIENTS_VARIABLE
+    assert malformed_address not in str(raised.value)
+    assert "example" not in str(raised.value)
+
+
+@pytest.mark.parametrize("variable", ENVIRONMENT)
 @pytest.mark.parametrize("missing_value", [None, "", "   "])
 def test_missing_email_setting_names_the_variable(variable, missing_value):
     environment = {name: value for name, value in ENVIRONMENT.items() if name != variable}
@@ -64,7 +119,11 @@ def test_email_settings_repr_holds_no_credentials():
 def test_email_settings_list_every_secret():
     settings = EmailSettings.from_environment(ENVIRONMENT)
 
-    assert set(settings.list_secrets()) == set(ENVIRONMENT.values())
+    assert set(settings.list_secrets()) == {
+        "dummy-sender@example.com",
+        "dummy-app-password",
+        *RECIPIENTS,
+    }
 
 
 def test_azure_settings_are_read_from_the_environment():

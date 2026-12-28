@@ -6,6 +6,7 @@ need them.
 """
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
@@ -18,6 +19,7 @@ SCHOOL_EXTRA_CALENDAR_URL_VARIABLE = "APPLE_SCHOOL_EXTRA_CALENDAR"
 PRIVATE_CALENDAR_URL_VARIABLE = "APPLE_CALENDAR_PRIVATE"
 GMAIL_ADDRESS_VARIABLE = "GMAIL_ADDRESS"
 GMAIL_APP_PASSWORD_VARIABLE = "GMAIL_APP_PASSWORD"
+BRIEFING_RECIPIENTS_VARIABLE = "BRIEFING_RECIPIENTS"
 STORAGE_CONNECTION_STRING_VARIABLE = "PAYLOAD_STORAGE_CONNECTION_STRING"
 CONTAINER_NAME_VARIABLE = "PAYLOAD_CONTAINER_NAME"
 SERVICE_BUS_CONNECTION_STRING_VARIABLE = "SERVICE_BUS_CONNECTION_STRING"
@@ -26,6 +28,10 @@ FUNCTION_APP_ROLE_VARIABLE = "FUNCTION_APP_ROLE"
 
 # The parts of an Azure connection string that give access on their own.
 CONNECTION_STRING_KEY_NAMES = ("AccountKey", "SharedAccessKey")
+
+RECIPIENT_SEPARATOR = ","
+# Only catches typing mistakes, such as a missing domain or a wrong separator.
+EMAIL_ADDRESS_PATTERN = re.compile(r"[^@\s,;<>]+@[^@\s,;<>.]+(\.[^@\s,;<>.]+)+")
 
 
 @dataclass(frozen=True)
@@ -60,6 +66,7 @@ class Settings:
 class EmailSettings:
     gmail_address: str = field(repr=False)
     gmail_app_password: str = field(repr=False)
+    recipients: list[str] = field(repr=False)
 
     @classmethod
     def from_environment(cls, environment: Mapping[str, str] = os.environ) -> "EmailSettings":
@@ -68,11 +75,12 @@ class EmailSettings:
             gmail_address=_read_required(environment, GMAIL_ADDRESS_VARIABLE),
             # Google shows the password in groups, and copying it can add (non-breaking) spaces.
             gmail_app_password="".join(app_password.split()),
+            recipients=_read_recipients(environment),
         )
 
     def list_secrets(self) -> list[str]:
         """Every value that must never reach the logs or an e-mail."""
-        return [self.gmail_address, self.gmail_app_password]
+        return [self.gmail_address, self.gmail_app_password, *self.recipients]
 
 
 @dataclass(frozen=True)
@@ -122,6 +130,22 @@ def _find_access_keys(connection_string: str) -> list[str]:
     """The key values in a connection string, which looks like "Name=value;Name=value"."""
     parts = [part.partition("=") for part in connection_string.split(";")]
     return [value for name, _, value in parts if name in CONNECTION_STRING_KEY_NAMES and value]
+
+
+def _read_recipients(environment: Mapping[str, str]) -> list[str]:
+    """The addresses in their written order, each only once, whatever its upper and lower case."""
+    value = _read_required(environment, BRIEFING_RECIPIENTS_VARIABLE)
+    addresses = [part.strip() for part in value.split(RECIPIENT_SEPARATOR) if part.strip()]
+    if not addresses:
+        raise MissingSettingError(BRIEFING_RECIPIENTS_VARIABLE)
+    if not all(EMAIL_ADDRESS_PATTERN.fullmatch(address) for address in addresses):
+        raise InvalidSettingError(
+            BRIEFING_RECIPIENTS_VARIABLE, "one or more e-mail addresses, separated by commas"
+        )
+    unique_addresses: dict[str, str] = {}
+    for address in addresses:
+        unique_addresses.setdefault(address.lower(), address)
+    return list(unique_addresses.values())
 
 
 def _read_required(environment: Mapping[str, str], variable_name: str) -> str:

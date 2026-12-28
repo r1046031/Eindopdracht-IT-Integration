@@ -6,6 +6,7 @@ from src import send_briefing as command
 from src.shared.errors import ExternalServiceError
 from src.shared.models.email import EmailContent
 from src.shared.settings import (
+    BRIEFING_RECIPIENTS_VARIABLE,
     GMAIL_ADDRESS_VARIABLE,
     GMAIL_APP_PASSWORD_VARIABLE,
     WEATHERAPI_KEY_VARIABLE,
@@ -13,6 +14,7 @@ from src.shared.settings import (
 from tests.conftest import TEST_DAY
 
 SENDER = "dummy-sender@example.com"
+RECIPIENTS = ["dummy-one@example.com", "dummy-two@example.com"]
 EMAIL = EmailContent(subject="News", html="<p>News</p>", plain_text="News")
 
 
@@ -20,6 +22,7 @@ EMAIL = EmailContent(subject="News", html="<p>News</p>", plain_text="News")
 def dummy_settings(monkeypatch):
     monkeypatch.setenv(GMAIL_ADDRESS_VARIABLE, SENDER)
     monkeypatch.setenv(GMAIL_APP_PASSWORD_VARIABLE, "dummy-app-password")
+    monkeypatch.setenv(BRIEFING_RECIPIENTS_VARIABLE, ",".join(RECIPIENTS))
 
 
 @pytest.fixture(autouse=True)
