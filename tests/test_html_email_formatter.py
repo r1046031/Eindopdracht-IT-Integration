@@ -6,6 +6,7 @@ from html import unescape
 import pytest
 
 from src.sender.formatters.html_email_formatter import (
+    ASSETS_DIRECTORY,
     LOGO_CONTENT_ID,
     LOGO_PATH,
     TEMPLATE_NAME,
@@ -17,6 +18,7 @@ from src.sender.formatters.html_email_formatter import (
     format_euro,
     format_release_countdown,
     format_time_of_day,
+    load_sprites,
 )
 from src.shared.advice.commute_planner import plan_commute
 from src.shared.models.advice import ClothingAdvice, OutfitAdvice, RainPeriod
@@ -40,6 +42,9 @@ from tests.conftest import (
 
 REASON = "HTTP 503 after 3 attempts"
 PUBLISHED = datetime(2026, 11, 30, 5, 0, tzinfo=timezone.utc)
+PNG_SIGNATURE = b"\x89PNG"
+PNG_COLOR_TYPE_OFFSET = 25
+PNG_COLOR_TYPE_WITH_ALPHA = 6
 
 
 def make_calendar_day(*events: CalendarEvent) -> CalendarDay:
@@ -664,6 +669,21 @@ def test_email_carries_the_logo_a_subject_and_plain_text():
     assert (logo.content_id, logo.data) == (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
 
 
+def test_logo_is_a_png_with_transparency():
+    logo = HtmlEmailFormatter().format(make_briefing()).inline_images[0]
+
+    assert logo.media_type == "image/png"
+    assert logo.data.startswith(PNG_SIGNATURE)
+    assert logo.data[PNG_COLOR_TYPE_OFFSET] == PNG_COLOR_TYPE_WITH_ALPHA
+
+
+def test_logo_is_not_loaded_as_a_sprite():
+    content_ids = [sprite.content_id for sprite in load_sprites(ASSETS_DIRECTORY)]
+
+    assert "castform" in content_ids
+    assert LOGO_PATH.stem not in content_ids
+
+
 def test_only_the_sprites_of_shown_sections_are_attached():
     briefing = make_briefing(clothing=None, set_notices=[], cat_of_the_day=None)
 
@@ -684,4 +704,4 @@ def test_every_shown_sprite_is_attached_as_png():
         re.findall(r'src="cid:([^"]+)"', email.html)
     )
     assert len(sprites) == 8
-    assert all(sprite.media_type == "image/png" and sprite.data.startswith(b"\x89PNG") for sprite in sprites)
+    assert all(sprite.media_type == "image/png" and sprite.data.startswith(PNG_SIGNATURE) for sprite in sprites)
