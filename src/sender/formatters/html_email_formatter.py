@@ -53,6 +53,7 @@ class HtmlEmailFormatter:
     def _render_html(self, briefing: DailyBriefing) -> str:
         template = self._environment.get_template(TEMPLATE_NAME)
         return template.render(
+            newsletter_name=NEWSLETTER_NAME,
             briefing=briefing,
             logo_content_id=self._logo.content_id,
             school_station=SCHOOL_STATION,

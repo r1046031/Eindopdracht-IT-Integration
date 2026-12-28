@@ -1,5 +1,6 @@
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from html import unescape
 
 import pytest
 
@@ -474,7 +475,8 @@ def test_format_release_countdown(days, expected):
 def test_title_shows_name_and_lotad_sprite():
     html = render()
 
-    assert "Ilona's News Letter</h1>" in html
+    assert "<title>Ilona's News Letter · Monday 30 November 2026</title>" in unescape(html)
+    assert "Ilona's News Letter</h1>" in unescape(html)
     assert f'<img src="cid:{LOGO_CONTENT_ID}"' in html
     assert 'alt="Lotad saying good morning"' in html
 
