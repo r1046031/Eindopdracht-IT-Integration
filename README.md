@@ -16,21 +16,23 @@ My version is **Lotad's News Letter**: a personal newsletter that arrives by e-m
 
 When one source fails, only its own part of the mail shows an error. When the whole briefing fails, a simple fallback e-mail with the reason is sent instead.
 
-## Current status
+## Stack
 
-| Part | Status |
-|---|---|
-| Fetching every source | Done, runs locally |
-| Aggregating into one `DailyBriefing` | Done; a failing source only marks its own section, with the reason |
-| Advice logic (clothing, rain, weather alerts, school weather comparison, hourly strip, commute, daylight, news, sets, card) | Done |
-| HTML e-mail formatting | Done (Jinja2 template, light and dark mode) |
-| Fallback e-mail when the whole briefing fails | Done, used by the preview and the send command |
-| Local preview | Done: `python -m src.preview_briefing` |
-| Sending the e-mail through Gmail | Done, by hand: `python -m src.send_briefing` |
-| Azure timer and Service Bus triggers | Code done and tested without Azure |
-| Briefing and set snapshot in Blob Storage | Code done and tested without Azure; the local commands keep the set snapshot in a JSON file |
-| Publishing to and receiving from Service Bus | Code done and tested without Azure |
-| Testing and deploying on every push to `main` | Workflow written; see [Deployment](#deployment) |
+- **Language:** Python 3.11 or newer
+- **Cloud:** Microsoft Azure, with Azure Functions, Service Bus and Blob Storage
+- **Fetching and checking data:** httpx, feedparser, icalendar and Pydantic
+- **E-mail:** Jinja2 templates, sent through Gmail SMTP
+- **Tests:** pytest
+- **Infrastructure and deployment:** OpenTofu and GitHub Actions
+
+## How the project works
+
+The project has two parts that never call each other directly. They communicate through a Service Bus queue.
+
+- **Fetcher** (`src/fetcher/`): gathers the data from every source, combines it into one briefing, stores it in Blob Storage, and puts a message on the queue.
+- **Sender** (`src/sender/`): receives that message, loads the briefing, turns it into an e-mail, and sends it.
+
+Code that both parts use is in `src/shared/`. The tests in `tests/` cover both parts. They use fixtures and mocked responses, so they need no network access or secrets.
 
 ## Source and destination systems
 
