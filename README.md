@@ -146,4 +146,6 @@ The pixel sprites in `src/sender/templates/assets/` are enlarged copies from the
 | Castform, Zeraora, Rotom, Cyclizar, Pelipper, Snorlax, Pikachu, Meowth | [PokeAPI sprites](https://github.com/PokeAPI/sprites) |
 | Sleeping Umbreon | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) |
 
+I created the Lotad image at the top of the mail (`lotad_good_morning.png`) with ChatGPT.
+
 Pokémon and its characters belong to Nintendo, Creatures Inc. and GAME FREAK inc.
