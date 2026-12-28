@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date, datetime, time, timedelta, timezone
 from html import unescape
 
@@ -7,6 +8,8 @@ import pytest
 from src.sender.formatters.html_email_formatter import (
     LOGO_CONTENT_ID,
     LOGO_PATH,
+    TEMPLATE_NAME,
+    TEMPLATES_DIRECTORY,
     HtmlEmailFormatter,
     format_clock_time,
     format_day_length,
@@ -141,7 +144,7 @@ def test_full_briefing_shows_every_section():
 def test_daylight_is_shown_under_weather():
     html = render()
 
-    assert "Sunrise 08:24 · 🌇 Sunset 16:41" in html
+    assert "Sunrise 08:24 · Sunset 16:41" in html
     assert "8 h 17 min of daylight" in html
     assert html.index("Sunrise") < html.index("What to wear")
 
@@ -179,8 +182,8 @@ def test_weather_shows_only_the_home_forecast():
 def test_weather_alerts_are_shown_as_described():
     html = render(weather_alerts=["Code yellow: wind", "Fog warning"])
 
-    assert '<p class="alert">⚠ Code yellow: wind</p>' in html
-    assert '<p class="alert">⚠ Fog warning</p>' in html
+    assert '<p class="alert">Code yellow: wind</p>' in html
+    assert '<p class="alert">Fog warning</p>' in html
 
 
 def test_school_weather_notices_are_shown_under_the_forecast():
@@ -188,7 +191,7 @@ def test_school_weather_notices_are_shown_under_the_forecast():
 
     html = render(school_weather_notices=[notice])
 
-    assert f'<p class="weather-notice">📍 {notice}</p>' in html
+    assert f'<p class="weather-notice">{notice}</p>' in html
     assert html.index(notice) < html.index("Temperature (°C)")
 
 
@@ -311,10 +314,10 @@ def test_no_train_in_time_shows_hint():
 def test_news_lists_show_title_source_and_link():
     html = render()
 
-    assert "🇧🇪 Belgium" in html
+    assert '<p class="subheading">Belgium</p>' in html
     assert "Staking bij De Lijn" in html
     assert "· HLN<" in html
-    assert "💻 Tech" in html
+    assert '<p class="subheading">Tech</p>' in html
     assert "· Tweakers<" in html
     assert 'href="https://tweakers.net/nieuws/1/python.html"' in html
 
@@ -339,7 +342,7 @@ def test_failed_news_source_keeps_the_other_lists():
 def test_theme_park_block_shows_one_article_with_title_and_link():
     html = render()
 
-    assert "🎢 Theme parks" in html
+    assert '<p class="subheading">Theme parks</p>' in html
     assert (
         '<li><a href="https://www.looopings.nl/weblog/35314/Plopsaland.html">'
         "Plopsaland laat bezoekers zelf taal van pretparkshow kiezen</a>"
@@ -350,7 +353,7 @@ def test_theme_park_block_shows_one_article_with_title_and_link():
 def test_theme_park_block_without_recent_article_says_so():
     html = render(theme_park_news=[])
 
-    assert "🎢 Theme parks" in html
+    assert '<p class="subheading">Theme parks</p>' in html
     assert "No news from the last 24 hours." in html
 
 
@@ -381,23 +384,23 @@ def test_set_section_shows_new_sets_and_reminders():
 def test_card_alert_is_shown_at_top_when_in_stock():
     html = render(card_availability=make_card(is_in_stock=True))
 
-    assert "🔔" in html
+    assert 'class="banner"' in html
     assert "Lotad (WCD05 DX 63)" in html
     assert "€17.50" in html
     assert '<td class="button button--solid"><a href="https://www.cardmarket.example/Lotad">View offer</a></td>' in html
-    assert html.index("🔔") < html.index("<!-- Weather -->")
+    assert html.index('class="banner"') < html.index("<!-- Weather -->")
 
 
 def test_card_alert_is_hidden_when_not_in_stock():
     html = render(card_availability=make_card(is_in_stock=False))
 
-    assert "🔔" not in html
+    assert 'class="banner"' not in html
 
 
 def test_failed_card_check_is_noted_in_footer():
     html = render(card_availability=None, failures={SourceName.CARD_PRICES: REASON})
 
-    assert "🔔" not in html
+    assert 'class="banner"' not in html
     assert failure_text("Cardmarket prices") in html[html.index("<footer") :]
 
 
@@ -548,27 +551,67 @@ def test_sections_are_numbered_without_gaps():
     html = render(clothing=None, set_notices=[], cat_of_the_day=None)
 
     assert find_section_headers(html) == [
-        ("🌤️ Weather", "01"),
-        ("📅 Today", "02"),
-        ("🚆 Commute", "03"),
-        ("📰 News", "04"),
+        ("Weather", "01"),
+        ("Today", "02"),
+        ("Commute", "03"),
+        ("News", "04"),
     ]
 
 
-def test_every_section_header_has_an_icon():
+def find_section_sprites(html: str) -> list[tuple[str, str, str]]:
+    """The content ID, alt text and section name of every section header, in mail order."""
+    return re.findall(
+        r'<img src="cid:(\w+)"[^>]*alt="(\w+)" class="section-sprite"></td>\s*'
+        r'<td class="section-name-cell"><h2 class="section-name">(.+?)</h2>',
+        html,
+    )
+
+
+def test_every_section_header_shows_its_own_pokemon():
     cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
 
     html = render(set_notices=None, cat_of_the_day=cat)
 
-    assert [name for name, _ in find_section_headers(html)] == [
-        "🌤️ Weather",
-        "👕 What to wear",
-        "📅 Today",
-        "🚆 Commute",
-        "📰 News",
-        "🃏 Pokémon sets",
-        "🐱 Cat of the day",
+    assert find_section_sprites(html) == [
+        ("castform", "Castform", "Weather"),
+        ("zeraora", "Zeraora", "What to wear"),
+        ("rotom", "Rotom", "Today"),
+        ("cyclizar", "Cyclizar", "Commute"),
+        ("pelipper", "Pelipper", "News"),
+        ("pikachu", "Pikachu", "Pokémon sets"),
+        ("meowth", "Meowth", "Cat of the day"),
     ]
+
+
+def test_sleeping_umbreon_closes_the_mail():
+    html = render()
+
+    umbreon = html.index('alt="Umbreon sleeping"')
+    assert umbreon == html.rindex("alt=")
+    assert html.index("TheCatAPI.") < umbreon < html.index("</footer>")
+
+
+def is_emoji(character: str) -> bool:
+    return unicodedata.category(character) == "So" and character != "°"
+
+
+def test_template_has_no_emoji_of_its_own():
+    template = (TEMPLATES_DIRECTORY / TEMPLATE_NAME).read_text(encoding="utf-8")
+
+    assert [character for character in template if is_emoji(character)] == []
+
+
+def test_hourly_weather_icons_are_the_only_emoji():
+    strip = make_strip(HourSlot(time=time(8, 0), temperature_c=8.0, emoji="🌙"))
+
+    html = render(
+        hourly_strip=strip,
+        card_availability=make_card(is_in_stock=True),
+        weather_alerts=["Fog warning"],
+        school_weather_notices=["Colder in Kortrijk"],
+    )
+
+    assert [character for character in html if is_emoji(character)] == ["🌙"]
 
 
 def test_links_are_only_white_inside_the_news_card():
@@ -617,6 +660,28 @@ def test_email_carries_the_logo_a_subject_and_plain_text():
     assert email.subject == "Lotad's News Letter · Monday 30 November 2026"
     assert "Monday 30 November 2026" in email.plain_text
     assert "<" not in email.plain_text
-    assert [(image.content_id, image.data) for image in email.inline_images] == [
-        (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
-    ]
+    logo = email.inline_images[0]
+    assert (logo.content_id, logo.data) == (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
+
+
+def test_only_the_sprites_of_shown_sections_are_attached():
+    briefing = make_briefing(clothing=None, set_notices=[], cat_of_the_day=None)
+
+    email = HtmlEmailFormatter().format(briefing)
+
+    attached = [image.content_id for image in email.inline_images]
+    assert sorted(attached) == sorted(re.findall(r'src="cid:([^"]+)"', email.html))
+    assert set(attached) == {LOGO_CONTENT_ID, "castform", "rotom", "cyclizar", "pelipper", "umbreon_asleep"}
+
+
+def test_every_shown_sprite_is_attached_as_png():
+    cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
+
+    email = HtmlEmailFormatter().format(make_briefing(set_notices=None, cat_of_the_day=cat))
+
+    sprites = email.inline_images[1:]
+    assert sorted(["lotad-logo", *(sprite.content_id for sprite in sprites)]) == sorted(
+        re.findall(r'src="cid:([^"]+)"', email.html)
+    )
+    assert len(sprites) == 8
+    assert all(sprite.media_type == "image/png" and sprite.data.startswith(b"\x89PNG") for sprite in sprites)

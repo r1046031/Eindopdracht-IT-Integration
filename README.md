@@ -184,6 +184,17 @@ To get a publish profile, open the Function App in the Azure portal and choose *
 | `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
 | `.agents/` | Agent skills, commands, and MCP server configuration |
 
+## Image credits
+
+The pixel sprites in `src/sender/templates/assets/` are enlarged copies from these projects:
+
+| Sprite | Source |
+|---|---|
+| Castform, Zeraora, Rotom, Cyclizar, Pelipper, Pikachu, Meowth | [PokeAPI sprites](https://github.com/PokeAPI/sprites) |
+| Sleeping Umbreon | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) |
+
+Pokémon and its characters belong to Nintendo, Creatures Inc. and GAME FREAK inc.
+
 ## Scope
 
 This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, cloud configuration, the files in `infra/`, and the GitHub settings that the deployment needs.
