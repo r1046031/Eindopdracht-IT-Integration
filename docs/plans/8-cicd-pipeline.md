@@ -26,7 +26,7 @@ The workflow needs these GitHub settings:
    - It runs on a push to `main`, with read-only repository permission. Runs wait for each other, so two deploys never overlap.
    - The `test` job sets up Python 3.11, installs `requirements.txt` and runs `pytest`.
    - The `deploy` job needs `test` to pass, and deploys the same code to the fetcher and the sender.
-2. [ ] **Update `README.md`** — list the variables and secrets above and where to get their values, describe the pipeline, and correct the status and scope texts that say nothing is published automatically.
+2. [x] **Update `README.md`** — list the variables and secrets above and where to get their values, describe the pipeline, and correct the status and scope texts that say nothing is published automatically.
 3. [ ] **Update `AGENTS.md`** — describe the workflow in the status, and note in the scope that this file exists but changes to it still need explicit permission.
 4. [ ] **Verify locally** — run `pytest`, check that the workflow is valid YAML, that `deploy` needs `test`, and that it holds no secret values or app names.
 5. [ ] **Owner: prepare GitHub before merging** — check that both apps exist and that SCM basic authentication is on, download both publish profiles, and add the two variables and two secrets.

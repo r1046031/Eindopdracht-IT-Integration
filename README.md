@@ -13,9 +13,10 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Fallback e-mail when the whole briefing fails | Done, used by the preview and the send command |
 | Local preview | Done: `python -m src.preview_briefing` |
 | Sending the e-mail through Gmail | Done, by hand: `python -m src.send_briefing` |
-| Azure timer and Service Bus triggers | Code done and tested without Azure; not published yet |
+| Azure timer and Service Bus triggers | Code done and tested without Azure |
 | Briefing and set snapshot in Blob Storage | Code done and tested without Azure; the local commands keep the set snapshot in a JSON file |
 | Publishing to and receiving from Service Bus | Code done and tested without Azure |
+| Testing and deploying on every push to `main` | Workflow written; see [Deployment](#deployment) |
 
 ## Source and destination systems
 
@@ -131,6 +132,24 @@ In Azure the fetcher also needs the WeatherAPI key and the three calendar links,
 
 The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too. Never commit `.env` or `local.settings.json`.
 
+## Deployment
+
+The workflow in `.github/workflows/deploy.yml` runs on every push to `main`, which includes merged pull requests:
+
+1. It installs the dependencies on Python 3.11 and runs `pytest`. When a test fails, nothing is deployed.
+2. It deploys the same code to both Function Apps. Azure installs the packages from `requirements.txt`, and the files in `.funcignore` are left out.
+
+The Function Apps from `infra/` must exist first. The workflow also needs these settings in GitHub, under **Settings > Secrets and variables > Actions**:
+
+| Name | Kind | Value |
+|---|---|---|
+| `FETCHER_FUNCTION_APP_NAME` | Variable | Name of the fetcher's Function App |
+| `SENDER_FUNCTION_APP_NAME` | Variable | Name of the sender's Function App |
+| `FETCHER_PUBLISH_PROFILE` | Secret | Full content of the fetcher's publish profile |
+| `SENDER_PUBLISH_PROFILE` | Secret | Full content of the sender's publish profile |
+
+To get a publish profile, open the Function App in the Azure portal and choose **Get publish profile** on the overview page. This needs **SCM Basic Auth Publishing Credentials** to be on, under **Settings > Configuration**. The file holds a password, so never commit it. After resetting a publish profile, update its GitHub secret too.
+
 ## Repository layout
 
 | Path | Purpose |
@@ -158,6 +177,7 @@ The calendar links are secret capability URLs and are never logged. The connecti
 | `src/send_briefing.py` | Local entry point that sends the briefing |
 | `src/command_line.py` | The `--date` option both entry points share |
 | `infra/` | OpenTofu files that describe the Azure resources |
+| `.github/workflows/deploy.yml` | Tests the code and deploys it to both Function Apps |
 | `tests/` | Pytest suite with JSON and ICS fixtures |
 | `docs/plans/` | Implementation plans |
 | `AGENTS.md` | Hard rules, scope, workflow, and naming conventions |
@@ -165,4 +185,4 @@ The calendar links are secret capability URLs and are never logged. The connecti
 
 ## Scope
 
-This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, deployment, publishing, and cloud configuration, including the files in `infra/`. The repository contains no CI/CD pipelines or deployment scripts yet.
+This is a school assignment. The code in this repository covers fetching, aggregating, formatting, and delivering the briefing. The project owner handles Azure resource setup, cloud configuration, the files in `infra/`, and the GitHub settings that the deployment needs.
