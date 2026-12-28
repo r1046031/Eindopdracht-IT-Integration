@@ -14,9 +14,8 @@ from tests.conftest import TEST_DAY
 from tests.fake_container import FakeContainer
 from tests.test_html_email_formatter import make_briefing
 from tests.test_message import BRIEFING_KEY, RUN_TIME
-from tests.test_settings import AZURE_ENVIRONMENT, ENVIRONMENT
+from tests.test_settings import AZURE_ENVIRONMENT, ENVIRONMENT, RECIPIENTS
 
-SENDER = "dummy-sender@example.com"
 EMAIL_KEY = "emails/2026-11-30/054500.html"
 MESSAGE = BriefingMessage(day=TEST_DAY, run_time=RUN_TIME, briefing_key=BRIEFING_KEY)
 FAILURE_MESSAGE = BriefingMessage(
@@ -68,10 +67,10 @@ def payloads(container) -> PayloadStore:
 def test_stored_briefing_is_mailed_and_a_copy_is_kept(payloads, container):
     channel = FakeChannel()
 
-    briefing_sender.send_once(MESSAGE, payloads, channel, [SENDER])
+    briefing_sender.send_once(MESSAGE, payloads, channel, RECIPIENTS)
 
     [(email, recipients)] = channel.mails
-    assert recipients == [SENDER]
+    assert recipients == RECIPIENTS
     assert "<!-- Weather -->" in email.html
     stored_html = container.blobs[EMAIL_KEY].decode("utf-8")
     assert "<!-- Weather -->" in stored_html
@@ -81,7 +80,7 @@ def test_stored_briefing_is_mailed_and_a_copy_is_kept(payloads, container):
 def test_failure_message_gives_the_fallback_email(payloads, container):
     channel = FakeChannel()
 
-    briefing_sender.send_once(FAILURE_MESSAGE, payloads, channel, [SENDER])
+    briefing_sender.send_once(FAILURE_MESSAGE, payloads, channel, RECIPIENTS)
 
     [(email, _)] = channel.mails
     assert "Got this error: RuntimeError while gathering the data." in email.html
@@ -91,8 +90,8 @@ def test_failure_message_gives_the_fallback_email(payloads, container):
 def test_message_that_is_delivered_again_is_not_mailed_twice(payloads):
     channel = FakeChannel()
 
-    briefing_sender.send_once(MESSAGE, payloads, channel, [SENDER])
-    briefing_sender.send_once(MESSAGE, payloads, channel, [SENDER])
+    briefing_sender.send_once(MESSAGE, payloads, channel, RECIPIENTS)
+    briefing_sender.send_once(MESSAGE, payloads, channel, RECIPIENTS)
 
     assert len(channel.mails) == 1
 
@@ -101,11 +100,11 @@ def test_failed_mail_raises_and_can_be_tried_again(payloads, container):
     broken_channel = FakeChannel(ExternalServiceError("Sending the e-mail", "SMTP 421", 3))
 
     with pytest.raises(ExternalServiceError):
-        briefing_sender.send_once(MESSAGE, payloads, broken_channel, [SENDER])
+        briefing_sender.send_once(MESSAGE, payloads, broken_channel, RECIPIENTS)
 
     assert EMAIL_KEY not in container.blobs
     channel = FakeChannel()
-    briefing_sender.send_once(MESSAGE, payloads, channel, [SENDER])
+    briefing_sender.send_once(MESSAGE, payloads, channel, RECIPIENTS)
     assert len(channel.mails) == 1
 
 
@@ -114,7 +113,7 @@ def test_missing_briefing_raises_without_sending():
     empty_store = PayloadStore(BlobStorage(FakeContainer()))
 
     with pytest.raises(PayloadValidationError):
-        briefing_sender.send_once(MESSAGE, empty_store, channel, [SENDER])
+        briefing_sender.send_once(MESSAGE, empty_store, channel, RECIPIENTS)
 
     assert channel.mails == []
 
@@ -126,13 +125,13 @@ def test_sent_mail_without_a_stored_copy_does_not_raise(payloads, container, mon
     monkeypatch.setattr(container, "upload_blob", fail)
     channel = FakeChannel()
 
-    briefing_sender.send_once(MESSAGE, payloads, channel, [SENDER])
+    briefing_sender.send_once(MESSAGE, payloads, channel, RECIPIENTS)
 
     assert len(channel.mails) == 1
     assert "The mail was sent, but its copy was not stored" in caplog.text
 
 
-def test_run_mails_the_briefing_to_the_gmail_account(monkeypatch, payloads, container):
+def test_run_mails_the_briefing_to_every_recipient(monkeypatch, payloads, container):
     channel = FakeChannel()
 
     class FakeContainerClient:
@@ -147,7 +146,7 @@ def test_run_mails_the_briefing_to_the_gmail_account(monkeypatch, payloads, cont
     briefing_sender.run_sender(MESSAGE.model_dump_json())
 
     [(_, recipients)] = channel.mails
-    assert recipients == [SENDER]
+    assert recipients == RECIPIENTS
 
 
 def test_run_without_a_gmail_setting_names_it(monkeypatch):
