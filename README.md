@@ -34,6 +34,52 @@ The project has two parts that never call each other directly. They communicate 
 
 Code that both parts use is in `src/shared/`. The tests in `tests/` cover both parts. They use fixtures and mocked responses, so they need no network access or secrets.
 
+## Getting started
+
+Requires Python 3.11 or newer.
+
+### Install
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+### Environment variables
+
+The API key, calendar links, Gmail account and recipients are read from a `.env` file. Copy the example file and fill in your own values:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+[`.env.example`](.env.example) lists every variable you need to run the project locally. The preview works without the Gmail account and the recipients. Never commit `.env`, because it holds secrets.
+
+### Preview the briefing
+
+```powershell
+python -m src.preview_briefing                    # today
+python -m src.preview_briefing --date 2026-12-22  # a specific day
+```
+
+The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
+
+### Send the briefing
+
+```powershell
+python -m src.send_briefing                       # today
+python -m src.send_briefing --date 2026-12-22     # a specific day
+```
+
+The mail goes to every recipient in `.env`; they do not see each other's address. The Gmail account itself only gets it when it is on that list. When sending fails, the reason is in the log output and the exit code is 1.
+
+### Run the tests
+
+```powershell
+pytest
+```
+
 ## Source and destination systems
 
 ### Sources (integrated)
@@ -86,40 +132,6 @@ Both Function Apps get the same code. `function_app.py` turns on only the trigge
 - When the fetcher cannot make or save the briefing, the message holds the failed step and a reason that is safe to show, and the sender mails the fallback e-mail.
 - When an Azure setting is missing or the queue cannot be reached, no message can be sent, so there is no mail. The reason is in the logs.
 - When the sender fails, Service Bus delivers the message again, until the queue's delivery limit is reached. A mail that was already sent is not sent twice.
-
-## Getting started
-
-Requires Python 3.11 or newer.
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-Copy `.env.example` to `.env` and fill in the values (see [Configuration](#configuration)). Then build a preview:
-
-```powershell
-python -m src.preview_briefing                    # today
-python -m src.preview_briefing --date 2026-12-22  # a specific day
-```
-
-The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
-
-To send the briefing, or the fallback e-mail, set the two Gmail variables and `BRIEFING_RECIPIENTS`, and run:
-
-```powershell
-python -m src.send_briefing                       # today
-python -m src.send_briefing --date 2026-12-22     # a specific day
-```
-
-The mail goes to every address in `BRIEFING_RECIPIENTS`; the recipients do not see each other's address. The Gmail account itself only gets it when it is on that list. When sending fails, the reason is in the log output and the exit code is 1. Run the tests with:
-
-```powershell
-pytest
-```
-
-The tests use fixtures and mocked HTTP responses; they need no network access or secrets.
 
 ## Configuration
 
