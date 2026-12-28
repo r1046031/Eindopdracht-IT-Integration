@@ -24,7 +24,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/23
    - Convert `lotad_good_morning.webp` to `lotad_good_morning.png` without quality loss, store the fully transparent pixels as white instead of black, and delete the WebP file. If a mail app still drops the transparency, the box is then white and not visible on the light page.
    - In `html_email_formatter.py`, point `LOGO_PATH` to the PNG and use one `PNG_MEDIA_TYPE` for the logo and the sprites. Keep the logo out of `load_sprites`, which reads every PNG in the same folder.
    - Expect `image/png` in `test_preview_briefing.py` and `test_briefing_sender.py`.
-3. [ ] **Add a test for the logo** — in `test_html_email_formatter.py`, check that the logo is sent as a real PNG with an alpha channel, and that it is not loaded as a sprite.
+3. [x] **Add a test for the logo** — in `test_html_email_formatter.py`, check that the logo is sent as a real PNG with an alpha channel, and that it is not loaded as a sprite.
 4. [ ] **Verify locally** — run `pytest` and `python -m src.preview_briefing`, and look at the masthead in light and dark mode.
 5. [ ] **Verify in Gmail** — the owner sends a test mail to only their own address and checks it in the browser and in the phone app, in light and dark mode. In PowerShell, a value set in the terminal wins over the one in `.env`:
 
