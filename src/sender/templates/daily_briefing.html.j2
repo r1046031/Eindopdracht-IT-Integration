@@ -35,7 +35,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Ilona's News Letter · {{ briefing.day.strftime("%A %d %B %Y") }}</title>
+<title>{{ newsletter_name }} · {{ briefing.day.strftime("%A %d %B %Y") }}</title>
 <style>
 {% include "daily_briefing.css" %}
 </style>
@@ -48,7 +48,7 @@
 
 <header class="masthead">
   <img src="cid:{{ logo_content_id }}" width="200" height="205" alt="Lotad saying good morning" class="masthead-logo">
-  <h1 class="masthead-title">Ilona's News Letter</h1>
+  <h1 class="masthead-title">{{ newsletter_name }}</h1>
   <p class="masthead-date">📅 {{ briefing.day.strftime("%A %d %B %Y") }}</p>
 </header>
 

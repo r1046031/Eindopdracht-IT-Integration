@@ -1,5 +1,6 @@
 import re
 from datetime import date, datetime, time, timedelta, timezone
+from html import unescape
 
 import pytest
 
@@ -474,7 +475,8 @@ def test_format_release_countdown(days, expected):
 def test_title_shows_name_and_lotad_sprite():
     html = render()
 
-    assert "Ilona's News Letter</h1>" in html
+    assert "<title>Lotad's News Letter · Monday 30 November 2026</title>" in unescape(html)
+    assert "Lotad's News Letter</h1>" in unescape(html)
     assert f'<img src="cid:{LOGO_CONTENT_ID}"' in html
     assert 'alt="Lotad saying good morning"' in html
 
@@ -612,7 +614,7 @@ def test_missing_cat_hides_the_section():
 def test_email_carries_the_logo_a_subject_and_plain_text():
     email = HtmlEmailFormatter().format(make_briefing())
 
-    assert email.subject == "Ilona's News Letter · Monday 30 November 2026"
+    assert email.subject == "Lotad's News Letter · Monday 30 November 2026"
     assert "Monday 30 November 2026" in email.plain_text
     assert "<" not in email.plain_text
     assert [(image.content_id, image.data) for image in email.inline_images] == [
