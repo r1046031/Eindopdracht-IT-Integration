@@ -9,13 +9,13 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/36
 - Use the `clean-code` and `python-pytest` skills. No MCP lookup is needed.
 - Only the name changes: the content, position and image of the section stay the same.
 - The HTML and the plain text both use `MEAL_PLANNER_SECTION_NAME`, so `html_email_formatter.py` needs no change.
-- The tests that look for the old name fail between step 1 and step 2.
+- The tests find the section by its template comment, so step 3 is done before step 2. They fail until both are done.
 
 ## Implementation plan
 
 1. [x] **Rename the constant** — set `MEAL_PLANNER_SECTION_NAME` to "API App task" in `src/shared/constants/meal_planner.py`.
 2. [ ] **Update the tests** — use the new name in the five places in `tests/test_html_email_formatter.py`, then run that file.
-3. [ ] **Update the template comment** — use the new name in `src/sender/templates/daily_briefing.html.j2`.
+3. [x] **Update the template comment** — use the new name in `src/sender/templates/daily_briefing.html.j2`.
 4. [ ] **Update the README** — use the new name in the sources table of `README.md`.
 5. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`, check the section name in `output/`, and search the repository for the old name.
 
