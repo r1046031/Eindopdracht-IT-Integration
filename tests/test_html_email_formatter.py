@@ -562,7 +562,7 @@ def test_sections_are_numbered_without_gaps():
         ("Today", "02"),
         ("Commute", "03"),
         ("News", "04"),
-        ("API App taak", "05"),
+        ("API App task", "05"),
     ]
 
 
@@ -586,7 +586,7 @@ def test_every_section_header_shows_its_own_pokemon():
         ("rotom", "Rotom", "Today"),
         ("cyclizar", "Cyclizar", "Commute"),
         ("pelipper", "Pelipper", "News"),
-        ("snorlax", "Snorlax", "API App taak"),
+        ("snorlax", "Snorlax", "API App task"),
         ("pikachu", "Pikachu", "Pokémon sets"),
         ("meowth", "Meowth", "Cat of the day"),
     ]
@@ -652,10 +652,10 @@ def test_meal_planner_status_is_in_the_html_and_the_plain_text(health, sentence)
 
     email = HtmlEmailFormatter().format(make_briefing(meal_planner_status=status))
 
-    section = find_section(email.html, "API App taak")
+    section = find_section(email.html, "API App task")
     assert f"{sentence}</h3>" in section
     assert ("headline--problem" in section) == (health is not ApiHealth.LIVE)
-    assert f"API App taak\n{sentence}.\n" in email.plain_text
+    assert f"API App task\n{sentence}.\n" in email.plain_text
     for text in (section, email.plain_text):
         assert "Checked at 06:45." in text
 
@@ -663,7 +663,7 @@ def test_meal_planner_status_is_in_the_html_and_the_plain_text(health, sentence)
 def test_meal_planner_section_links_to_the_app_and_the_api():
     email = HtmlEmailFormatter().format(make_briefing())
 
-    section = find_section(email.html, "API App taak")
+    section = find_section(email.html, "API App task")
     assert '<a href="https://ilonadefevere.com">Open the app</a>' in section
     assert '<a href="https://ilonadefevere.com/api">Open the API</a>' in section
     assert "App: https://ilonadefevere.com\nAPI: https://ilonadefevere.com/api\n" in email.plain_text
