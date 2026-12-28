@@ -1,8 +1,9 @@
-{% macro section_header(counter, icon, name) %}
+{% macro section_header(counter, pokemon, name) %}
 {% set counter.number = counter.number + 1 %}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="section-header">
   <tr>
-    <td class="section-name-cell"><h2 class="section-name">{{ icon }} {{ name }}</h2></td>
+    <td class="section-sprite-cell"><img src="cid:{{ pokemon | lower }}" width="72" height="72" alt="{{ pokemon }}" class="section-sprite"></td>
+    <td class="section-name-cell"><h2 class="section-name">{{ name }}</h2></td>
     <td class="section-number">{{ "%02d" | format(counter.number) }}</td>
   </tr>
 </table>
@@ -66,7 +67,7 @@
 
 <!-- Weather -->
 <section class="section">
-  {{ section_header(section, "🌤️", "Weather") }}
+  {{ section_header(section, "Castform", "Weather") }}
   <div class="section-body">
   {% if briefing.forecast %}
   {% set forecast = briefing.forecast %}
@@ -122,7 +123,7 @@
 {% if briefing.clothing or sources.HOME_WEATHER in briefing.failures %}
 <!-- Clothing -->
 <section class="section">
-  {{ section_header(section, "👕", "What to wear") }}
+  {{ section_header(section, "Zeraora", "What to wear") }}
   <div class="section-body">
   {% if briefing.clothing %}
   <h3 class="headline">{{ briefing.clothing.outside.items | join(" · ") }}</h3>
@@ -137,7 +138,7 @@
 
 <!-- Calendar -->
 <section class="section">
-  {{ section_header(section, "📅", "Today") }}
+  {{ section_header(section, "Rotom", "Today") }}
   <div class="section-body">
   {% set event_count = briefing.calendar.events | length %}
   {% if event_count %}
@@ -162,7 +163,7 @@
 
 <!-- Commute -->
 <section class="section">
-  {{ section_header(section, "🚆", "Commute") }}
+  {{ section_header(section, "Cyclizar", "Commute") }}
   <div class="section-body">
   {% if sources.SCHOOL_CALENDAR in briefing.failures %}
   <p class="small error">No train advice, because the school calendar could not be loaded.</p>
@@ -215,7 +216,7 @@
 <!-- News -->
 <section class="section">
 <div class="news-card">
-  {{ section_header(section, "📰", "News") }}
+  {{ section_header(section, "Pelipper", "News") }}
   <div class="section-body">
   <h3 class="headline">What's happening</h3>
   {% for heading, items, source in [
@@ -243,7 +244,7 @@
 {% if briefing.set_notices is none or briefing.set_notices %}
 <!-- Pokémon sets -->
 <section class="section">
-  {{ section_header(section, "🃏", "Pokémon sets") }}
+  {{ section_header(section, "Pikachu", "Pokémon sets") }}
   <div class="section-body">
   {% if briefing.set_notices is none %}
   {{ failure_message(sources.POKEMON_SETS) }}
@@ -266,7 +267,7 @@
 {% if briefing.cat_of_the_day or sources.CAT_OF_THE_DAY in briefing.failures %}
 <!-- Cat of the day -->
 <section class="section">
-  {{ section_header(section, "🐱", "Cat of the day") }}
+  {{ section_header(section, "Meowth", "Cat of the day") }}
   <div class="section-body">
   {% if briefing.cat_of_the_day %}
   {% set cat = briefing.cat_of_the_day %}
@@ -286,6 +287,7 @@
     Have a lovely day! 🌱 Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, Looopings, TCGdex, Cardmarket, TheCatAPI.
   </p>
   {{ failure_message(sources.CARD_PRICES) }}
+  <img src="cid:umbreon_asleep" width="96" height="80" alt="Umbreon sleeping" class="footer-sprite">
 </footer>
 
 </td></tr>

@@ -115,8 +115,19 @@ p {
   color: #1d4a61;
 }
 
+.section-sprite-cell {
+  width: 72px;
+  padding: 6px 0 6px 14px;
+}
+
+.section-sprite {
+  display: block;
+  width: 72px;
+  height: 72px;
+}
+
 .section-name-cell {
-  padding: 12px 18px;
+  padding: 12px 14px;
 }
 
 .section-name {
@@ -467,6 +478,13 @@ p {
   color: #6a7a70;
 }
 
+.footer-sprite {
+  display: block;
+  width: 96px;
+  height: 80px;
+  margin: 24px auto 0;
+}
+
 /* ---------- Dark mode (Apple Mail, iOS Mail, Outlook for Mac) ---------- */
 
 @media (prefers-color-scheme: dark) {
@@ -640,8 +658,19 @@ p {
     padding-right: 12px;
   }
 
+  .section-sprite-cell {
+    width: 56px;
+    padding-left: 10px;
+  }
+
+  .section-sprite {
+    width: 56px;
+    height: 56px;
+  }
+
   .section-name-cell {
-    padding-left: 12px;
+    padding-left: 10px;
+    padding-right: 10px;
   }
 
   .section-number {

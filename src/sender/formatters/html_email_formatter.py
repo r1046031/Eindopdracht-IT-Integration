@@ -14,9 +14,12 @@ from src.shared.models.source import CALENDAR_SOURCES, SourceName
 
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_NAME = "daily_briefing.html.j2"
-LOGO_PATH = TEMPLATES_DIRECTORY / "assets" / "lotad_good_morning.webp"
+ASSETS_DIRECTORY = TEMPLATES_DIRECTORY / "assets"
+LOGO_PATH = ASSETS_DIRECTORY / "lotad_good_morning.webp"
 LOGO_MEDIA_TYPE = "image/webp"
 LOGO_CONTENT_ID = "lotad-logo"
+SPRITE_FILE_PATTERN = "*.png"
+SPRITE_MEDIA_TYPE = "image/png"
 SECONDS_PER_MINUTE = 60
 MINUTES_PER_HOUR = 60
 CLOCK_FORMAT = "%H:%M"
@@ -27,6 +30,7 @@ class HtmlEmailFormatter:
         self._logo = InlineImage(
             content_id=LOGO_CONTENT_ID, media_type=LOGO_MEDIA_TYPE, data=logo_path.read_bytes()
         )
+        self._sprites = load_sprites(ASSETS_DIRECTORY)
         self._environment = Environment(
             loader=FileSystemLoader(templates_directory),
             autoescape=select_autoescape(["html", "j2"]),
@@ -42,12 +46,13 @@ class HtmlEmailFormatter:
         self._environment.filters["euro"] = format_euro
 
     def format(self, briefing: DailyBriefing) -> EmailContent:
+        html = self._render_html(briefing)
         title = f"{NEWSLETTER_NAME} · {briefing.day.strftime(DAY_FORMAT)}"
         return EmailContent(
             subject=title,
-            html=self._render_html(briefing),
+            html=html,
             plain_text=f"{title}\n\nOpen this mail in an app that shows HTML to read the briefing.\n",
-            inline_images=(self._logo,),
+            inline_images=(self._logo, *select_shown_images(self._sprites, html)),
         )
 
     def _render_html(self, briefing: DailyBriefing) -> str:
@@ -61,6 +66,19 @@ class HtmlEmailFormatter:
             calendar_sources=list(CALENDAR_SOURCES.values()),
             cycling_buffer_minutes=int(CYCLING_BUFFER.total_seconds() // SECONDS_PER_MINUTE),
         )
+
+
+def load_sprites(directory: Path) -> tuple[InlineImage, ...]:
+    """Every sprite, with its file name without extension as content ID."""
+    return tuple(
+        InlineImage(content_id=path.stem, media_type=SPRITE_MEDIA_TYPE, data=path.read_bytes())
+        for path in sorted(directory.glob(SPRITE_FILE_PATTERN))
+    )
+
+
+def select_shown_images(images: tuple[InlineImage, ...], html: str) -> tuple[InlineImage, ...]:
+    """Only the images the HTML refers to, because Gmail lists an unused one as an attachment."""
+    return tuple(image for image in images if f'src="cid:{image.content_id}"' in html)
 
 
 def format_clock_time(moment: datetime) -> str:

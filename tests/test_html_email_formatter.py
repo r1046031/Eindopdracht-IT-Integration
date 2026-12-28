@@ -548,27 +548,44 @@ def test_sections_are_numbered_without_gaps():
     html = render(clothing=None, set_notices=[], cat_of_the_day=None)
 
     assert find_section_headers(html) == [
-        ("🌤️ Weather", "01"),
-        ("📅 Today", "02"),
-        ("🚆 Commute", "03"),
-        ("📰 News", "04"),
+        ("Weather", "01"),
+        ("Today", "02"),
+        ("Commute", "03"),
+        ("News", "04"),
     ]
 
 
-def test_every_section_header_has_an_icon():
+def find_section_sprites(html: str) -> list[tuple[str, str, str]]:
+    """The content ID, alt text and section name of every section header, in mail order."""
+    return re.findall(
+        r'<img src="cid:(\w+)"[^>]*alt="(\w+)" class="section-sprite"></td>\s*'
+        r'<td class="section-name-cell"><h2 class="section-name">(.+?)</h2>',
+        html,
+    )
+
+
+def test_every_section_header_shows_its_own_pokemon():
     cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
 
     html = render(set_notices=None, cat_of_the_day=cat)
 
-    assert [name for name, _ in find_section_headers(html)] == [
-        "🌤️ Weather",
-        "👕 What to wear",
-        "📅 Today",
-        "🚆 Commute",
-        "📰 News",
-        "🃏 Pokémon sets",
-        "🐱 Cat of the day",
+    assert find_section_sprites(html) == [
+        ("castform", "Castform", "Weather"),
+        ("zeraora", "Zeraora", "What to wear"),
+        ("rotom", "Rotom", "Today"),
+        ("cyclizar", "Cyclizar", "Commute"),
+        ("pelipper", "Pelipper", "News"),
+        ("pikachu", "Pikachu", "Pokémon sets"),
+        ("meowth", "Meowth", "Cat of the day"),
     ]
+
+
+def test_sleeping_umbreon_closes_the_mail():
+    html = render()
+
+    umbreon = html.index('alt="Umbreon sleeping"')
+    assert umbreon == html.rindex("alt=")
+    assert html.index("TheCatAPI.") < umbreon < html.index("</footer>")
 
 
 def test_links_are_only_white_inside_the_news_card():
@@ -617,6 +634,28 @@ def test_email_carries_the_logo_a_subject_and_plain_text():
     assert email.subject == "Lotad's News Letter · Monday 30 November 2026"
     assert "Monday 30 November 2026" in email.plain_text
     assert "<" not in email.plain_text
-    assert [(image.content_id, image.data) for image in email.inline_images] == [
-        (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
-    ]
+    logo = email.inline_images[0]
+    assert (logo.content_id, logo.data) == (LOGO_CONTENT_ID, LOGO_PATH.read_bytes())
+
+
+def test_only_the_sprites_of_shown_sections_are_attached():
+    briefing = make_briefing(clothing=None, set_notices=[], cat_of_the_day=None)
+
+    email = HtmlEmailFormatter().format(briefing)
+
+    attached = [image.content_id for image in email.inline_images]
+    assert sorted(attached) == sorted(re.findall(r'src="cid:([^"]+)"', email.html))
+    assert set(attached) == {LOGO_CONTENT_ID, "castform", "rotom", "cyclizar", "pelipper", "umbreon_asleep"}
+
+
+def test_every_shown_sprite_is_attached_as_png():
+    cat = CatPicture(url="https://cdn2.thecatapi.com/images/dsc.jpg", width=581, height=720)
+
+    email = HtmlEmailFormatter().format(make_briefing(set_notices=None, cat_of_the_day=cat))
+
+    sprites = email.inline_images[1:]
+    assert sorted(["lotad-logo", *(sprite.content_id for sprite in sprites)]) == sorted(
+        re.findall(r'src="cid:([^"]+)"', email.html)
+    )
+    assert len(sprites) == 8
+    assert all(sprite.media_type == "image/png" and sprite.data.startswith(b"\x89PNG") for sprite in sprites)
