@@ -10,16 +10,16 @@ This is my final project for the IT Integration course at Vives. The assignment 
 - Let those resources communicate through Azure Service Bus.
 - Save the incoming payload in Azure Blob Storage.
 
-## The newsletter
+### My newsletter
 
-My version is **Lotad's News Letter**: a personal newsletter that arrives by e-mail every morning at 07:00 Belgian time, for everyone on a configurable list of recipients. It contains:
+My version is **Lotad's News Letter**: a personal newsletter made by me for me, that arrives by e-mail every morning at 07:00 Belgian time, for everyone on a configurable list of recipients. The recipients of the E-mail right now contain me and my boyfriend. It contains:
 
-- **Weather:** the forecast for Brugge with an hourly strip, rain periods, weather alerts, and sunrise and sunset. It also says when the weather at school in Kortrijk is noticeably different.
-- **What to wear:** clothing advice for the day, and for running.
+- **Weather:** the forecast for Brugge with an hourly strip, rain periods, weather alerts, and sunrise and sunset. It also says when the weather in Kortrijk is noticeably different.
+- **What to wear:** clothing advice for the day, and for running. This via hard-coded rules.
 - **Today:** the events from my school and private calendars.
 - **Commute:** on school days, which train to take to be on time, with backups and disruptions on the line.
-- **News:** Belgian news, tech news, and one theme park article.
-- **API App task:** whether the API of my other school project, My Meal Planner, is live.
+- **News:** Belgian news from Google News, tech news from Tweakers, and one theme park article from Looopings.
+- **API App task:** whether the API of my other school project, MyMealPlanner, is live.
 - **Pokémon sets:** newly listed sets, and sets that come out within a week. Only shown when there are any.
 - **Cat of the day:** a random cat picture.
 - **Card alert:** a banner at the top when a Lotad card I am looking for is for sale on Cardmarket.
@@ -33,7 +33,7 @@ When one source fails, only its own part of the mail shows an error. When the wh
 - **Fetching and checking data:** httpx, feedparser, icalendar and Pydantic
 - **E-mail:** Jinja2 templates, sent through Gmail SMTP
 - **Tests:** pytest
-- **Infrastructure and deployment:** OpenTofu and GitHub Actions
+- **Infrastructure and deployment:** Terraform files with OpenTofu and GitHub Actions
 
 ## How the project works
 
