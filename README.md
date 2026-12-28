@@ -135,21 +135,7 @@ Both Function Apps get the same code. `function_app.py` turns on only the trigge
 
 ## Deployment
 
-The workflow in `.github/workflows/deploy.yml` runs on every push to `main`, which includes merged pull requests:
-
-1. It installs the dependencies on Python 3.11 and runs `pytest`. When a test fails, nothing is deployed.
-2. It deploys the same code to both Function Apps. Azure installs the packages from `requirements.txt`, and the files in `.funcignore` are left out.
-
-The Function Apps from `infra/` must exist first. The workflow also needs these settings in GitHub, under **Settings > Secrets and variables > Actions**:
-
-| Name | Kind | Value |
-|---|---|---|
-| `FETCHER_FUNCTION_APP_NAME` | Variable | Name of the fetcher's Function App |
-| `SENDER_FUNCTION_APP_NAME` | Variable | Name of the sender's Function App |
-| `FETCHER_PUBLISH_PROFILE` | Secret | Full content of the fetcher's publish profile |
-| `SENDER_PUBLISH_PROFILE` | Secret | Full content of the sender's publish profile |
-
-To get a publish profile, open the Function App in the Azure portal and choose **Get publish profile** on the overview page. This needs **SCM Basic Auth Publishing Credentials** to be on, under **Settings > Configuration**. The file holds a password, so never commit it. After resetting a publish profile, update its GitHub secret too.
+The CI/CD workflow in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) runs on every push to `main`. It runs the tests first, and when they pass it deploys the code to both Function Apps in Azure.
 
 ## Repository layout
 
