@@ -16,7 +16,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/36
 1. [x] **Rename the constant** — set `MEAL_PLANNER_SECTION_NAME` to "API App task" in `src/shared/constants/meal_planner.py`.
 2. [x] **Update the tests** — use the new name in the five places in `tests/test_html_email_formatter.py`, then run that file.
 3. [x] **Update the template comment** — use the new name in `src/sender/templates/daily_briefing.html.j2`.
-4. [ ] **Update the README** — use the new name in the sources table of `README.md`.
+4. [x] **Update the README** — use the new name in the sources table of `README.md`.
 5. [ ] **Verify** — run `pytest` and `python -m src.preview_briefing`, check the section name in `output/`, and search the repository for the old name.
 
 ## Definition of done
