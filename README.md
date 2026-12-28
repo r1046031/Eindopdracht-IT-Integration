@@ -1,6 +1,20 @@
-# IT Integration Final Project
+# Lotad's News Letter
 
-Repository for the IT Integration final assignment: an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing by e-mail to a configurable list of recipients each morning at 07:00.
+This is my final project for the IT Integration course. The assignment is to build an automated system that gathers public data from external sources every day, stores that data, lets its parts communicate asynchronously, and delivers the result as a formatted daily briefing.
+
+My version is **Lotad's News Letter**: a personal newsletter that arrives by e-mail every morning at 07:00 Belgian time, for everyone on a configurable list of recipients. It contains:
+
+- **Weather:** the forecast for Brugge with an hourly strip, rain periods, weather alerts, and sunrise and sunset. It also says when the weather at school in Kortrijk is noticeably different.
+- **What to wear:** clothing advice for the day, and for running.
+- **Today:** the events from my school and private calendars.
+- **Commute:** on school days, which train to take to be on time, with backups and disruptions on the line.
+- **News:** Belgian news, tech news, and one theme park article.
+- **API App task:** whether the API of my other school project, My Meal Planner, is live.
+- **Pokémon sets:** newly listed sets, and sets that come out within a week. Only shown when there are any.
+- **Cat of the day:** a random cat picture.
+- **Card alert:** a banner at the top when a Lotad card I am looking for is for sale on Cardmarket.
+
+When one source fails, only its own part of the mail shows an error. When the whole briefing fails, a simple fallback e-mail with the reason is sent instead.
 
 ## Current status
 
