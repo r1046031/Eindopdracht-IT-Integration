@@ -50,7 +50,7 @@ body,
 }
 
 a {
-  color: #2f6f9f;
+  color: #245a84;
 }
 
 p {
@@ -60,7 +60,7 @@ p {
 }
 
 .muted {
-  color: #6a7a70;
+  color: #4f5f56;
 }
 
 .small {
@@ -68,7 +68,7 @@ p {
 }
 
 .error {
-  color: #c2412d;
+  color: #a33220;
 }
 
 /* ---------- Header ---------- */
@@ -80,7 +80,7 @@ p {
 
 .masthead-title {
   margin: 0;
-  color: #2d6a2a;
+  color: #235620;
   font-size: 34px;
   font-weight: 800;
   line-height: 1.1;
@@ -155,7 +155,7 @@ p {
 
 .subheading {
   margin: 20px 0 6px;
-  color: #2d6a2a;
+  color: #235620;
   font-size: 15px;
   font-weight: 700;
 }
@@ -168,14 +168,14 @@ p {
 
 .forecast-location {
   margin: 0 0 4px;
-  color: #2d6a2a;
+  color: #235620;
   font-size: 14px;
   font-weight: 700;
 }
 
 .forecast-temperature {
   margin: 0;
-  color: #2f6f9f;
+  color: #245a84;
   font-size: 44px;
   font-weight: 700;
   line-height: 1;
@@ -189,7 +189,7 @@ p {
 .alert {
   margin: 8px 0 0;
   font-size: 14px;
-  color: #c2412d;
+  color: #a33220;
 }
 
 .weather-notice {
@@ -213,7 +213,7 @@ p {
   border-bottom: 1px solid #b8daf5;
   font-size: 13px;
   font-weight: 700;
-  color: #2f6f9f;
+  color: #245a84;
 }
 
 .strip-scroll {
@@ -236,7 +236,7 @@ p {
 .strip-hour {
   font-size: 13px;
   font-weight: 600;
-  color: #4b7aa3;
+  color: #1d4f7a;
 }
 
 .strip-emoji {
@@ -306,7 +306,7 @@ p {
 }
 
 .button--outline a {
-  color: #2d6a2a;
+  color: #235620;
 }
 
 /* ---------- Lists and rows ---------- */
@@ -327,7 +327,7 @@ p {
   width: 110px;
   padding-right: 12px;
   white-space: nowrap;
-  color: #2f6f9f;
+  color: #245a84;
   font-weight: 700;
 }
 
@@ -379,15 +379,15 @@ p {
 }
 
 .news-card .subheading {
-  color: #ffd54a;
+  color: #fff0b3;
 }
 
 .news-card .muted {
-  color: #c9dde8;
+  color: #eef6fa;
 }
 
 .news-card .error {
-  color: #ffd0c7;
+  color: #ffeeea;
 }
 
 /* ---------- Calendar chips ---------- */
@@ -454,14 +454,14 @@ p {
   padding: 2px 10px;
   border-radius: 999px;
   background-color: #e4eff5;
-  color: #317394;
+  color: #1d4a61;
   font-size: 12px;
   font-weight: 700;
 }
 
 .delay--late {
   background-color: #fde3dd;
-  color: #c2412d;
+  color: #a33220;
 }
 
 /* ---------- Footer ---------- */
@@ -475,7 +475,7 @@ p {
   padding-top: 14px;
   border-top: 1px dashed #d5e0e7;
   font-size: 12px;
-  color: #6a7a70;
+  color: #4f5f56;
 }
 
 .footer-sprite {
@@ -512,7 +512,7 @@ p {
 
   .muted,
   .footer-text {
-    color: #a3b1bb;
+    color: #b8c4cc;
   }
 
   .error,
@@ -551,7 +551,7 @@ p {
   }
 
   .strip-hour {
-    color: #9cc3e6;
+    color: #b8daf5;
   }
 
   .strip-temperature {
@@ -613,11 +613,11 @@ p {
   }
 
   .news-card .subheading {
-    color: #ffd54a;
+    color: #fff0b3;
   }
 
   .news-card .muted {
-    color: #c9dde8;
+    color: #eef6fa;
   }
 
   .news-card a {
