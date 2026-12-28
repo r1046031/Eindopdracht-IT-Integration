@@ -74,7 +74,9 @@ def gmail(monkeypatch) -> FakeGmail:
 
 @pytest.fixture
 def channel(no_wait_retry_policy) -> EmailChannel:
-    settings = EmailSettings(gmail_address=SENDER, gmail_app_password=PASSWORD)
+    settings = EmailSettings(
+        gmail_address=SENDER, gmail_app_password=PASSWORD, recipients=RECIPIENTS
+    )
     return EmailChannel(settings, no_wait_retry_policy)
 
 

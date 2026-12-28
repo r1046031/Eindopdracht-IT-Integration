@@ -28,10 +28,8 @@ def run_sender(message_text: str) -> None:
     with ContainerClient.from_connection_string(
         azure_settings.storage_connection_string, azure_settings.container_name
     ) as container:
-        # For now the only recipient is the Gmail account itself.
-        recipients = [email_settings.gmail_address]
         payloads = PayloadStore(BlobStorage(container))
-        send_once(message, payloads, EmailChannel(email_settings), recipients)
+        send_once(message, payloads, EmailChannel(email_settings), email_settings.recipients)
 
 
 def send_once(

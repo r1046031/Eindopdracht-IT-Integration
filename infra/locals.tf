@@ -16,11 +16,12 @@ locals {
     "WEATHERAPI_KEY",
     "SCHEDULE_ICS_URL",
     "APPLE_SCHOOL_EXTRA_CALENDAR",
-    "APPLE_CALENDAR_PRIVATE",
+    "APPLE_CALENDAR_PRIVATE"
   ]
   sender_secret_settings = [
     "GMAIL_ADDRESS",
     "GMAIL_APP_PASSWORD",
+    "BRIEFING_RECIPIENTS"
   ]
 
   # Key Vault names can't contain underscores: WEATHERAPI_KEY is stored as WEATHERAPI-KEY.

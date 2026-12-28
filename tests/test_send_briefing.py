@@ -6,6 +6,7 @@ from src import send_briefing as command
 from src.shared.errors import ExternalServiceError
 from src.shared.models.email import EmailContent
 from src.shared.settings import (
+    BRIEFING_RECIPIENTS_VARIABLE,
     GMAIL_ADDRESS_VARIABLE,
     GMAIL_APP_PASSWORD_VARIABLE,
     WEATHERAPI_KEY_VARIABLE,
@@ -13,6 +14,7 @@ from src.shared.settings import (
 from tests.conftest import TEST_DAY
 
 SENDER = "dummy-sender@example.com"
+RECIPIENTS = ["dummy-one@example.com", "dummy-two@example.com"]
 EMAIL = EmailContent(subject="News", html="<p>News</p>", plain_text="News")
 
 
@@ -20,6 +22,7 @@ EMAIL = EmailContent(subject="News", html="<p>News</p>", plain_text="News")
 def dummy_settings(monkeypatch):
     monkeypatch.setenv(GMAIL_ADDRESS_VARIABLE, SENDER)
     monkeypatch.setenv(GMAIL_APP_PASSWORD_VARIABLE, "dummy-app-password")
+    monkeypatch.setenv(BRIEFING_RECIPIENTS_VARIABLE, ",".join(RECIPIENTS))
 
 
 @pytest.fixture(autouse=True)
@@ -59,11 +62,11 @@ def use_failing_channel(monkeypatch, error: Exception) -> None:
     monkeypatch.setattr(command, "make_email", lambda _day: EMAIL)
 
 
-def test_briefing_is_sent_to_the_gmail_account(monkeypatch, sent_mails):
+def test_briefing_is_sent_to_every_recipient(monkeypatch, sent_mails):
     monkeypatch.setattr(command, "make_email", lambda _day: EMAIL)
 
     assert command.send_briefing(TEST_DAY)
-    assert sent_mails == [(EMAIL, [SENDER])]
+    assert sent_mails == [(EMAIL, RECIPIENTS)]
 
 
 def test_fallback_is_sent_when_the_briefing_cannot_be_made(monkeypatch, sent_mails):
@@ -74,8 +77,11 @@ def test_fallback_is_sent_when_the_briefing_cannot_be_made(monkeypatch, sent_mai
     assert "could not be made" in email.subject
 
 
-@pytest.mark.parametrize("variable", [GMAIL_ADDRESS_VARIABLE, GMAIL_APP_PASSWORD_VARIABLE])
-def test_missing_credential_stops_before_making_the_briefing(
+@pytest.mark.parametrize(
+    "variable",
+    [GMAIL_ADDRESS_VARIABLE, GMAIL_APP_PASSWORD_VARIABLE, BRIEFING_RECIPIENTS_VARIABLE],
+)
+def test_missing_setting_stops_before_making_the_briefing(
     monkeypatch, sent_mails, caplog, variable
 ):
     monkeypatch.delenv(variable)
@@ -93,11 +99,11 @@ def test_failed_sending_is_logged(monkeypatch, caplog):
     assert "the login was rejected" in caplog.text
 
 
-def test_unexpected_error_is_logged_without_credentials(monkeypatch, caplog):
-    use_failing_channel(monkeypatch, RuntimeError(f"{SENDER} dummy-app-password"))
+def test_unexpected_error_is_logged_without_private_settings(monkeypatch, caplog):
+    use_failing_channel(monkeypatch, RuntimeError(f"{SENDER} dummy-app-password {RECIPIENTS[0]}"))
 
     assert not command.send_briefing(TEST_DAY)
-    assert "RuntimeError: [redacted] [redacted]" in caplog.text
+    assert "RuntimeError: [redacted] [redacted] [redacted]" in caplog.text
     assert "dummy" not in caplog.text
 
 

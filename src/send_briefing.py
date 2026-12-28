@@ -1,7 +1,6 @@
-"""Build today's briefing and send it by e-mail.
+"""Build today's briefing and send it by e-mail to every configured recipient.
 
-When the briefing cannot be made, the fallback e-mail is sent instead. For now the only
-recipient is the Gmail account itself.
+When the briefing cannot be made, the fallback e-mail is sent instead.
 
 Usage: python -m src.send_briefing [--date YYYY-MM-DD]
 """
@@ -36,7 +35,7 @@ def send_briefing(day: date) -> bool:
     try:
         settings = EmailSettings.from_environment()
         hide_secrets_in_logs(settings.list_secrets())
-        EmailChannel(settings).send(make_email(day), [settings.gmail_address])
+        EmailChannel(settings).send(make_email(day), settings.recipients)
     except BriefingError as error:
         logger.error("The briefing was not sent: %s", error)
         return False
