@@ -19,8 +19,8 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/23
 
 ## Implementation plan
 
-1. [ ] **Confirm the cause** — the owner opens a recent briefing in Gmail in the browser in light mode, checks whether the PNG Pokémon have no dark box while Lotad has one, and saves the Lotad image from the mail. Check the format and transparency of the saved file. If this contradicts the likely cause, stop and change this plan.
-2. [ ] **Switch the logo to PNG** — these changes belong together, because the tests fail with only a part of them:
+1. [x] **Confirm the cause** — the owner opens a recent briefing in Gmail in the browser in light mode, checks whether the PNG Pokémon have no dark box while Lotad has one, and saves the Lotad image from the mail. Check the format and transparency of the saved file. If this contradicts the likely cause, stop and change this plan. *Result: the owner sees the dark box only behind Lotad, not behind the PNG Pokémon. The saved image was not checked; the test mail in step 5 gives the final proof.*
+2. [x] **Switch the logo to PNG** — these changes belong together, because the tests fail with only a part of them:
    - Convert `lotad_good_morning.webp` to `lotad_good_morning.png` without quality loss, store the fully transparent pixels as white instead of black, and delete the WebP file. If a mail app still drops the transparency, the box is then white and not visible on the light page.
    - In `html_email_formatter.py`, point `LOGO_PATH` to the PNG and use one `PNG_MEDIA_TYPE` for the logo and the sprites. Keep the logo out of `load_sprites`, which reads every PNG in the same folder.
    - Expect `image/png` in `test_preview_briefing.py` and `test_briefing_sender.py`.

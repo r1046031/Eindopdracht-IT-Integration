@@ -74,7 +74,7 @@ def test_stored_briefing_is_mailed_and_a_copy_is_kept(payloads, container):
     assert "<!-- Weather -->" in email.html
     stored_html = container.blobs[EMAIL_KEY].decode("utf-8")
     assert "<!-- Weather -->" in stored_html
-    assert "data:image/webp;base64," in stored_html
+    assert "data:image/png;base64," in stored_html
 
 
 def test_failure_message_gives_the_fallback_email(payloads, container):

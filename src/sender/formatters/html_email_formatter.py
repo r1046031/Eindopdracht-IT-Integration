@@ -15,11 +15,10 @@ from src.shared.models.source import CALENDAR_SOURCES, SourceName
 TEMPLATES_DIRECTORY = Path(__file__).resolve().parent.parent / "templates"
 TEMPLATE_NAME = "daily_briefing.html.j2"
 ASSETS_DIRECTORY = TEMPLATES_DIRECTORY / "assets"
-LOGO_PATH = ASSETS_DIRECTORY / "lotad_good_morning.webp"
-LOGO_MEDIA_TYPE = "image/webp"
+LOGO_PATH = ASSETS_DIRECTORY / "lotad_good_morning.png"
 LOGO_CONTENT_ID = "lotad-logo"
 SPRITE_FILE_PATTERN = "*.png"
-SPRITE_MEDIA_TYPE = "image/png"
+PNG_MEDIA_TYPE = "image/png"
 SECONDS_PER_MINUTE = 60
 MINUTES_PER_HOUR = 60
 CLOCK_FORMAT = "%H:%M"
@@ -28,7 +27,7 @@ CLOCK_FORMAT = "%H:%M"
 class HtmlEmailFormatter:
     def __init__(self, templates_directory: Path = TEMPLATES_DIRECTORY, logo_path: Path = LOGO_PATH) -> None:
         self._logo = InlineImage(
-            content_id=LOGO_CONTENT_ID, media_type=LOGO_MEDIA_TYPE, data=logo_path.read_bytes()
+            content_id=LOGO_CONTENT_ID, media_type=PNG_MEDIA_TYPE, data=logo_path.read_bytes()
         )
         self._sprites = load_sprites(ASSETS_DIRECTORY)
         self._environment = Environment(
@@ -69,10 +68,11 @@ class HtmlEmailFormatter:
 
 
 def load_sprites(directory: Path) -> tuple[InlineImage, ...]:
-    """Every sprite, with its file name without extension as content ID."""
+    """Every sprite except the logo, with its file name without extension as content ID."""
     return tuple(
-        InlineImage(content_id=path.stem, media_type=SPRITE_MEDIA_TYPE, data=path.read_bytes())
+        InlineImage(content_id=path.stem, media_type=PNG_MEDIA_TYPE, data=path.read_bytes())
         for path in sorted(directory.glob(SPRITE_FILE_PATTERN))
+        if path.name != LOGO_PATH.name
     )
 
 
