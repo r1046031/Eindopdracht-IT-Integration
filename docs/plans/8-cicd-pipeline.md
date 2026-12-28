@@ -28,7 +28,7 @@ The workflow needs these GitHub settings:
    - The `deploy` job needs `test` to pass, and deploys the same code to the fetcher and the sender.
 2. [x] **Update `README.md`** — list the variables and secrets above and where to get their values, describe the pipeline, and correct the status and scope texts that say nothing is published automatically.
 3. [x] **Update `AGENTS.md`** — describe the workflow in the status, and note in the scope that this file exists but changes to it still need explicit permission.
-4. [ ] **Verify locally** — run `pytest`, check that the workflow is valid YAML, that `deploy` needs `test`, and that it holds no secret values or app names.
+4. [x] **Verify locally** — run `pytest`, check that the workflow is valid YAML, that `deploy` needs `test`, and that it holds no secret values or app names.
 5. [ ] **Owner: prepare GitHub before merging** — check that both apps exist and that SCM basic authentication is on, download both publish profiles, and add the two variables and two secrets.
 6. [ ] **Owner: check the first run after merging** — the run on `main` is green, and each app shows only its own function in the Azure portal.
 
@@ -39,8 +39,8 @@ Once deployed, the fetcher's timer is live: it runs every morning at 06:45 and t
 - [ ] A workflow in `.github/workflows/` runs on every push to `main`.
 - [ ] The workflow runs `pytest`, and a failing test stops the deploy.
 - [ ] A push to `main` deploys the current code to both Function Apps, and the run succeeds. This can only be checked after the merge.
-- [ ] No secret, connection string or key is in the workflow file. The README lists the GitHub secrets and variables the workflow needs.
-- [ ] `pytest` passes.
-- [ ] No secrets are hardcoded or logged, and no other out-of-scope files were created or changed.
+- [x] No secret, connection string or key is in the workflow file. The README lists the GitHub secrets and variables the workflow needs.
+- [x] `pytest` passes.
+- [x] No secrets are hardcoded or logged, and no other out-of-scope files were created or changed.
 - [ ] Every change is committed after approval, per the committing skill.
 - [ ] The plan file is removed after the first successful run on `main`, unless the user asked to keep it.
