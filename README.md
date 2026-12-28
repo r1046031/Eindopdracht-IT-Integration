@@ -133,35 +133,6 @@ Both Function Apps get the same code. `function_app.py` turns on only the trigge
 - When an Azure setting is missing or the queue cannot be reached, no message can be sent, so there is no mail. The reason is in the logs.
 - When the sender fails, Service Bus delivers the message again, until the queue's delivery limit is reached. A mail that was already sent is not sent twice.
 
-## Configuration
-
-Secrets are only read from environment variables (`src/shared/settings.py`); none are hardcoded. Non-secret constants live per topic in `src/shared/constants/` or at the top of their client module.
-
-| Variable | Purpose |
-|---|---|
-| `WEATHERAPI_KEY` | WeatherAPI key |
-| `SCHEDULE_ICS_URL` | School timetable ICS link; the only feed that sets the commute |
-| `APPLE_SCHOOL_EXTRA_CALENDAR` | Extra school events ICS link |
-| `APPLE_CALENDAR_PRIVATE` | Private events ICS link |
-| `GMAIL_ADDRESS` | Address of the Gmail account that sends the briefing; the preview does not need it |
-| `GMAIL_APP_PASSWORD` | [App password](https://support.google.com/accounts/answer/185833) of that account (needs 2-Step Verification); the preview does not need it |
-| `BRIEFING_RECIPIENTS` | One or more e-mail addresses that get the briefing, separated by commas, for example `first@example.com,second@example.com`; the preview does not need it |
-| `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
-
-These are only needed in Azure; the local commands work without them:
-
-| Variable | Function App | Purpose |
-|---|---|---|
-| `FUNCTION_APP_ROLE` | Both | `fetcher` or `sender`: which trigger this app runs |
-| `PAYLOAD_STORAGE_CONNECTION_STRING` | Both | Connection string of the storage account |
-| `PAYLOAD_CONTAINER_NAME` | Both | Name of the container for the briefings |
-| `SERVICE_BUS_CONNECTION_STRING` | Both | Connection string of the queue; the fetcher may only send, the sender may only receive |
-| `SERVICE_BUS_QUEUE_NAME` | Both | Name of the queue |
-
-In Azure the fetcher also needs the WeatherAPI key and the three calendar links, and the sender needs the two Gmail variables and `BRIEFING_RECIPIENTS`.
-
-The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too, and so are the recipients' addresses. Never commit `.env` or `local.settings.json`.
-
 ## Deployment
 
 The workflow in `.github/workflows/deploy.yml` runs on every push to `main`, which includes merged pull requests:
