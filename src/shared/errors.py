@@ -58,6 +58,10 @@ class ExternalServiceError(BriefingError):
         return f"{self.reason} after {self.attempts} {attempt_noun}"
 
 
+class ServiceUnreachableError(ExternalServiceError):
+    """An external API gave no answer at all, for example after a timeout or connection error."""
+
+
 class PayloadValidationError(BriefingError):
     """An external API responded, but not in the expected shape."""
 
