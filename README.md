@@ -1,6 +1,6 @@
 # IT Integration Final Project
 
-Repository for the IT Integration final assignment: an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing to a specific e-mail address each morning at 07:00.
+Repository for the IT Integration final assignment: an automated integration system that gathers public external data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing by e-mail to a configurable list of recipients each morning at 07:00.
 
 ## Current status
 
@@ -89,14 +89,14 @@ python -m src.preview_briefing --date 2026-12-22  # a specific day
 
 The briefing is written to `output/briefing-<date>.html`. If it cannot be made, that file holds a simple fallback e-mail with the error instead.
 
-To send the briefing, or the fallback e-mail, set the two Gmail variables and run:
+To send the briefing, or the fallback e-mail, set the two Gmail variables and `BRIEFING_RECIPIENTS`, and run:
 
 ```powershell
 python -m src.send_briefing                       # today
 python -m src.send_briefing --date 2026-12-22     # a specific day
 ```
 
-For now the mail goes to the Gmail account itself. When sending fails, the reason is in the log output and the exit code is 1. Run the tests with:
+The mail goes to every address in `BRIEFING_RECIPIENTS`; the recipients do not see each other's address. The Gmail account itself only gets it when it is on that list. When sending fails, the reason is in the log output and the exit code is 1. Run the tests with:
 
 ```powershell
 pytest
@@ -116,6 +116,7 @@ Secrets are only read from environment variables (`src/shared/settings.py`); non
 | `APPLE_CALENDAR_PRIVATE` | Private events ICS link |
 | `GMAIL_ADDRESS` | Address of the Gmail account that sends the briefing; the preview does not need it |
 | `GMAIL_APP_PASSWORD` | [App password](https://support.google.com/accounts/answer/185833) of that account (needs 2-Step Verification); the preview does not need it |
+| `BRIEFING_RECIPIENTS` | One or more e-mail addresses that get the briefing, separated by commas, for example `first@example.com,second@example.com`; the preview does not need it |
 | `CONTEXT7_API_KEY` | Optional; only used by documentation tooling |
 
 These are only needed in Azure; the local commands work without them:
@@ -128,9 +129,9 @@ These are only needed in Azure; the local commands work without them:
 | `SERVICE_BUS_CONNECTION_STRING` | Both | Connection string of the queue; the fetcher may only send, the sender may only receive |
 | `SERVICE_BUS_QUEUE_NAME` | Both | Name of the queue |
 
-In Azure the fetcher also needs the WeatherAPI key and the three calendar links, and the sender needs the two Gmail variables.
+In Azure the fetcher also needs the WeatherAPI key and the three calendar links, and the sender needs the two Gmail variables and `BRIEFING_RECIPIENTS`.
 
-The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too. Never commit `.env` or `local.settings.json`.
+The calendar links are secret capability URLs and are never logged. The connection strings and the keys inside them are kept out of the logs too, and so are the recipients' addresses. Never commit `.env` or `local.settings.json`.
 
 ## Deployment
 
