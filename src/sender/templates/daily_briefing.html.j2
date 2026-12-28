@@ -241,6 +241,17 @@
 </div>
 </section>
 
+<!-- API App taak -->
+<section class="section">
+  {{ section_header(section, "Snorlax", meal_planner_section_name) }}
+  <div class="section-body">
+  {% set api_status = briefing.meal_planner_status %}
+  <h3 class="headline{% if not is_meal_planner_live %} headline--problem{% endif %}">My Meal Planner API is {{ api_status.health.value }}</h3>
+  <p>Checked at {{ api_status.checked_at | clock }}.</p>
+  <p><a href="{{ meal_planner_app_url }}">Open the app</a> · <a href="{{ meal_planner_api_url }}">Open the API</a></p>
+  </div>
+</section>
+
 {% if briefing.set_notices is none or briefing.set_notices %}
 <!-- Pokémon sets -->
 <section class="section">
@@ -284,7 +295,7 @@
 
 <footer class="footer">
   <p class="footer-text">
-    Have a lovely day! Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, Looopings, TCGdex, Cardmarket, TheCatAPI.
+    Have a lovely day! Data: WeatherAPI, your calendars, iRail (NMBS), Google News, Tweakers, Looopings, My Meal Planner, TCGdex, Cardmarket, TheCatAPI.
   </p>
   {{ failure_message(sources.CARD_PRICES) }}
   <img src="cid:umbreon_asleep" width="96" height="80" alt="Umbreon sleeping" class="footer-sprite">

@@ -22,6 +22,7 @@ from src.shared.advice.weather_alerts import describe_alerts
 from src.shared.constants.commute import COMMUTE_STATION_NAMES, HOME_STATION, SCHOOL_STATION
 from src.shared.constants.weather import HOME_LOCATION, SCHOOL_LOCATION
 from src.shared.errors import BriefingError, describe_for_reader
+from src.shared.models.api_status import ApiStatus
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability, CardWatch, PriceGuideEntry
@@ -62,6 +63,10 @@ class HeadlineSource(Protocol):
     def fetch_headlines(self) -> list[NewsItem]: ...
 
 
+class ApiStatusSource(Protocol):
+    def check_status(self) -> ApiStatus: ...
+
+
 class TcgSetSource(Protocol):
     def list_sets(self) -> list[TcgSet]: ...
 
@@ -82,6 +87,7 @@ class BriefingSources:
     belgian_news: HeadlineSource
     tech_news: HeadlineSource
     theme_park_news: HeadlineSource
+    meal_planner: ApiStatusSource
     tcg_sets: TcgSetSource
     set_snapshots: SetSnapshotStore
     price_guide: PriceGuideSource
@@ -140,6 +146,7 @@ class BriefingBuilder:
                 ),
                 failures,
             ),
+            meal_planner_status=self._sources.meal_planner.check_status(),
             set_notices=_load_or_record_failure(
                 SourceName.POKEMON_SETS, lambda: self._find_set_notices(day), failures
             ),

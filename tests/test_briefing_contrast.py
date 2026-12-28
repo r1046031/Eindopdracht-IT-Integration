@@ -24,6 +24,7 @@ BACKGROUND_BY_TEXT = [
     (".masthead-date", ".masthead-date"),
     (".section-header", ".section-header"),
     (".headline", ".container"),
+    (".headline--problem", ".container"),
     (".subheading", ".container"),
     (".forecast-location", ".container"),
     (".forecast-temperature", ".container"),

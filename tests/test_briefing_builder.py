@@ -1,9 +1,12 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 
+import pytest
+
 from src.fetcher.briefing_builder import BriefingBuilder, BriefingSources
 from src.fetcher.clients.cardmarket_client import LOTAD_WATCH
 from src.shared.errors import BriefingError, ExternalServiceError
+from src.shared.models.api_status import ApiHealth, ApiStatus
 from src.shared.models.calendar import CalendarEvent, CalendarLabel
 from src.shared.models.card import PriceGuideEntry
 from src.shared.models.cat import CatPicture
@@ -78,6 +81,14 @@ class FakeHeadlines:
         if self.is_failing:
             raise ExternalServiceError("Google News", "HTTP 503")
         return self.items
+
+
+@dataclass
+class FakeMealPlanner:
+    health: ApiHealth = ApiHealth.LIVE
+
+    def check_status(self) -> ApiStatus:
+        return ApiStatus(health=self.health, checked_at=NOW)
 
 
 @dataclass
@@ -174,6 +185,7 @@ def build(**overrides):
         "belgian_news": FakeHeadlines(),
         "tech_news": FakeHeadlines(),
         "theme_park_news": FakeHeadlines(),
+        "meal_planner": FakeMealPlanner(),
         "tcg_sets": FakeTcgSets(),
         "set_snapshots": FakeSnapshots(),
         "price_guide": FakePriceGuide(),
@@ -414,6 +426,17 @@ def test_failing_cardmarket_check_is_not_reported_as_out_of_stock():
 
     assert briefing.card_availability is None
     assert list(briefing.failures) == [SourceName.CARD_PRICES]
+
+
+@pytest.mark.parametrize("health", list(ApiHealth))
+def test_meal_planner_status_never_changes_the_rest_of_the_briefing(health):
+    briefing = build(meal_planner=FakeMealPlanner(health))
+
+    assert briefing.meal_planner_status == ApiStatus(health=health, checked_at=NOW)
+    assert briefing.failures == {}
+    assert briefing.model_copy(update={"meal_planner_status": None}) == build().model_copy(
+        update={"meal_planner_status": None}
+    )
 
 
 def test_cat_of_the_day_is_included():

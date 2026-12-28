@@ -38,7 +38,7 @@ The fetching, formatting and sending code exists and runs locally. The Azure tri
 - `src/shared/errors.py`: the exceptions. Only `public_reason` may be shown in an e-mail; the exception text is for the logs.
 - `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources, `EmailSettings` for the Gmail account and the recipients, and `AzureSettings` for storage and the queue, so making a briefing locally needs only the first.
 - `src/shared/log_setup.py` with `src/shared/redacting_formatter.py`: logging that replaces the secret settings with `[redacted]`.
-- `src/shared/constants/`: non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`). Source-specific constants live at the top of their client module.
+- `src/shared/constants/`: non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`, `meal_planner`). Source-specific constants live at the top of their client module.
 - `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs, in a local JSON file for the local commands and in Blob Storage for the fetcher.
 - `src/sender/formatters/html_email_formatter.py` with `src/sender/templates/daily_briefing.html.j2`: renders the e-mail HTML.
 - `src/sender/formatters/fallback_email_formatter.py`: renders a simple e-mail when the whole briefing fails; it uses no template, stylesheet or image file.
@@ -80,6 +80,7 @@ Integrated sources:
 - Belgian news: Google News RSS, Belgium front page in Dutch.
 - Tech news: [Tweakers](https://tweakers.net/) news RSS feed (`https://tweakers.net/feeds/nieuws.xml`, free, no key); only `tweakers.net` article links are kept.
 - Theme park news: [Looopings](https://www.looopings.nl/) RSS feed (`https://www.looopings.nl/rss/`, trailing slash required, free, no key); one article: the newest editors' pick (`looopings:editorialTip`) from the last 24 hours, else the newest item.
+- My Meal Planner API (school task): the public health endpoint (`https://ilonadefevere.com/api/health`, no key). An API that is down is a result to show (live, having problems, or not reachable), not a failing source.
 - Pokémon sets: [TCGdex](https://tcgdex.dev/) GraphQL set list.
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
 - Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.

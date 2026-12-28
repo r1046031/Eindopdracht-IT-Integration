@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from src.shared.errors import ExternalServiceError
+from src.shared.errors import ExternalServiceError, ServiceUnreachableError
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +32,7 @@ def send_with_retry(
     """Send a request, retrying only timeouts, connection errors, 429 and 5xx.
 
     Every other failed request, such as too many redirects, fails at once.
+    No answer on the last attempt raises ServiceUnreachableError.
     Log messages name the operation only, never the URL, because URLs can carry secrets.
     """
     for attempt in range(1, policy.max_attempts + 1):
@@ -41,7 +42,7 @@ def send_with_retry(
         except httpx.TransportError as error:
             reason = type(error).__name__
             if is_last_attempt:
-                raise ExternalServiceError(operation, reason, attempt) from error
+                raise ServiceUnreachableError(operation, reason, attempt) from error
             wait_before_retry(operation, reason, attempt, policy)
             continue
         except (httpx.RequestError, httpx.InvalidURL) as error:

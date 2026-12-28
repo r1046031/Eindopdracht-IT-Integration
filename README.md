@@ -32,6 +32,7 @@ Repository for the IT Integration final assignment: an automated integration sys
 | Belgian news | Google News RSS, Belgium front page in Dutch |
 | Tech news | [Tweakers](https://tweakers.net/) news RSS feed (free, no key) |
 | Theme park news (one article, editors' pick first) | [Looopings](https://www.looopings.nl/) RSS feed (free, no key) |
+| API App taak (whether the My Meal Planner API is live) | [My Meal Planner](https://ilonadefevere.com) public health endpoint (no key) |
 | New Pokémon sets | [TCGdex](https://tcgdex.dev/) GraphQL set list |
 | Card alert (Lotad, WCD05 DX 63) | Cardmarket public price guide |
 | Cat of the day | [TheCatAPI](https://thecatapi.com/) random image |
@@ -190,7 +191,7 @@ The pixel sprites in `src/sender/templates/assets/` are enlarged copies from the
 
 | Sprite | Source |
 |---|---|
-| Castform, Zeraora, Rotom, Cyclizar, Pelipper, Pikachu, Meowth | [PokeAPI sprites](https://github.com/PokeAPI/sprites) |
+| Castform, Zeraora, Rotom, Cyclizar, Pelipper, Snorlax, Pikachu, Meowth | [PokeAPI sprites](https://github.com/PokeAPI/sprites) |
 | Sleeping Umbreon | [PMD SpriteCollab](https://github.com/PMDCollab/SpriteCollab) |
 
 Pokémon and its characters belong to Nintendo, Creatures Inc. and GAME FREAK inc.
