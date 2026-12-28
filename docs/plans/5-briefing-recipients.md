@@ -24,20 +24,20 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/5
 3. [x] **Update `.env.example`** — add an empty `BRIEFING_RECIPIENTS=` with a comment about the commas.
 4. [x] **Update `README.md`** — add the setting to the configuration table, name it as a setting the sender needs in Azure, and correct the text that says the mail goes to the Gmail account itself.
 5. [x] **Update `AGENTS.md`** — correct the `send_briefing`, settings and destination descriptions.
-6. [ ] **Verify** — run `pytest`, and search the code and documentation for texts that still call the Gmail account the only recipient.
+6. [x] **Verify** — run `pytest`, and search the code and documentation for texts that still call the Gmail account the only recipient.
 7. [ ] **Owner: set `BRIEFING_RECIPIENTS`**
    - Locally in `.env`, then run `python -m src.send_briefing` and check that both addresses get the mail.
    - In Azure on the sender app **before merging**: a merge deploys at once, and without the setting the sender cannot send. The Gmail settings go through Key Vault in `infra/locals.tf` and `infra/secrets.tf`, so this one can follow the same pattern.
 
 ## Definition of done
 
-- [ ] `BRIEFING_RECIPIENTS` takes one or more comma-separated e-mail addresses, and `EmailSettings` returns them as a list.
-- [ ] A missing, empty or malformed value fails with a clear error that names the variable, not its value.
-- [ ] Recipient addresses never show up in logs or in `repr(EmailSettings)`.
-- [ ] The e-mail sender sends the briefing to every configured recipient.
-- [ ] `.env.example` has an empty `BRIEFING_RECIPIENTS=` placeholder.
-- [ ] Tests cover parsing one address, several addresses, whitespace, duplicates, and invalid input.
-- [ ] `pytest` passes.
-- [ ] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
+- [x] `BRIEFING_RECIPIENTS` takes one or more comma-separated e-mail addresses, and `EmailSettings` returns them as a list.
+- [x] A missing, empty or malformed value fails with a clear error that names the variable, not its value.
+- [x] Recipient addresses never show up in logs or in `repr(EmailSettings)`.
+- [x] The e-mail sender sends the briefing to every configured recipient.
+- [x] `.env.example` has an empty `BRIEFING_RECIPIENTS=` placeholder.
+- [x] Tests cover parsing one address, several addresses, whitespace, duplicates, and invalid input.
+- [x] `pytest` passes.
+- [x] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
 - [ ] Every change is committed after approval, per the committing skill.
 - [ ] The plan file is removed, unless the user asked to keep it.
