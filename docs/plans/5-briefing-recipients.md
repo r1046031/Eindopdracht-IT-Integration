@@ -21,7 +21,7 @@ Issue: https://github.com/r1046031/Eindopdracht-IT-Integration/issues/5
    - Add the recipients to `EmailSettings.list_secrets()`, so the logs redact them.
    - Test one address, several addresses, whitespace, duplicates, missing, empty and malformed values, `repr()` and the secrets list. Add the setting to the existing test environments.
 2. [x] **Send to the recipients** — use `settings.recipients` in `src/sender/briefing_sender.py` and `src/send_briefing.py` instead of the Gmail address. Update their tests to expect every recipient, and test that a missing setting stops the command before it makes a briefing.
-3. [ ] **Update `.env.example`** — add an empty `BRIEFING_RECIPIENTS=` with a comment about the commas.
+3. [x] **Update `.env.example`** — add an empty `BRIEFING_RECIPIENTS=` with a comment about the commas.
 4. [ ] **Update `README.md`** — add the setting to the configuration table, name it as a setting the sender needs in Azure, and correct the text that says the mail goes to the Gmail account itself.
 5. [ ] **Update `AGENTS.md`** — correct the `send_briefing`, settings and destination descriptions.
 6. [ ] **Verify** — run `pytest`, and search the code and documentation for texts that still call the Gmail account the only recipient.
