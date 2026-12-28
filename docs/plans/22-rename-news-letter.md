@@ -13,7 +13,7 @@ Issue: [#22](https://github.com/r1046031/Eindopdracht-IT-Integration/issues/22)
 ## Implementation plan
 
 1. [x] **Let the template use the constant** — in `src/sender/formatters/html_email_formatter.py`, pass `newsletter_name=NEWSLETTER_NAME` to the template. In `src/sender/templates/daily_briefing.html.j2`, use `{{ newsletter_name }}` in the `<title>` and the masthead heading. In `tests/test_html_email_formatter.py`, make the title test check both places on the unescaped HTML. The visible name does not change yet.
-2. [ ] **Rename the news letter** — set `NEWSLETTER_NAME` to `"Lotad's News Letter"` and update the expected name in `tests/test_html_email_formatter.py` and `tests/test_fallback_email_formatter.py`. In the fallback tests, also check the name in the page title, heading and plain text.
+2. [x] **Rename the news letter** — set `NEWSLETTER_NAME` to `"Lotad's News Letter"` and update the expected name in `tests/test_html_email_formatter.py` and `tests/test_fallback_email_formatter.py`. In the fallback tests, also check the name in the page title, heading and plain text.
 3. [ ] **Verify** — run `pytest`, search `src/` and `tests/` for the old name, and run `python -m src.preview_briefing` to check the page title and masthead in `output/`.
 
 ## Definition of done
