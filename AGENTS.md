@@ -22,7 +22,7 @@ Project: IT Integration Eindopdracht
 
 ## Current status
 
-The fetching, formatting and sending code exists and runs locally. The Azure triggers, Blob Storage and Service Bus code exists and is tested without Azure, but is not published yet.
+The fetching, formatting and sending code exists and runs locally. The Azure triggers, Blob Storage and Service Bus code exists and is tested without Azure. A push to `main` tests and deploys it.
 
 - `src/fetcher/clients/`: one client per source, all using the shared retry helper (`src/shared/http_retry.py`).
 - `src/fetcher/briefing_builder.py`: gathers every source into one `DailyBriefing`; a failing source only marks its own section, with its reason in `DailyBriefing.failures`.
@@ -47,6 +47,7 @@ The fetching, formatting and sending code exists and runs locally. The Azure tri
 - `src/briefing_email.py`: makes the e-mail for a day, or the fallback e-mail when that fails; both commands below use it.
 - `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing, or the fallback e-mail when that fails, and writes it to `output/` with its images embedded.
 - `python -m src.send_briefing [--date YYYY-MM-DD]`: sends that same e-mail, for now to the Gmail account itself.
+- `.github/workflows/deploy.yml`: on every push to `main`, runs `pytest` and then deploys the same code to both Function Apps. The README lists the GitHub variables and secrets it needs.
 
 ## Scope
 
@@ -56,12 +57,12 @@ Not allowed (the owner does these):
 
 - Deploying or publishing: `func azure functionapp publish`, `az` CLI commands, Docker image pushes, or any other release step.
 - Creating or changing Azure resources: Service Bus, Blob Storage, Function Apps, Key Vault, App Configuration, and similar. This includes infrastructure-as-code (Bicep, Terraform, ARM templates).
-- Writing CI/CD pipelines, GitHub Actions workflows, or deployment scripts.
+- Writing CI/CD pipelines, GitHub Actions workflows, or deployment scripts. `.github/workflows/deploy.yml` was an approved exception (issue #8); changing it still needs explicit permission.
 - Writing or changing `host.json`, `local.settings.json`, or other runtime and hosting configuration. Ask the owner if the code needs a new setting, and name the environment variable it expects.
 
 If a task needs something outside the allowed list, stop and tell the owner what is needed instead of doing it.
 
-## Target data flow (implemented, not yet published)
+## Target data flow (implemented)
 
 1. The fetcher's timer trigger fires each morning.
 2. The fetcher queries the source APIs and aggregates the results.

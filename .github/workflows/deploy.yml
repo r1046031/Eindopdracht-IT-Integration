@@ -1,0 +1,54 @@
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new run waits until the current deploy is finished.
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: python -m pytest
+
+  # Both Function Apps get the same code; FUNCTION_APP_ROLE in Azure decides which trigger runs.
+  deploy:
+    name: deploy (${{ matrix.role }})
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - role: fetcher
+            app_name_variable: FETCHER_FUNCTION_APP_NAME
+            publish_profile_secret: FETCHER_PUBLISH_PROFILE
+          - role: sender
+            app_name_variable: SENDER_FUNCTION_APP_NAME
+            publish_profile_secret: SENDER_PUBLISH_PROFILE
+    steps:
+      - uses: actions/checkout@v7
+      - name: Deploy to the Function App
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ vars[matrix.app_name_variable] }}
+          publish-profile: ${{ secrets[matrix.publish_profile_secret] }}
+          package: .
+          sku: flexconsumption
+          remote-build: true
+          respect-funcignore: true
