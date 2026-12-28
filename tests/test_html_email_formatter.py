@@ -365,7 +365,7 @@ def test_theme_park_block_without_recent_article_says_so():
 
 
 def test_footer_credits_looopings():
-    assert "Looopings, TCGdex" in render()
+    assert "Looopings, My Meal Planner, TCGdex" in render()
 
 
 def test_set_section_is_left_out_when_empty():
@@ -562,6 +562,7 @@ def test_sections_are_numbered_without_gaps():
         ("Today", "02"),
         ("Commute", "03"),
         ("News", "04"),
+        ("API App taak", "05"),
     ]
 
 
@@ -585,6 +586,7 @@ def test_every_section_header_shows_its_own_pokemon():
         ("rotom", "Rotom", "Today"),
         ("cyclizar", "Cyclizar", "Commute"),
         ("pelipper", "Pelipper", "News"),
+        ("snorlax", "Snorlax", "API App taak"),
         ("pikachu", "Pikachu", "Pokémon sets"),
         ("meowth", "Meowth", "Cat of the day"),
     ]
@@ -634,6 +636,37 @@ def test_calendar_events_get_a_chip_per_calendar():
     html = render(calendar=make_calendar_day(event), is_commute_needed=False, commute=None)
 
     assert '<span class="chip chip--school-extra">School extra</span>' in html
+
+
+@pytest.mark.parametrize(
+    ("health", "sentence"),
+    [
+        (ApiHealth.LIVE, "My Meal Planner API is live"),
+        (ApiHealth.HAVING_PROBLEMS, "My Meal Planner API is having problems"),
+        (ApiHealth.NOT_REACHABLE, "My Meal Planner API is not reachable"),
+    ],
+)
+def test_meal_planner_status_is_in_the_html_and_the_plain_text(health, sentence):
+    checked_at = datetime(2026, 11, 30, 5, 45, tzinfo=timezone.utc)
+    status = ApiStatus(health=health, checked_at=checked_at)
+
+    email = HtmlEmailFormatter().format(make_briefing(meal_planner_status=status))
+
+    section = find_section(email.html, "API App taak")
+    assert f"{sentence}</h3>" in section
+    assert ("headline--problem" in section) == (health is not ApiHealth.LIVE)
+    assert f"API App taak\n{sentence}.\n" in email.plain_text
+    for text in (section, email.plain_text):
+        assert "Checked at 06:45." in text
+
+
+def test_meal_planner_section_links_to_the_app_and_the_api():
+    email = HtmlEmailFormatter().format(make_briefing())
+
+    section = find_section(email.html, "API App taak")
+    assert '<a href="https://ilonadefevere.com">Open the app</a>' in section
+    assert '<a href="https://ilonadefevere.com/api">Open the API</a>' in section
+    assert "App: https://ilonadefevere.com\nAPI: https://ilonadefevere.com/api\n" in email.plain_text
 
 
 def test_cat_of_the_day_is_the_last_section():
@@ -693,7 +726,7 @@ def test_only_the_sprites_of_shown_sections_are_attached():
 
     attached = [image.content_id for image in email.inline_images]
     assert sorted(attached) == sorted(re.findall(r'src="cid:([^"]+)"', email.html))
-    assert set(attached) == {LOGO_CONTENT_ID, "castform", "rotom", "cyclizar", "pelipper", "umbreon_asleep"}
+    assert set(attached) == {LOGO_CONTENT_ID, "castform", "rotom", "cyclizar", "pelipper", "snorlax", "umbreon_asleep"}
 
 
 def test_every_shown_sprite_is_attached_as_png():
@@ -705,5 +738,5 @@ def test_every_shown_sprite_is_attached_as_png():
     assert sorted(["lotad-logo", *(sprite.content_id for sprite in sprites)]) == sorted(
         re.findall(r'src="cid:([^"]+)"', email.html)
     )
-    assert len(sprites) == 8
+    assert len(sprites) == 9
     assert all(sprite.media_type == "image/png" and sprite.data.startswith(PNG_SIGNATURE) for sprite in sprites)

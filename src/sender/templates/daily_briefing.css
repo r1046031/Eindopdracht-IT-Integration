@@ -153,6 +153,10 @@ p {
   line-height: 1.2;
 }
 
+.headline--problem {
+  color: #a33220;
+}
+
 .subheading {
   margin: 20px 0 6px;
   color: #235620;
@@ -516,6 +520,7 @@ p {
   }
 
   .error,
+  .headline--problem,
   .alert {
     color: #ff9c8a;
   }

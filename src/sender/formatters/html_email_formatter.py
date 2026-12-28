@@ -7,7 +7,13 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoes
 
 from src.shared.constants.commute import CYCLING_BUFFER, SCHOOL_STATION
 from src.shared.constants.email import DAY_FORMAT, NEWSLETTER_NAME
+from src.shared.constants.meal_planner import (
+    MEAL_PLANNER_API_URL,
+    MEAL_PLANNER_APP_URL,
+    MEAL_PLANNER_SECTION_NAME,
+)
 from src.shared.constants.timezone import LOCAL_TIMEZONE
+from src.shared.models.api_status import ApiHealth, ApiStatus
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.email import EmailContent, InlineImage
 from src.shared.models.source import CALENDAR_SOURCES, SourceName
@@ -50,7 +56,7 @@ class HtmlEmailFormatter:
         return EmailContent(
             subject=title,
             html=html,
-            plain_text=f"{title}\n\nOpen this mail in an app that shows HTML to read the briefing.\n",
+            plain_text=render_plain_text(title, briefing.meal_planner_status),
             inline_images=(self._logo, *select_shown_images(self._sprites, html)),
         )
 
@@ -62,9 +68,26 @@ class HtmlEmailFormatter:
             logo_content_id=self._logo.content_id,
             school_station=SCHOOL_STATION,
             sources=SourceName,
+            is_meal_planner_live=briefing.meal_planner_status.health is ApiHealth.LIVE,
+            meal_planner_section_name=MEAL_PLANNER_SECTION_NAME,
+            meal_planner_app_url=MEAL_PLANNER_APP_URL,
+            meal_planner_api_url=MEAL_PLANNER_API_URL,
             calendar_sources=list(CALENDAR_SOURCES.values()),
             cycling_buffer_minutes=int(CYCLING_BUFFER.total_seconds() // SECONDS_PER_MINUTE),
         )
+
+
+def render_plain_text(title: str, meal_planner_status: ApiStatus) -> str:
+    """Only the API status is written out; the rest of the briefing needs HTML."""
+    return (
+        f"{title}\n\n"
+        "Open this mail in an app that shows HTML to read the briefing.\n\n"
+        f"{MEAL_PLANNER_SECTION_NAME}\n"
+        f"My Meal Planner API is {meal_planner_status.health.value}.\n"
+        f"Checked at {format_clock_time(meal_planner_status.checked_at)}.\n"
+        f"App: {MEAL_PLANNER_APP_URL}\n"
+        f"API: {MEAL_PLANNER_API_URL}\n"
+    )
 
 
 def load_sprites(directory: Path) -> tuple[InlineImage, ...]:

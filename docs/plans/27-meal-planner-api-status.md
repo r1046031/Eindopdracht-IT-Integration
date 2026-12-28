@@ -31,7 +31,7 @@ How a result is chosen:
 3. [x] **Add the client**: `src/fetcher/clients/meal_planner_client.py` with the health address as a constant. `MealPlannerClient.check_status()` turns every outcome into an `ApiStatus` and logs the technical reason. Test all three results, including a 503, a status `DOWN`, invalid JSON, and a timeout, in `test_meal_planner_client.py`.
 4. [x] **Add it to the briefing**: a `meal_planner_status` field in `DailyBriefing`, a source in `BriefingBuilder`, and the real client in `briefing_gatherer.py`. Update the shared test data. Test that an API that is down leaves the other sections and `failures` unchanged.
 5. [x] **Add the sprite**: `snorlax.png` from PokeAPI sprites, enlarged to 144 x 144 like the others, and its name in the README sprite table.
-6. [ ] **Show it in the mail**: the two links in `src/shared/constants/meal_planner.py`, the section in the template and the plain text, and the API in the footer's data list. Update `test_html_email_formatter.py` for the section order, numbers, sprites, all three results, the time, and the links.
+6. [x] **Show it in the mail**: the two links in `src/shared/constants/meal_planner.py`, the section in the template and the plain text, and the API in the footer's data list. Update `test_html_email_formatter.py` for the section order, numbers, sprites, all three results, the time, and the links.
 7. [ ] **Update the documentation**: list the new source in the README and `AGENTS.md`.
 8. [ ] **Verify**: run `pytest` and `python -m src.preview_briefing`, and check the section in `output/`. The preview file only holds the HTML, so the tests check the plain text.
 
