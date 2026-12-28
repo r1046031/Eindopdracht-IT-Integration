@@ -33,19 +33,19 @@ How a result is chosen:
 5. [x] **Add the sprite**: `snorlax.png` from PokeAPI sprites, enlarged to 144 x 144 like the others, and its name in the README sprite table.
 6. [x] **Show it in the mail**: the two links in `src/shared/constants/meal_planner.py`, the section in the template and the plain text, and the API in the footer's data list. Update `test_html_email_formatter.py` for the section order, numbers, sprites, all three results, the time, and the links.
 7. [x] **Update the documentation**: list the new source in the README and `AGENTS.md`.
-8. [ ] **Verify**: run `pytest` and `python -m src.preview_briefing`, and check the section in `output/`. The preview file only holds the HTML, so the tests check the plain text.
+8. [x] **Verify**: run `pytest` and `python -m src.preview_briefing`, and check the section in `output/`. The preview file only holds the HTML, so the tests check the plain text.
 
 ## Definition of done
 
-- [ ] The briefing has a section that shows whether the My Meal Planner API is live, having problems, or not reachable.
-- [ ] The section shows the Belgian time of the check.
-- [ ] An API that is down or answers unexpectedly never stops the rest of the briefing, and the mail shows no technical error text.
-- [ ] The section, with both links, appears in the HTML and the plain text version of the e-mail.
-- [ ] The section is called "API App taak", stands directly below News, and shows Snorlax.
-- [ ] Tests cover all three results without contacting the real API.
-- [ ] The README and `AGENTS.md` list the new source.
-- [ ] `pytest` passes.
-- [ ] `python -m src.preview_briefing` runs and the output in `output/` shows the change.
-- [ ] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
-- [ ] Every change is committed after approval, per the committing skill.
-- [ ] The plan file is removed, unless the user asked to keep it.
+- [x] The briefing has a section that shows whether the My Meal Planner API is live, having problems, or not reachable.
+- [x] The section shows the Belgian time of the check.
+- [x] An API that is down or answers unexpectedly never stops the rest of the briefing, and the mail shows no technical error text.
+- [x] The section, with both links, appears in the HTML and the plain text version of the e-mail.
+- [x] The section is called "API App taak", stands directly below News, and shows Snorlax.
+- [x] Tests cover all three results without contacting the real API.
+- [x] The README and `AGENTS.md` list the new source.
+- [x] `pytest` passes.
+- [x] `python -m src.preview_briefing` runs and the output in `output/` shows the change.
+- [x] No secrets are hardcoded or logged, and no out-of-scope files were created or changed.
+- [x] Every change is committed after approval, per the committing skill.
+- [x] The plan file is removed, unless the user asked to keep it.
