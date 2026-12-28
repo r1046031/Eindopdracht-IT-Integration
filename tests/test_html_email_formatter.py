@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date, datetime, time, timedelta, timezone
 from html import unescape
 
@@ -7,6 +8,8 @@ import pytest
 from src.sender.formatters.html_email_formatter import (
     LOGO_CONTENT_ID,
     LOGO_PATH,
+    TEMPLATE_NAME,
+    TEMPLATES_DIRECTORY,
     HtmlEmailFormatter,
     format_clock_time,
     format_day_length,
@@ -141,7 +144,7 @@ def test_full_briefing_shows_every_section():
 def test_daylight_is_shown_under_weather():
     html = render()
 
-    assert "Sunrise 08:24 · 🌇 Sunset 16:41" in html
+    assert "Sunrise 08:24 · Sunset 16:41" in html
     assert "8 h 17 min of daylight" in html
     assert html.index("Sunrise") < html.index("What to wear")
 
@@ -179,8 +182,8 @@ def test_weather_shows_only_the_home_forecast():
 def test_weather_alerts_are_shown_as_described():
     html = render(weather_alerts=["Code yellow: wind", "Fog warning"])
 
-    assert '<p class="alert">⚠ Code yellow: wind</p>' in html
-    assert '<p class="alert">⚠ Fog warning</p>' in html
+    assert '<p class="alert">Code yellow: wind</p>' in html
+    assert '<p class="alert">Fog warning</p>' in html
 
 
 def test_school_weather_notices_are_shown_under_the_forecast():
@@ -188,7 +191,7 @@ def test_school_weather_notices_are_shown_under_the_forecast():
 
     html = render(school_weather_notices=[notice])
 
-    assert f'<p class="weather-notice">📍 {notice}</p>' in html
+    assert f'<p class="weather-notice">{notice}</p>' in html
     assert html.index(notice) < html.index("Temperature (°C)")
 
 
@@ -311,10 +314,10 @@ def test_no_train_in_time_shows_hint():
 def test_news_lists_show_title_source_and_link():
     html = render()
 
-    assert "🇧🇪 Belgium" in html
+    assert '<p class="subheading">Belgium</p>' in html
     assert "Staking bij De Lijn" in html
     assert "· HLN<" in html
-    assert "💻 Tech" in html
+    assert '<p class="subheading">Tech</p>' in html
     assert "· Tweakers<" in html
     assert 'href="https://tweakers.net/nieuws/1/python.html"' in html
 
@@ -339,7 +342,7 @@ def test_failed_news_source_keeps_the_other_lists():
 def test_theme_park_block_shows_one_article_with_title_and_link():
     html = render()
 
-    assert "🎢 Theme parks" in html
+    assert '<p class="subheading">Theme parks</p>' in html
     assert (
         '<li><a href="https://www.looopings.nl/weblog/35314/Plopsaland.html">'
         "Plopsaland laat bezoekers zelf taal van pretparkshow kiezen</a>"
@@ -350,7 +353,7 @@ def test_theme_park_block_shows_one_article_with_title_and_link():
 def test_theme_park_block_without_recent_article_says_so():
     html = render(theme_park_news=[])
 
-    assert "🎢 Theme parks" in html
+    assert '<p class="subheading">Theme parks</p>' in html
     assert "No news from the last 24 hours." in html
 
 
@@ -381,23 +384,23 @@ def test_set_section_shows_new_sets_and_reminders():
 def test_card_alert_is_shown_at_top_when_in_stock():
     html = render(card_availability=make_card(is_in_stock=True))
 
-    assert "🔔" in html
+    assert 'class="banner"' in html
     assert "Lotad (WCD05 DX 63)" in html
     assert "€17.50" in html
     assert '<td class="button button--solid"><a href="https://www.cardmarket.example/Lotad">View offer</a></td>' in html
-    assert html.index("🔔") < html.index("<!-- Weather -->")
+    assert html.index('class="banner"') < html.index("<!-- Weather -->")
 
 
 def test_card_alert_is_hidden_when_not_in_stock():
     html = render(card_availability=make_card(is_in_stock=False))
 
-    assert "🔔" not in html
+    assert 'class="banner"' not in html
 
 
 def test_failed_card_check_is_noted_in_footer():
     html = render(card_availability=None, failures={SourceName.CARD_PRICES: REASON})
 
-    assert "🔔" not in html
+    assert 'class="banner"' not in html
     assert failure_text("Cardmarket prices") in html[html.index("<footer") :]
 
 
@@ -586,6 +589,29 @@ def test_sleeping_umbreon_closes_the_mail():
     umbreon = html.index('alt="Umbreon sleeping"')
     assert umbreon == html.rindex("alt=")
     assert html.index("TheCatAPI.") < umbreon < html.index("</footer>")
+
+
+def is_emoji(character: str) -> bool:
+    return unicodedata.category(character) == "So" and character != "°"
+
+
+def test_template_has_no_emoji_of_its_own():
+    template = (TEMPLATES_DIRECTORY / TEMPLATE_NAME).read_text(encoding="utf-8")
+
+    assert [character for character in template if is_emoji(character)] == []
+
+
+def test_hourly_weather_icons_are_the_only_emoji():
+    strip = make_strip(HourSlot(time=time(8, 0), temperature_c=8.0, emoji="🌙"))
+
+    html = render(
+        hourly_strip=strip,
+        card_availability=make_card(is_in_stock=True),
+        weather_alerts=["Fog warning"],
+        school_weather_notices=["Colder in Kortrijk"],
+    )
+
+    assert [character for character in html if is_emoji(character)] == ["🌙"]
 
 
 def test_links_are_only_white_inside_the_news_card():
