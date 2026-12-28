@@ -4,7 +4,7 @@ Project: IT Integration Eindopdracht
 
 - Runtime: Python 3.11+
 - Platform: Microsoft Azure
-- Goal: an automated integration system that gathers external public data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing to a specific e-mail address each morning at 07:00.
+- Goal: an automated integration system that gathers external public data daily, stores the raw payloads, communicates asynchronously, and delivers a formatted daily briefing by e-mail to a configurable list of recipients each morning at 07:00.
 
 ## Hard rules
 
@@ -36,7 +36,7 @@ The fetching, formatting and sending code exists and runs locally. The Azure tri
 - `src/shared/advice/`: pure domain logic (clothing, rain, weather alerts, school weather comparison, hourly strip and weather icons, commute, line disruption filter, calendar merge, daylight, news selection, set release reminders, card availability).
 - `src/shared/models/`: Pydantic payload models, with `DailyBriefing` as the full briefing.
 - `src/shared/errors.py`: the exceptions. Only `public_reason` may be shown in an e-mail; the exception text is for the logs.
-- `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources, `EmailSettings` for the Gmail account and `AzureSettings` for storage and the queue, so making a briefing locally needs only the first.
+- `src/shared/settings.py`: loads the secret settings from environment variables: `Settings` for the sources, `EmailSettings` for the Gmail account and the recipients, and `AzureSettings` for storage and the queue, so making a briefing locally needs only the first.
 - `src/shared/log_setup.py` with `src/shared/redacting_formatter.py`: logging that replaces the secret settings with `[redacted]`.
 - `src/shared/constants/`: non-secret constants per topic (`timezone`, `schedule`, `commute`, `weather`, `email`). Source-specific constants live at the top of their client module.
 - `src/shared/set_snapshot_store.py`: remembers seen Pokémon set IDs, in a local JSON file for the local commands and in Blob Storage for the fetcher.
@@ -46,7 +46,7 @@ The fetching, formatting and sending code exists and runs locally. The Azure tri
 - `src/sender/channels/email_channel.py`: sends an `EmailContent` through Gmail SMTP. SMTP errors can quote addresses, so only their type or status code may be logged.
 - `src/briefing_email.py`: makes the e-mail for a day, or the fallback e-mail when that fails; both commands below use it.
 - `python -m src.preview_briefing [--date YYYY-MM-DD]`: builds the briefing, or the fallback e-mail when that fails, and writes it to `output/` with its images embedded.
-- `python -m src.send_briefing [--date YYYY-MM-DD]`: sends that same e-mail, for now to the Gmail account itself.
+- `python -m src.send_briefing [--date YYYY-MM-DD]`: sends that same e-mail to every address in `BRIEFING_RECIPIENTS`.
 - `.github/workflows/deploy.yml`: on every push to `main`, runs `pytest` and then deploys the same code to both Function Apps. The README lists the GitHub variables and secrets it needs.
 
 ## Scope
@@ -84,7 +84,7 @@ Integrated sources:
 - Card alert: the Cardmarket public price guide file (Pokémon), watching Lotad (WCD05 DX 63).
 - Cat of the day: [TheCatAPI](https://thecatapi.com/) random image search (no key); the mail links to the image URL.
 
-Destination: e-mail through Gmail SMTP (`GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`), from a Google account used only for the briefing.
+Destination: e-mail through Gmail SMTP (`GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD`), from a Google account used only for the briefing, to every address in `BRIEFING_RECIPIENTS` (separated by commas). The addresses are private: they are never logged, and recipients do not see each other.
 
 ## Workflow
 
