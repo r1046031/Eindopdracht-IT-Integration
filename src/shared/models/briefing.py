@@ -3,6 +3,7 @@ from datetime import date
 from pydantic import BaseModel, ConfigDict
 
 from src.shared.models.advice import ClothingAdvice, RainPeriod
+from src.shared.models.api_status import ApiStatus
 from src.shared.models.calendar import CalendarDay
 from src.shared.models.cat import CatPicture
 from src.shared.models.card import CardAvailability
@@ -17,6 +18,7 @@ class DailyBriefing(BaseModel):
     """Everything the morning mail shows. A section is None when its source failed.
 
     Failures holds the reason per failed source, in wording that is safe to show in the mail.
+    The My Meal Planner status is always there, because an API that is down is a result to show.
     The weather is for home; school weather only appears as notices where it differs.
     """
 
@@ -36,6 +38,7 @@ class DailyBriefing(BaseModel):
     belgian_news: list[NewsItem] | None
     tech_news: list[NewsItem] | None
     theme_park_news: list[NewsItem] | None
+    meal_planner_status: ApiStatus
     set_notices: list[SetReleaseNotice] | None
     card_availability: CardAvailability | None
     cat_of_the_day: CatPicture | None

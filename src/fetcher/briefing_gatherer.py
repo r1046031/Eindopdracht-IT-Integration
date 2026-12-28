@@ -14,6 +14,7 @@ from src.fetcher.clients.cardmarket_client import (
 from src.fetcher.clients.cat_client import CatClient, CatClientSettings
 from src.fetcher.clients.google_news_client import GoogleNewsClient, GoogleNewsClientSettings
 from src.fetcher.clients.looopings_client import LooopingsClient, LooopingsClientSettings
+from src.fetcher.clients.meal_planner_client import MealPlannerClient, MealPlannerClientSettings
 from src.fetcher.clients.nmbs_client import NmbsClient, NmbsClientSettings
 from src.fetcher.clients.tcgdex_client import TcgdexClient, TcgdexClientSettings
 from src.fetcher.clients.tweakers_client import TweakersClient, TweakersClientSettings
@@ -47,6 +48,7 @@ def _create_sources(
         belgian_news=GoogleNewsClient(http_client, GoogleNewsClientSettings()),
         tech_news=TweakersClient(http_client, TweakersClientSettings()),
         theme_park_news=LooopingsClient(http_client, LooopingsClientSettings()),
+        meal_planner=MealPlannerClient(http_client, MealPlannerClientSettings()),
         tcg_sets=TcgdexClient(http_client, TcgdexClientSettings()),
         set_snapshots=set_snapshots,
         price_guide=CardmarketClient(http_client, CardmarketClientSettings()),

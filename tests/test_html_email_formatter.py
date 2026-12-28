@@ -22,6 +22,7 @@ from src.sender.formatters.html_email_formatter import (
 )
 from src.shared.advice.commute_planner import plan_commute
 from src.shared.models.advice import ClothingAdvice, OutfitAdvice, RainPeriod
+from src.shared.models.api_status import ApiHealth, ApiStatus
 from src.shared.models.briefing import DailyBriefing
 from src.shared.models.calendar import CalendarDay, CalendarEvent, CalendarLabel
 from src.shared.models.card import CardAvailability
@@ -109,6 +110,7 @@ def make_briefing(**overrides) -> DailyBriefing:
                 is_editorial_tip=True,
             )
         ],
+        "meal_planner_status": ApiStatus(health=ApiHealth.LIVE, checked_at=local_time(6, 45)),
         "set_notices": [],
         "card_availability": make_card(is_in_stock=False),
         "cat_of_the_day": None,
