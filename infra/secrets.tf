@@ -34,6 +34,13 @@ variable "gmail_app_password" {
   ephemeral = true
 }
 
+# One or more e-mail addresses, separated by commas.
+variable "briefing_recipients" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 resource "azurerm_key_vault_secret" "weatherapi_key" {
   name             = "WEATHERAPI-KEY"
   key_vault_id     = azurerm_key_vault.key_vault.id
@@ -83,6 +90,15 @@ resource "azurerm_key_vault_secret" "gmail_app_password" {
   name             = "GMAIL-APP-PASSWORD"
   key_vault_id     = azurerm_key_vault.key_vault.id
   value_wo         = var.gmail_app_password
+  value_wo_version = 1
+
+  depends_on = [azurerm_key_vault_access_policy.deployer]
+}
+
+resource "azurerm_key_vault_secret" "briefing_recipients" {
+  name             = "BRIEFING-RECIPIENTS"
+  key_vault_id     = azurerm_key_vault.key_vault.id
+  value_wo         = var.briefing_recipients
   value_wo_version = 1
 
   depends_on = [azurerm_key_vault_access_policy.deployer]
