@@ -19,17 +19,17 @@ On 29 December the fetcher put its message on the queue at 06:45. At 07:00 the s
 
 1. [x] **Find the cause** — from the logs, the queue and the names of the sender's settings.
 2. [x] **Add the secret to `infra/secrets.tf`** — a `briefing_recipients` variable and a `BRIEFING-RECIPIENTS` secret. A dry run adds the secret and the setting, and deletes nothing.
-3. [ ] **Apply it (owner)** — run `tofu apply`, because it asks for the addresses.
-4. [ ] **Check the setting** — the Key Vault reference of `BRIEFING_RECIPIENTS` is resolved; restart the sender if it is not.
+3. [x] **Apply it (owner)** — run `tofu apply`, because it asks for the addresses.
+4. [x] **Check the setting** — the Key Vault reference of `BRIEFING_RECIPIENTS` is resolved; restart the sender if it is not.
 5. [ ] **Write the cause on the issue** — draft a comment without secrets or addresses, and post it after approval.
 6. [ ] **Verify** — `pytest` passes, and the logs show that the next 07:00 mail was sent. The owner checks that it arrived at every recipient.
 
 ## Definition of done
 
 - [ ] The cause is found in the logs of the fetcher and sender Function Apps and the state of the queue, and is written in a comment on the issue, without secrets or e-mail addresses.
-- [ ] The cause is fixed; if it is in the code, a test covers it.
+- [x] The cause is fixed; if it is in the code, a test covers it.
 - [ ] A scheduled run in Azure delivers the 07:00 briefing to the Lotad's News Letter account and to every address in `BRIEFING_RECIPIENTS`.
-- [ ] `pytest` passes.
+- [x] `pytest` passes.
 - [ ] If the code changed the briefing: `python -m src.preview_briefing` runs and the output in `output/` shows the change.
 - [ ] No secrets are hardcoded or logged, and only files that the owner approved were created or changed.
 - [ ] Every change is committed after approval, per the committing skill.
